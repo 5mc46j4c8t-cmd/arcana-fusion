@@ -68,7 +68,6 @@
       pointer-events: none !important;
     }
 
-    /* Scrollable areas inside modals/screens */
     .scroll-y {
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -76,7 +75,6 @@
       scrollbar-color: rgba(245, 196, 81, 0.3) transparent;
     }
 
-    /* Arcane borders & panels */
     .arcane-panel {
       background: linear-gradient(180deg, rgba(24, 28, 46, 0.94), rgba(14, 16, 28, 0.96));
       border: 1px solid rgba(245, 196, 81, 0.22);
@@ -119,21 +117,86 @@
       50% { box-shadow: 0 0 18px rgba(245, 196, 81, 0.85), inset 0 0 12px rgba(225, 29, 72, 0.35); }
     }
 
-    /* Arena card reveal flip */
-    .arena-card-slot {
-      perspective: 900px;
+    /* TCG Duel Mat & 3D Vertical Card Flip */
+    .duel-mat {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(245, 196, 81, 0.06) 0%, rgba(15, 23, 42, 0.55) 55%, rgba(8, 10, 18, 0.85) 100%);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.75);
     }
-    .arena-card-inner {
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+
+    .tcg-slot-zone {
+      width: 90px;
+      height: 126px;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(245, 196, 81, 0.28);
+      background: radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.42), rgba(11, 12, 20, 0.55));
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.6);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1000px;
+    }
+
+    .tcg-card-3d {
+      width: 88px;
+      height: 124px;
+      position: relative;
       transform-style: preserve-3d;
+      transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .arena-card-inner.flip-in {
-      animation: cardFlipIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+    .tcg-card-3d.set-drop {
+      animation: cardSetDrop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes cardFlipIn {
-      0% { transform: rotateY(90deg) scale(0.85); opacity: 0.2; }
-      65% { transform: rotateY(-8deg) scale(1.05); opacity: 1; }
-      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+
+    .tcg-card-3d.is-revealed {
+      transform: rotateY(180deg) scale(1.06);
+    }
+
+    .tcg-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 11px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    .tcg-face-back {
+      background:
+        radial-gradient(circle at 50% 50%, #1E2547 0%, #0E1226 65%, #080A14 100%);
+      border: 2px solid rgba(245, 196, 81, 0.78);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75), 0 0 14px rgba(245, 196, 81, 0.25), inset 0 0 14px rgba(56, 189, 248, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tcg-face-front {
+      transform: rotateY(180deg);
+      border-width: 2px;
+      border-style: solid;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 5px;
+    }
+
+    @keyframes cardSetDrop {
+      0% { opacity: 0; transform: translateY(-18px) scale(1.16); }
+      70% { opacity: 1; transform: translateY(2px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .tcg-set-glow {
+      animation: setCardGlow 1.9s ease-in-out infinite;
+    }
+    @keyframes setCardGlow {
+      0%, 100% { box-shadow: 0 8px 20px rgba(0,0,0,0.75), 0 0 10px rgba(245,196,81,0.22); }
+      50% { box-shadow: 0 8px 24px rgba(0,0,0,0.8), 0 0 20px rgba(245,196,81,0.55); }
     }
 
     /* Screen & element shakes */
@@ -207,23 +270,6 @@
       100% { opacity: 0; transform: scale(1.08) translateY(-10px); }
     }
 
-    /* Slash / Pierce / Shield / Drain / Sacrifice VFX */
-    @keyframes slashSweep {
-      0% { opacity: 0; transform: scaleX(0.1) rotate(-28deg); }
-      25% { opacity: 1; transform: scaleX(1.2) rotate(-28deg); }
-      100% { opacity: 0; transform: scaleX(1.5) rotate(-28deg); }
-    }
-    @keyframes slashSweep2 {
-      0% { opacity: 0; transform: scaleX(0.1) rotate(28deg); }
-      35% { opacity: 1; transform: scaleX(1.2) rotate(28deg); }
-      100% { opacity: 0; transform: scaleX(1.5) rotate(28deg); }
-    }
-    @keyframes laserBeam {
-      0% { opacity: 0; transform: scaleY(0.1); }
-      25% { opacity: 1; transform: scaleY(1); }
-      75% { opacity: 1; transform: scaleY(1); }
-      100% { opacity: 0; transform: scaleY(1.15); }
-    }
     @keyframes shockRing {
       0% { opacity: 0.95; transform: scale(0.15); border-width: 8px; }
       100% { opacity: 0; transform: scale(2.8); border-width: 1px; }
@@ -344,20 +390,29 @@
     </header>
 
     <!-- ==================== TITLE SCREEN ==================== -->
-    <main id="screen-title" class="flex-1 flex flex-col px-4 py-3 scroll-y gap-3">
-      <!-- Hero Emblem -->
-      <div class="text-center pt-1 pb-0.5 relative">
-        <div class="mx-auto w-14 h-14 mb-1.5 flex items-center justify-center relative">
-          <svg viewBox="0 0 100 100" class="w-14 h-14 drop-shadow-[0_0_12px_rgba(245,196,81,0.55)]">
-            <circle cx="50" cy="50" r="44" fill="none" stroke="#F5C451" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.8"/>
-            <polygon points="50,10 85,70 15,70" fill="none" stroke="#E11D48" stroke-width="2" opacity="0.9"/>
-            <polygon points="50,90 85,30 15,30" fill="none" stroke="#9333EA" stroke-width="2" opacity="0.9"/>
-            <circle cx="50" cy="50" r="11" fill="#F5C451" opacity="0.95"/>
-            <circle cx="50" cy="50" r="5" fill="#0B0C14"/>
+    <main id="screen-title" class="flex-1 flex flex-col px-4 py-4 scroll-y gap-3.5">
+      <!-- Hero Emblem (4-Attribute RAGNAROK Crest: Gold CORE + Blue SHIELD + Crimson STRIKE + Violet PIERCE) -->
+      <div class="text-center pt-2 pb-1 relative">
+        <div class="mx-auto w-20 h-20 mb-2 flex items-center justify-center relative">
+          <svg viewBox="0 0 100 100" class="w-20 h-20 drop-shadow-[0_0_16px_rgba(56,189,248,0.42)]">
+            <!-- Outer Golden Arcane Ring (CORE) -->
+            <circle cx="50" cy="50" r="46" fill="none" stroke="#F5C451" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.85"/>
+            <!-- Azure Shield Crest (SHIELD) -->
+            <path d="M50 11 L82 23 V49 C82 69 67 83 50 90 C33 83 18 69 18 49 V23 Z"
+              fill="rgba(37, 99, 235, 0.16)" stroke="#38BDF8" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M50 16 L77 26.5 V48.5 C77 65.5 64 78 50 84 C36 78 23 65.5 23 48.5 V26.5 Z"
+              fill="none" stroke="#2563EB" stroke-width="1.2" opacity="0.85"/>
+            <!-- Crimson Upward Triangle (STRIKE) -->
+            <polygon points="50,21 74,64 26,64" fill="none" stroke="#E11D48" stroke-width="2" opacity="0.95"/>
+            <!-- Violet Downward Triangle (PIERCE) -->
+            <polygon points="50,77 74,34 26,34" fill="none" stroke="#9333EA" stroke-width="2" opacity="0.95"/>
+            <!-- Center Golden Core (CORE) -->
+            <circle cx="50" cy="49" r="10" fill="#F5C451" opacity="0.96"/>
+            <circle cx="50" cy="49" r="4.5" fill="#0B0C14"/>
           </svg>
         </div>
         <h1 class="font-arcane text-2xl font-black tracking-[0.14em] gold-gradient-text leading-tight">ARCANA FUSION</h1>
-        <p class="text-[11px] text-slate-400 tracking-widest mt-0.5">アルカナフュージョン — 1v1 融合バトルカード</p>
+        <p class="text-[11px] text-slate-400 tracking-widest mt-1">アルカナフュージョン — 1v1 融合バトルカード</p>
       </div>
 
       <!-- Rejoin Banner -->
@@ -435,29 +490,6 @@
           CPUと対戦開始
         </button>
       </section>
-
-      <!-- Quick Fusion Cheat Sheet -->
-      <div class="arcane-panel rounded-xl p-3 mt-auto">
-        <div class="text-[10px] font-bold text-amber-300 tracking-wider mb-1.5 font-arcane">FUSION RECIPES</div>
-        <div class="grid grid-cols-2 gap-1.5 text-[10px]">
-          <div class="bg-slate-900/80 rounded-lg px-2 py-1 border border-rose-500/25">
-            <span class="font-bold text-rose-400">OVERKILL</span> <span class="text-slate-400">6ダメ</span><br/>
-            <span class="text-slate-300">STRIKE×2 / +CORE</span>
-          </div>
-          <div class="bg-slate-900/80 rounded-lg px-2 py-1 border border-purple-500/25">
-            <span class="font-bold text-purple-400">CATASTROPHE</span> <span class="text-slate-400">4貫通</span><br/>
-            <span class="text-slate-300">PIERCE×2 / +CORE</span>
-          </div>
-          <div class="bg-slate-900/80 rounded-lg px-2 py-1 border border-blue-500/25">
-            <span class="font-bold text-blue-400">AEGIS</span> <span class="text-slate-400">物理全反射</span><br/>
-            <span class="text-slate-300">SHIELD×2 / +CORE</span>
-          </div>
-          <div class="bg-slate-900/80 rounded-lg px-2 py-1 border border-amber-400/40">
-            <span class="font-bold text-amber-300">RAGNAROK</span> <span class="text-slate-400">8貫通+4回復</span><br/>
-            <span class="text-slate-300">S + P + SH + CORE</span>
-          </div>
-        </div>
-      </div>
     </main>
 
     <!-- ==================== LOBBY SCREEN ==================== -->
@@ -592,41 +624,43 @@
         <div id="top-revealed-hand" class="hidden mt-1.5 flex items-center gap-1 overflow-x-auto pb-0.5 relative"></div>
       </section>
 
-      <!-- CENTER BATTLE ARENA -->
-      <section id="battle-arena" class="flex-1 min-h-0 px-3 py-1 flex flex-col items-center justify-between relative overflow-hidden">
+      <!-- CENTER BATTLE ARENA (TCG Duel Mat) -->
+      <section id="battle-arena" class="duel-mat flex-1 min-h-0 mx-2.5 my-1 rounded-2xl border border-amber-500/20 px-3 py-1.5 flex flex-col items-center justify-between relative overflow-hidden">
+        <!-- Corner TCG Mat Brackets -->
+        <div class="pointer-events-none absolute top-2 left-2 w-3.5 h-3.5 border-t-2 border-l-2 border-amber-500/35 rounded-tl"></div>
+        <div class="pointer-events-none absolute top-2 right-2 w-3.5 h-3.5 border-t-2 border-r-2 border-amber-500/35 rounded-tr"></div>
+        <div class="pointer-events-none absolute bottom-2 left-2 w-3.5 h-3.5 border-b-2 border-l-2 border-amber-500/35 rounded-bl"></div>
+        <div class="pointer-events-none absolute bottom-2 right-2 w-3.5 h-3.5 border-b-2 border-r-2 border-amber-500/35 rounded-br"></div>
+
         <!-- Subtle Arcane Magic Circle Backdrop -->
-        <svg viewBox="0 0 240 240" class="absolute inset-0 m-auto w-60 h-60 opacity-[0.07] pointer-events-none">
+        <svg viewBox="0 0 240 240" class="absolute inset-0 m-auto w-64 h-64 opacity-[0.07] pointer-events-none">
           <circle cx="120" cy="120" r="110" fill="none" stroke="#F5C451" stroke-width="1.5" stroke-dasharray="6 4"/>
-          <circle cx="120" cy="120" r="82" fill="none" stroke="#F5C451" stroke-width="1"/>
-          <polygon points="120,16 210,172 30,172" fill="none" stroke="#F5C451" stroke-width="1.2"/>
-          <polygon points="120,224 210,68 30,68" fill="none" stroke="#F5C451" stroke-width="1.2"/>
+          <circle cx="120" cy="120" r="82" fill="none" stroke="#38BDF8" stroke-width="1"/>
+          <polygon points="120,16 210,172 30,172" fill="none" stroke="#E11D48" stroke-width="1.2"/>
+          <polygon points="120,224 210,68 30,68" fill="none" stroke="#9333EA" stroke-width="1.2"/>
         </svg>
 
-        <!-- Phase / Turn Status Pill (Separated from action log) -->
+        <!-- Phase / Turn Status Pill -->
         <div id="phase-banner" class="z-10 px-3 py-0.5 rounded-full text-[11px] font-bold tracking-wider border border-amber-500/35 bg-slate-900/90 text-amber-200 shadow">
           SELECT CARD
         </div>
 
-        <!-- Arena Card Clash Area -->
+        <!-- TCG Vertical Card Clash Field -->
         <div class="w-full flex-1 min-h-0 flex flex-col items-center justify-center gap-2 z-10 relative">
-          <!-- Top Played Card -->
-          <div id="arena-top-slot" class="arena-card-slot w-full flex justify-center min-h-[82px] items-center relative">
-            <div id="arena-top-card" class="arena-card-inner w-[176px] h-[78px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/40 flex items-center justify-center text-[11px] text-slate-500 font-bold">
-              THINKING...
+          <!-- Top Played Card Zone -->
+          <div id="arena-top-slot" class="tcg-slot-zone"></div>
+
+          <!-- Center Duel Divider (VS) -->
+          <div class="w-full max-w-[260px] flex items-center gap-2.5 my-0.5 pointer-events-none">
+            <div class="h-px flex-1 bg-gradient-to-r from-transparent via-amber-500/40 to-amber-400/60"></div>
+            <div class="w-6 h-6 rotate-45 rounded-sm bg-[#0E1120] border border-amber-400/60 flex items-center justify-center shadow-[0_0_10px_rgba(245,196,81,0.3)]">
+              <span class="-rotate-45 font-arcane text-[9px] font-black text-amber-300">VS</span>
             </div>
+            <div class="h-px flex-1 bg-gradient-to-l from-transparent via-amber-500/40 to-amber-400/60"></div>
           </div>
 
-          <!-- Center Clash / Result Summary -->
-          <div id="arena-clash-summary" class="w-full max-w-[360px] min-h-[34px] px-3 py-1 rounded-lg bg-[#0B0C14]/85 border border-amber-500/20 flex items-center justify-center text-center text-[11px] font-bold text-slate-300">
-            カードを選択して決定してください
-          </div>
-
-          <!-- Bottom Played Card -->
-          <div id="arena-bottom-slot" class="arena-card-slot w-full flex justify-center min-h-[82px] items-center relative">
-            <div id="arena-bottom-card" class="arena-card-inner w-[176px] h-[78px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/40 flex items-center justify-center text-[11px] text-slate-500 font-bold">
-              SELECTING...
-            </div>
-          </div>
+          <!-- Bottom Played Card Zone -->
+          <div id="arena-bottom-slot" class="tcg-slot-zone"></div>
         </div>
 
         <!-- Sudden Death Notice Pill -->
@@ -914,6 +948,20 @@
       }
     }
 
+    function getCardBackInnerHtml() {
+      return `
+        <div class="absolute inset-1.5 rounded-lg border border-amber-400/40 pointer-events-none"></div>
+        <svg viewBox="0 0 80 110" class="w-16 h-24 opacity-90">
+          <circle cx="40" cy="55" r="28" fill="none" stroke="#F5C451" stroke-width="1.2" stroke-dasharray="3 2.5"/>
+          <path d="M40 24 L61 32 V52 C61 66 51 76 40 81 C29 76 19 66 19 52 V32 Z" fill="rgba(37,99,235,0.16)" stroke="#38BDF8" stroke-width="1.4"/>
+          <polygon points="40,32 56,62 24,62" fill="none" stroke="#E11D48" stroke-width="1.3" opacity="0.9"/>
+          <polygon points="40,73 56,43 24,43" fill="none" stroke="#9333EA" stroke-width="1.3" opacity="0.9"/>
+          <circle cx="40" cy="52.5" r="5.5" fill="#F5C451"/>
+          <circle cx="40" cy="52.5" r="2.3" fill="#0B0C14"/>
+        </svg>
+        <div class="absolute bottom-2 font-arcane text-[8px] font-black tracking-[0.22em] text-amber-300/90">SET</div>`;
+    }
+
     // ==================== WEB AUDIO API SOUND ENGINE ====================
     class SoundEngine {
       constructor() {
@@ -971,7 +1019,6 @@
         if (ctx && ctx.state === "suspended") {
           ctx.resume().catch(() => {});
         }
-        // Strictly DO NOT auto-start BGM on unlock
       }
 
       applyVolumes() {
@@ -1017,7 +1064,6 @@
         this.bgmPlaying = true;
         this.applyVolumes();
 
-        // Dark Arcana minor progression: Dm - Bb - Gm - A7
         const chords = [
           [73.42, 146.83, 174.61, 220.00],
           [58.27, 116.54, 174.61, 233.08],
@@ -1033,7 +1079,6 @@
           const chordIdx = Math.floor(step / 4);
           const chord = chords[chordIdx];
 
-          // Drone & solemn minor strings on bar start
           if (step % 4 === 0) {
             chord.forEach((freq, i) => {
               const osc = this.ctx.createOscillator();
@@ -1052,7 +1097,6 @@
             });
           }
 
-          // Heavy arcane percussion on beats
           if (step % 2 === 0) {
             const kick = this.ctx.createOscillator();
             const kg = this.ctx.createGain();
@@ -1066,7 +1110,6 @@
             kick.stop(now + 0.24);
           }
 
-          // Subtle dark bell arpeggio
           if (step % 2 === 1) {
             const f = arp[(this.bgmStep >> 1) % arp.length];
             const o = this.ctx.createOscillator();
@@ -1161,12 +1204,13 @@
             this.tone("sine", 420, 680, 0.09, 0.18);
             break;
           case "lock":
-            this.tone("triangle", 300, 620, 0.11, 0.22);
-            this.tone("sine", 620, 880, 0.12, 0.16, 0.06);
+            this.noiseBurst(0.08, 1200, 0.22);
+            this.tone("triangle", 280, 560, 0.1, 0.22);
+            this.tone("sine", 560, 820, 0.11, 0.15, 0.05);
             break;
           case "flip":
-            this.noiseBurst(0.11, 1800, 0.18);
-            this.tone("triangle", 260, 480, 0.1, 0.14);
+            this.noiseBurst(0.12, 2000, 0.22);
+            this.tone("triangle", 260, 520, 0.11, 0.16);
             break;
           case "strike":
             this.noiseBurst(0.18, 1200, 0.35);
@@ -1192,14 +1236,12 @@
             this.noiseBurst(0.24, 520, 0.25, 0.05);
             break;
           case "eclipse":
-            // Deep tolling dark bell
             this.tone("sine", 110, 106, 1.25, 0.36);
             this.tone("triangle", 220, 212, 1.05, 0.22, 0.02);
             this.tone("sawtooth", 164.8, 140, 0.9, 0.14, 0.08);
             this.noiseBurst(0.45, 360, 0.18, 0.25);
             break;
           case "oracle":
-            // Clear crystal resonance
             [880, 1318.5, 1760, 2093].forEach((f, i) => this.tone("sine", f, f * 1.02, 0.65, 0.14, i * 0.07));
             this.tone("triangle", 1174.6, 1760, 0.5, 0.12, 0.28);
             break;
@@ -1229,7 +1271,6 @@
             this.tone("triangle", 330, 1320, 0.78, 0.16, 0.1);
             break;
           case "ragnarokBlast":
-            // Massive sub-bass + apocalyptic metallic chord
             this.tone("sine", 110, 28, 1.35, 0.52);
             this.tone("sawtooth", 73.42, 36.71, 1.25, 0.36);
             this.tone("sawtooth", 146.83, 146.83, 1.15, 0.22, 0.04);
@@ -1254,21 +1295,19 @@
 
     // ==================== APP STATE ====================
     const state = {
-      screen: "title", // 'title' | 'lobby' | 'game'
-      mode: "online",  // 'online' | 'offline'
-      connStatus: "connecting", // 'connecting' | 'ok' | 'offline'
+      screen: "title",
+      mode: "online",
+      connStatus: "connecting",
       uid: null,
       playerName: "",
       offlineTimeLimit: 20,
 
-      // Online room state
-      fb: null, // { db, auth, doc, getDoc, setDoc, onSnapshot, runTransaction }
+      fb: null,
       roomCode: null,
       roomDocId: null,
       roomData: null,
       unsubRoom: null,
 
-      // Local game / UI state
       localGame: null,
       localLogs: [],
       selectedIndices: [],
@@ -1278,7 +1317,8 @@
       lastAnimatedSeq: -1,
       timerInterval: null,
       reviewingBoard: false,
-      resultShownForSeq: -1
+      resultShownForSeq: -1,
+      slotState: { top: "empty", bottom: "empty" } // 'empty' | 'set' | 'revealed'
     };
 
     // ==================== DOM HELPERS ====================
@@ -1437,7 +1477,7 @@
         submissions: {},
         lastResolution: null,
         turnDeadline: timeLimit > 0 ? Date.now() + timeLimit * 1000 : 0,
-        winner: null, // 'p1' | 'p2' | 'draw' | null
+        winner: null,
         winReason: ""
       };
       drawCards(game, game.p1, INIT_HAND);
@@ -1445,7 +1485,6 @@
       return game;
     }
 
-    // Evaluate selected cards -> { valid, kind, name, isFusion, cardTypes }
     function evaluateSelection(cards, isEclipsed) {
       if (!cards || cards.length === 0) return { valid: false, reason: "カードを選択してください" };
       const types = cards.map((c) => c.type);
@@ -1466,7 +1505,6 @@
           return { valid: false, reason: "CORE×2 は融合不可" };
         }
         const pair = [a, b].sort();
-        // Same-type 2-card fusion or basic + core
         const basics = ["strike", "pierce", "shield"];
         for (const base of basics) {
           if ((a === base && b === base) || (pair.includes(base) && pair.includes("core"))) {
@@ -1523,7 +1561,6 @@
       const sub1 = game.submissions[p1.uid] || pickTimeoutSubmission(p1);
       const sub2 = game.submissions[p2.uid] || pickTimeoutSubmission(p2);
 
-      // Remove played cards from hands and hold aside (not in discard yet)
       function extractPlayed(p, sub) {
         const played = [];
         const cids = sub.cids || [];
@@ -1537,7 +1574,6 @@
             remaining.push(card);
           }
         }
-        // Fallback if indices were used
         if (played.length === 0 && sub.indices && sub.indices.length > 0) {
           const idxSet = new Set(sub.indices);
           p.hand.forEach((c, i) => {
@@ -1569,15 +1605,13 @@
       let p2ShieldPierced = false;
       let p1Healed = 0;
       let p2Healed = 0;
-      let p1Drawn = 0;
-      let p2Drawn = 0;
       let p1EclipseHit = false;
       let p2EclipseHit = false;
       let p1OracleHit = false;
       let p2OracleHit = false;
       let suddenDeathDmg = 0;
 
-      // Phase 1: Cost payment (SACRIFICE -3) & Defense stances
+      // Phase 1: Cost payment & Defense stances
       if (act1 === "sacrifice") {
         p1.hp -= 3;
         p1SelfCost = 3;
@@ -1594,7 +1628,6 @@
 
       // Phase 2: Simultaneous Damage & Reflection Calculation
       function calcAttack(atkKind, targetDef) {
-        // returns { dmgToTarget, dmgToSelf, reflected, shieldPierced }
         switch (atkKind) {
           case "strike":
             if (targetDef === "shield") return { dmgToTarget: 0, dmgToSelf: 0, reflected: false, shieldPierced: false };
@@ -1626,8 +1659,6 @@
       const r1 = calcAttack(act1, def2);
       const r2 = calcAttack(act2, def1);
 
-      // Apply damage simultaneously
-      // Damage dealt by P1 to P2 = r1.dmgToTarget + (r2.reflected ? r2.dmgToSelf : 0)
       p1DmgDealt = r1.dmgToTarget + (r2.reflected ? r2.dmgToSelf : 0);
       p2DmgDealt = r2.dmgToTarget + (r1.reflected ? r1.dmgToSelf : 0);
 
@@ -1640,10 +1671,10 @@
       p1.totalDamage += p1DmgDealt;
       p2.totalDamage += p2DmgDealt;
 
-      p1Reflected = r1.reflected; // P1's attack was reflected by P2's AEGIS
-      p2Reflected = r2.reflected; // P2's attack was reflected by P1's AEGIS
-      p1ShieldPierced = r2.shieldPierced; // P1's shield was pierced
-      p2ShieldPierced = r1.shieldPierced; // P2's shield was pierced
+      p1Reflected = r1.reflected;
+      p2Reflected = r2.reflected;
+      p1ShieldPierced = r2.shieldPierced;
+      p2ShieldPierced = r1.shieldPierced;
 
       if (r1.reflected) events.push(`AEGIS反射！ ${p1.name} -${r1.dmgToSelf}HP`);
       else if (r1.dmgToTarget > 0) events.push(`${p1.name} → ${p2.name} -${r1.dmgToTarget}HP`);
@@ -1704,7 +1735,7 @@
           if (p2Healed > 0) events.push(`${p2.name} 吸収+${p2Healed}`);
         }
 
-        // Phase 5: Status Effects (ECLIPSE / ORACLE)
+        // Phase 5: Status Effects
         if (act1 === "eclipse") {
           nextP2Eclipse = true;
           p2EclipseHit = true;
@@ -1727,11 +1758,11 @@
         }
 
         // Phase 6: Draw Resolution
-        if (act1 === "sacrifice") p1Drawn = drawCards(game, p1, 2);
-        else if (act1 === "core") p1Drawn = drawCards(game, p1, 1);
+        if (act1 === "sacrifice") drawCards(game, p1, 2);
+        else if (act1 === "core") drawCards(game, p1, 1);
 
-        if (act2 === "sacrifice") p2Drawn = drawCards(game, p2, 2);
-        else if (act2 === "core") p2Drawn = drawCards(game, p2, 1);
+        if (act2 === "sacrifice") drawCards(game, p2, 2);
+        else if (act2 === "core") drawCards(game, p2, 1);
 
         // Phase 7: Discard, Sudden Death, Secondary KO Check
         game.discard.push(...played1, ...played2);
@@ -1747,11 +1778,9 @@
 
         ko = evaluateWinner("（サドンデス）");
       } else {
-        // Still move played cards to discard on KO
         game.discard.push(...played1, ...played2);
       }
 
-      // Build human-readable play labels for log
       function formatPlayLabel(sub) {
         const baseName = sub.isFusion ? FUSION_DEFS[sub.kind].name : (CARD_DEFS[sub.kind]?.name || sub.kind);
         if (sub.isFusion && sub.cardTypes && sub.cardTypes.length > 1) {
@@ -1800,18 +1829,15 @@
         game.winReason = ko.reason;
         game.submissions = {};
       } else {
-        // Prepare Next Turn
         game.turn += 1;
         p1.eclipsed = nextP1Eclipse;
         p2.eclipsed = nextP2Eclipse;
         p1.oracleActive = nextP1Oracle;
         p2.oracleActive = nextP2Oracle;
 
-        // Turn start draw (+1 each, max 6)
         drawCards(game, p1, 1);
         drawCards(game, p2, 1);
 
-        // If eclipsed, shuffle hand so player can't remember positions
         if (p1.eclipsed) p1.hand = shuffle(p1.hand);
         if (p2.eclipsed) p2.hand = shuffle(p2.hand);
 
@@ -1822,28 +1848,25 @@
       return { logEntry, ko: !!ko };
     }
 
-    // ==================== CPU AI (v3.2 New Fusion Aware) ====================
+    // ==================== CPU AI ====================
     function chooseCpuPlay(game) {
       const cpu = game.p2;
       const opp = game.p1;
       const hand = cpu.hand;
       if (!hand.length) return pickTimeoutSubmission(cpu);
 
-      // Eclipsed -> must pick 1 random card
       if (cpu.eclipsed) {
         const idx = Math.floor(Math.random() * hand.length);
         const c = hand[idx];
         return { indices: [idx], cids: [c.cid], kind: c.type, name: CARD_DEFS[c.type].name, isFusion: false, cardTypes: [c.type] };
       }
 
-      // 1. Highest priority: RAGNAROK if all 4 types in hand
       const ragIdx = findRagnarokIndices(hand);
       if (ragIdx) {
         const cards = ragIdx.map((i) => hand[i]);
         return { indices: ragIdx, cids: cards.map((c) => c.cid), kind: "ragnarok", name: "RAGNAROK", isFusion: true, cardTypes: cards.map((c) => c.type) };
       }
 
-      // Helper to find 2-card fusion
       const findFusion = (baseType) => {
         const baseIdx = [];
         let coreIdx = -1;
@@ -1851,7 +1874,6 @@
           if (c.type === baseType) baseIdx.push(i);
           if (c.type === "core" && coreIdx === -1) coreIdx = i;
         });
-        // Prefer same-type 2-card fusion to save CORE when possible, else base+core
         if (baseIdx.length >= 2) return [baseIdx[0], baseIdx[1]];
         if (baseIdx.length >= 1 && coreIdx !== -1) return [baseIdx[0], coreIdx];
         return null;
@@ -1871,17 +1893,14 @@
       const oppHasStrike = cpu.oracleActive && opp.hand.some((c) => c.type === "strike");
       const oppHasBigAttack = cpu.oracleActive && (opp.hand.filter((c) => c.type === "strike").length >= 2 || (opp.hand.some((c) => c.type === "strike") && opp.hand.some((c) => c.type === "core")));
 
-      // 2. Lethal check
       if (catIdx && opp.hp <= 4 && !oppHasShield) return makeSub(catIdx);
       if (catIdx && opp.hp <= 2) return makeSub(catIdx);
       if (overkillIdx && opp.hp <= 6 && !oppHasShield) return makeSub(overkillIdx);
 
-      // 3. ORACLE counter-play
       if (oppHasBigAttack && aegisIdx) return makeSub(aegisIdx);
       if (oppHasShield && catIdx) return makeSub(catIdx);
       if (oppHasStrike && aegisIdx && Math.random() < 0.72) return makeSub(aegisIdx);
 
-      // 4. Low HP recovery / defense
       const healIdx = hand.findIndex((c) => c.type === "heal");
       const drainIdx = hand.findIndex((c) => c.type === "drain");
       const shieldIdx = hand.findIndex((c) => c.type === "shield");
@@ -1889,22 +1908,18 @@
       if (cpu.hp <= 8 && aegisIdx && Math.random() < 0.55) return makeSub(aegisIdx);
       if (cpu.hp <= 9 && drainIdx !== -1 && Math.random() < 0.65) return makeSub([drainIdx]);
 
-      // 5. Disrupt with ECLIPSE or ORACLE
       const eclipseIdx = hand.findIndex((c) => c.type === "eclipse");
       if (eclipseIdx !== -1 && opp.hand.length >= 4 && Math.random() < 0.65) return makeSub([eclipseIdx]);
       const oracleIdx = hand.findIndex((c) => c.type === "oracle");
       if (oracleIdx !== -1 && !cpu.oracleActive && Math.random() < 0.5) return makeSub([oracleIdx]);
 
-      // 6. Strong Fusions
       if (overkillIdx && Math.random() < 0.68) return makeSub(overkillIdx);
       if (catIdx && Math.random() < 0.68) return makeSub(catIdx);
       if (aegisIdx && Math.random() < 0.45) return makeSub(aegisIdx);
 
-      // 7. SACRIFICE if safe HP >= 6 and low hand
       const sacIdx = hand.findIndex((c) => c.type === "sacrifice");
       if (sacIdx !== -1 && cpu.hp >= 6 && hand.length <= 4 && Math.random() < 0.6) return makeSub([sacIdx]);
 
-      // 8. Normal attacks / defense / utility
       const strikeIdx = hand.findIndex((c) => c.type === "strike");
       const pierceIdx = hand.findIndex((c) => c.type === "pierce");
       const coreIdx = hand.findIndex((c) => c.type === "core");
@@ -1923,7 +1938,7 @@
       return pickTimeoutSubmission(cpu);
     }
 
-    // ==================== FIREBASE ONLINE ENGINE (Dynamic Import) ====================
+    // ==================== FIREBASE ONLINE ENGINE ====================
     async function initFirebase() {
       updateConnBadge("connecting");
       try {
@@ -2106,6 +2121,7 @@
       state.reviewingBoard = false;
       state.selectedIndices = [];
       state.isSubmitting = false;
+      state.slotState = { top: "empty", bottom: "empty" };
       saveRejoinInfo(code);
 
       const { db, doc, onSnapshot } = state.fb;
@@ -2119,7 +2135,6 @@
           return;
         }
         const data = snap.data();
-        // Queue snapshot if animating resolution
         if (state.isAnimating) {
           state.pendingSnapshot = data;
           return;
@@ -2129,7 +2144,6 @@
     }
 
     function applyRoomSnapshot(data) {
-      // Kicked check
       if ((data.kickedUids || []).includes(state.uid)) {
         stopRoomListener();
         clearRejoinInfo();
@@ -2155,24 +2169,22 @@
         state.reviewingBoard = false;
         state.selectedIndices = [];
         state.isSubmitting = false;
+        state.slotState = { top: "empty", bottom: "empty" };
         if (state.screen !== "lobby") setScreen("lobby");
         renderLobby();
         return;
       }
 
-      // PLAYING or FINISHED
       if (state.screen !== "game") {
         closeAllModals();
         setScreen("game");
       }
 
-      // Reset local submission lock when turnSeq advances
       if (data.turnSeq !== prevSeq) {
         state.isSubmitting = false;
         state.selectedIndices = [];
       }
 
-      // Trigger resolution animation if new lastResolution arrived
       const g = data.game;
       if (g && g.lastResolution && data.turnSeq !== state.lastAnimatedSeq && data.turnSeq > 0) {
         state.lastAnimatedSeq = data.turnSeq;
@@ -2185,7 +2197,6 @@
         }
       }
 
-      // Host check: if both players submitted, trigger resolution transaction
       if (data.phase === "PLAYING" && data.hostId === state.uid && g) {
         const subs = g.submissions || {};
         if (subs[g.p1.uid] && subs[g.p2.uid]) {
@@ -2410,6 +2421,7 @@
       state.isSubmitting = false;
       state.reviewingBoard = false;
       state.resultShownForSeq = -1;
+      state.slotState = { top: "empty", bottom: "empty" };
       closeAllModals();
       setScreen("game");
       renderGame();
@@ -2424,6 +2436,7 @@
       g.submissions[g.p2.uid] = chooseCpuPlay(g);
       renderGame();
 
+      // Brief pause so both face-down cards clearly settle on the mat before 3D flip
       setTimeout(() => {
         const { logEntry, ko } = resolveTurn(g, state.offlineTimeLimit);
         state.localLogs.push(logEntry);
@@ -2431,7 +2444,91 @@
         state.selectedIndices = [];
         state.isSubmitting = false;
         playResolutionSequence(g.lastResolution, g, ko);
-      }, 220);
+      }, 360);
+    }
+
+    // ==================== TCG ARENA CARD RENDERING ====================
+    function buildCardFrontHtml(sub) {
+      const def = sub.isFusion ? FUSION_DEFS[sub.kind] : CARD_DEFS[sub.kind];
+      if (!def) return "";
+      const nameSize = def.name.length >= 10 ? "text-[8px]" : "text-[10px]";
+      const glowStyle = sub.isFusion
+        ? `box-shadow: 0 0 18px ${def.color}88, inset 0 0 12px rgba(245,196,81,0.35);`
+        : `box-shadow: 0 6px 16px rgba(0,0,0,0.7), 0 0 12px ${def.color}55;`;
+      return `
+        <div class="tcg-face tcg-face-front" style="background:${def.bg}; border-color:${def.color}; ${glowStyle}">
+          <div class="w-full text-center">
+            ${sub.isFusion ? `<div class="font-arcane text-[7px] font-black tracking-[0.18em] text-amber-300 leading-none mb-0.5">FUSION</div>` : ""}
+            <div class="font-arcane ${nameSize} font-black tracking-tight text-white truncate leading-tight">${def.name}</div>
+          </div>
+          <div class="w-12 h-12 rounded-full bg-black/35 border border-white/15 flex items-center justify-center my-0.5" style="color:${def.color}; box-shadow: 0 0 12px ${def.color}44;">
+            ${getCardSvg(sub.kind, 28)}
+          </div>
+          <div class="w-full text-center px-1 py-0.5 rounded bg-black/50 border border-white/10">
+            <div class="text-[9px] font-black text-amber-200 leading-tight truncate">${def.short}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderIdleSlot(pos, isLocked, game) {
+      const slotEl = $(pos === "top" ? "arena-top-slot" : "arena-bottom-slot");
+      if (!slotEl) return;
+
+      // On KO / board review, keep the final revealed cards visible
+      if (game && game.winner && game.lastResolution) {
+        if (state.slotState[pos] !== "revealed") {
+          const persp = getMyPerspective(game);
+          const isP1Bottom = persp.mySide !== "p2";
+          const sub = pos === "top"
+            ? (isP1Bottom ? game.lastResolution.p2Sub : game.lastResolution.p1Sub)
+            : (isP1Bottom ? game.lastResolution.p1Sub : game.lastResolution.p2Sub);
+          slotEl.innerHTML = `
+            <div class="tcg-card-3d is-revealed">
+              <div class="tcg-face tcg-face-back">${getCardBackInnerHtml()}</div>
+              ${buildCardFrontHtml(sub)}
+            </div>`;
+          state.slotState[pos] = "revealed";
+        }
+        return;
+      }
+
+      if (isLocked) {
+        if (state.slotState[pos] !== "set") {
+          slotEl.innerHTML = `
+            <div class="tcg-card-3d set-drop">
+              <div class="tcg-face tcg-face-back tcg-set-glow">${getCardBackInnerHtml()}</div>
+              <div class="tcg-face tcg-face-front" style="background:#0B0C14; border-color:#F5C451;"></div>
+            </div>`;
+          state.slotState[pos] = "set";
+        }
+      } else {
+        if (state.slotState[pos] !== "empty" || slotEl.innerHTML.trim() === "") {
+          slotEl.innerHTML = `
+            <div class="flex flex-col items-center justify-center opacity-55 pointer-events-none select-none">
+              <svg viewBox="0 0 40 40" class="w-7 h-7 text-amber-500/50 mb-1">
+                <circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <polygon points="20,7 31,26 9,26" fill="none" stroke="currentColor" stroke-width="1"/>
+              </svg>
+              <span class="font-arcane text-[8px] tracking-[0.2em] text-slate-400">${pos === "top" ? "WAITING" : "SET ZONE"}</span>
+            </div>`;
+          state.slotState[pos] = "empty";
+        }
+      }
+    }
+
+    function flipSlotToReveal(pos, sub) {
+      const slotEl = $(pos === "top" ? "arena-top-slot" : "arena-bottom-slot");
+      if (!slotEl || !sub) return;
+      // Ensure a face-down card exists first, then populate front face and trigger 3D flip
+      slotEl.innerHTML = `
+        <div class="tcg-card-3d">
+          <div class="tcg-face tcg-face-back">${getCardBackInnerHtml()}</div>
+          ${buildCardFrontHtml(sub)}
+        </div>`;
+      const card3d = slotEl.querySelector(".tcg-card-3d");
+      void card3d.offsetWidth;
+      card3d.classList.add("is-revealed");
+      state.slotState[pos] = "revealed";
     }
 
     // ==================== RENDERING ====================
@@ -2444,7 +2541,6 @@
     }
 
     function getMyPerspective(g) {
-      // Returns { topPlayer, bottomPlayer, isSpectator, mySide ('p1'|'p2'|'spec') }
       if (!g) return null;
       if (state.mode === "offline") {
         return { topPlayer: g.p2, bottomPlayer: g.p1, isSpectator: false, mySide: "p1" };
@@ -2455,7 +2551,6 @@
       if (g.p2.uid === state.uid) {
         return { topPlayer: g.p1, bottomPlayer: g.p2, isSpectator: false, mySide: "p2" };
       }
-      // Spectator: P2 on top, P1 on bottom
       return { topPlayer: g.p2, bottomPlayer: g.p1, isSpectator: true, mySide: "spec" };
     }
 
@@ -2474,7 +2569,6 @@
       $("btn-move-to-player").classList.toggle("hidden", !(inSpec && players.length < MAX_PLAYERS));
       $("btn-move-to-spectator").classList.toggle("hidden", !(inPlayers && spectators.length < MAX_SPECTATORS));
 
-      // Players list
       const pList = $("lobby-players-list");
       pList.innerHTML = "";
       for (let i = 0; i < MAX_PLAYERS; i++) {
@@ -2500,7 +2594,6 @@
         pList.appendChild(row);
       }
 
-      // Spectators list
       const sList = $("lobby-spectators-list");
       sList.innerHTML = "";
       if (spectators.length === 0) {
@@ -2525,13 +2618,11 @@
         });
       }
 
-      // Bind dynamic kick/swap buttons
       pList.querySelectorAll("[data-kick]").forEach((b) => b.onclick = () => kickMember(b.dataset.kick));
       sList.querySelectorAll("[data-kick]").forEach((b) => b.onclick = () => kickMember(b.dataset.kick));
       pList.querySelectorAll("[data-demote]").forEach((b) => b.onclick = () => moveSlot(b.dataset.demote, "spectator"));
       sList.querySelectorAll("[data-promote]").forEach((b) => b.onclick = () => moveSlot(b.dataset.promote, "player"));
 
-      // Settings UI
       $("lobby-settings-hint").textContent = isHost ? "タップで変更" : "ホストが設定します";
       document.querySelectorAll(".lobby-time-btn").forEach((b) => {
         const active = Number(b.dataset.time) === d.settings.timeLimit;
@@ -2549,7 +2640,6 @@
         ? "px-3 py-1 rounded-full text-xs font-bold border border-emerald-400/50 bg-emerald-500/20 text-emerald-300"
         : "px-3 py-1 rounded-full text-xs font-bold border border-slate-600 bg-slate-800 text-slate-400";
 
-      // Start vs Guest wait
       const startBtn = $("btn-lobby-start");
       const guestWait = $("lobby-guest-wait");
       if (isHost) {
@@ -2569,7 +2659,6 @@
       const persp = getMyPerspective(g);
       const { topPlayer, bottomPlayer, isSpectator } = persp;
 
-      // Top HUD
       $("hud-turn").textContent = `T${g.turn}`;
       $("hud-deck").textContent = `山:${g.deck.length}`;
       const specCount = state.mode === "online" ? (state.roomData?.spectators?.length || 0) : 0;
@@ -2581,7 +2670,6 @@
         specEl.classList.add("hidden");
       }
 
-      // Sudden Death Visuals
       const isSD = g.turn >= 8;
       $("sudden-death-vignette").classList.toggle("hidden", !isSD);
       const sdPill = $("sudden-death-pill");
@@ -2592,7 +2680,6 @@
         sdPill.classList.add("hidden");
       }
 
-      // Spectator Banner & Review Banner
       const revealSpec = state.mode === "online" ? !!state.roomData?.settings?.spectatorRevealHands : true;
       $("spectator-banner").classList.toggle("hidden", !isSpectator);
       if (isSpectator) {
@@ -2600,11 +2687,9 @@
       }
       $("board-review-banner").classList.toggle("hidden", !state.reviewingBoard);
 
-      // Player Status Bars
       renderPlayerBar("top", topPlayer, isSpectator ? `${topPlayer.name} (P2)` : topPlayer.name);
       renderPlayerBar("bottom", bottomPlayer, isSpectator ? `${bottomPlayer.name} (P1)` : `${bottomPlayer.name} (あなた)`);
 
-      // Top Revealed Hand (ORACLE or Spectator God View)
       const showTopHand = (isSpectator && revealSpec) || (!isSpectator && bottomPlayer.oracleActive);
       const topHandEl = $("top-revealed-hand");
       if (showTopHand) {
@@ -2630,7 +2715,6 @@
         topHandEl.classList.add("hidden");
       }
 
-      // Phase Banner & Arena Slots (when not animating)
       if (!state.isAnimating) {
         const subs = g.submissions || {};
         const topLocked = !!subs[topPlayer.uid];
@@ -2639,29 +2723,21 @@
         if (g.winner) {
           $("phase-banner").textContent = "DUEL FINISHED";
         } else if (isSpectator) {
-          $("phase-banner").textContent = (topLocked && botLocked) ? "RESOLVING..." : "PLAYERS SELECTING...";
+          $("phase-banner").textContent = (topLocked && botLocked) ? "OPEN!" : "PLAYERS SELECTING...";
         } else if (botLocked) {
-          $("phase-banner").textContent = "WAITING FOR OPPONENT...";
+          $("phase-banner").textContent = "CARD SET — WAITING...";
         } else {
           $("phase-banner").textContent = bottomPlayer.eclipsed ? "🌑 ECLIPSED — 1枚選択" : "SELECT CARD";
         }
 
-        renderIdleArenaCard("arena-top-card", topLocked, g.winner);
-        renderIdleArenaCard("arena-bottom-card", botLocked, g.winner);
-
-        if (g.lastResolution) {
-          $("arena-clash-summary").textContent = `T${g.lastResolution.turn}: ${g.lastResolution.summary}`;
-        } else {
-          $("arena-clash-summary").textContent = isSpectator ? "対戦者の選択を待っています" : "カードを選択して決定してください";
-        }
+        renderIdleSlot("top", topLocked, g);
+        renderIdleSlot("bottom", botLocked, g);
       }
 
-      // Bottom Hand & Action Bar
       $("player-action-bar").classList.toggle("hidden", isSpectator || !!g.winner);
       renderBottomHand(bottomPlayer, isSpectator, revealSpec, !!g.winner || !!(g.submissions || {})[bottomPlayer.uid]);
       if (!isSpectator && !g.winner) renderActionBar();
 
-      // Timer
       if (!g.winner && !state.isAnimating) {
         startTurnTimer(g);
       } else {
@@ -2685,44 +2761,6 @@
       if (p.oracleActive) {
         badges.innerHTML += `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-950 border border-amber-400/60 text-amber-200">👁透視</span>`;
       }
-    }
-
-    function renderIdleArenaCard(elId, isLocked, hasWinner) {
-      const el = $(elId);
-      if (!el) return;
-      el.classList.remove("flip-in");
-      if (hasWinner) return;
-      if (isLocked) {
-        el.style.background = "linear-gradient(145deg,#1E1B4B,#0F172A)";
-        el.style.borderColor = "rgba(245,196,81,0.65)";
-        el.className = "arena-card-inner w-[176px] h-[78px] rounded-xl border-2 flex flex-col items-center justify-center shadow-lg";
-        el.innerHTML = `<span class="font-arcane text-xs font-black tracking-widest text-amber-300">LOCKED</span><span class="text-[10px] text-slate-400 mt-0.5">提出完了</span>`;
-      } else {
-        el.style.background = "";
-        el.style.borderColor = "";
-        el.className = "arena-card-inner w-[176px] h-[78px] rounded-xl border border-dashed border-slate-700/80 bg-slate-900/40 flex items-center justify-center text-[11px] text-slate-500 font-bold";
-        el.textContent = "THINKING...";
-      }
-    }
-
-    function renderRevealedArenaCard(elId, sub) {
-      const el = $(elId);
-      if (!el || !sub) return;
-      const def = sub.isFusion ? FUSION_DEFS[sub.kind] : CARD_DEFS[sub.kind];
-      if (!def) return;
-      el.className = "arena-card-inner flip-in w-[190px] h-[82px] rounded-xl border-2 px-3 py-1.5 flex items-center gap-2.5 shadow-xl";
-      el.style.background = def.bg;
-      el.style.borderColor = def.color;
-      el.style.boxShadow = `0 0 20px ${def.color}55`;
-      el.innerHTML = `
-        <div class="shrink-0 w-10 h-10 rounded-lg bg-black/35 border border-white/15 flex items-center justify-center" style="color:${def.color}">
-          ${getCardSvg(sub.kind, 24)}
-        </div>
-        <div class="min-w-0 text-left">
-          <div class="font-arcane text-xs font-black tracking-wider text-white truncate">${def.name}</div>
-          <div class="text-[10px] font-bold text-amber-200/90">${def.short}</div>
-          ${sub.isFusion ? `<div class="text-[9px] text-slate-300 truncate">${sub.cardTypes.map(t => CARD_DEFS[t].name.slice(0,2)).join("+")}</div>` : ""}
-        </div>`;
     }
 
     function renderBottomHand(playerObj, isSpectator, revealSpec, isLocked) {
@@ -2809,12 +2847,11 @@
       const submitBtn = $("btn-submit-play");
       const ragBtn = $("btn-ragnarok-shortcut");
 
-      // RAGNAROK 4-card shortcut button
       const ragIdx = (!me.eclipsed && !alreadyLocked) ? findRagnarokIndices(me.hand) : null;
       ragBtn.classList.toggle("hidden", !ragIdx);
 
       if (alreadyLocked) {
-        preview.textContent = "提出済み — 相手の選択を待っています...";
+        preview.textContent = "カードを伏せました — 相手待機中...";
         preview.className = "flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-amber-950/40 border border-amber-500/40 text-[11px] font-bold text-amber-200 truncate";
         submitBtn.disabled = true;
         submitBtn.textContent = "待機中";
@@ -2852,7 +2889,6 @@
         return;
       }
       el.innerHTML = "";
-      // Newest turn at top
       [...logs].reverse().forEach((item) => {
         const card = document.createElement("div");
         card.className = "p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col gap-1";
@@ -2911,7 +2947,6 @@
           submitOfflinePlay(pickTimeoutSubmission(g.p1));
         }
       } else {
-        // Online: auto-submit if player hasn't submitted, and host resolves after brief grace
         if (!persp.isSpectator && !(g.submissions || {})[state.uid] && !state.isSubmitting) {
           submitOnlinePlay(pickTimeoutSubmission(persp.bottomPlayer));
         }
@@ -2953,7 +2988,7 @@
       layer.classList.remove("hidden");
       sound.play("ragnarokConverge");
 
-      // Stage 1: Convergence (0.9s) - 4 attribute orbs + counter-rotating triple golden arcane circles
+      // Stage 1: Convergence (0.9s)
       layer.innerHTML = `
         <div class="absolute inset-0 bg-black/92 transition-opacity duration-300"></div>
         <div class="relative w-72 h-72 flex items-center justify-center">
@@ -2975,13 +3010,13 @@
         </div>`;
       await sleep(900);
 
-      // Stage 2: Silence Hitstop (0.4s) - compressed pinpoint of light
+      // Stage 2: Silence Hitstop (0.4s)
       layer.innerHTML = `
         <div class="absolute inset-0 bg-black"></div>
         <div class="w-4 h-4 rounded-full bg-white shadow-[0_0_35px_14px_rgba(245,196,81,0.95)] scale-110 transition-transform"></div>`;
       await sleep(400);
 
-      // Stage 3: Apocalyptic Explosion (1.5s) - Whiteout + Double Shockwave + Heavy Shake + Sub-bass
+      // Stage 3: Apocalyptic Explosion (1.5s)
       sound.play("ragnarokBlast");
       triggerShake("shake-ragnarok");
       layer.innerHTML = `
@@ -3051,7 +3086,6 @@
         </div>`;
 
       await sleep(750);
-      // Linked animation on target hand area
       const targetEl = targetIsBottom ? $("bottom-hand-area") : $("top-player-box");
       if (targetEl) {
         targetEl.classList.add("hand-eclipse-anim");
@@ -3081,7 +3115,6 @@
         </div>`;
 
       await sleep(650);
-      // Linked scanline on target player box
       const box = targetIsTop ? $("top-player-box") : $("bottom-player-box");
       if (box) {
         const line = document.createElement("div");
@@ -3116,15 +3149,18 @@
       const topSub = isP1Bottom ? res.p2Sub : res.p1Sub;
       const botSub = isP1Bottom ? res.p1Sub : res.p2Sub;
 
-      // 1. Simultaneous Open
+      // 1. Ensure both face-down cards are shown briefly, then flip open in 3D simultaneously
       $("phase-banner").textContent = `TURN ${res.turn} — OPEN!`;
-      sound.play("flip");
-      renderRevealedArenaCard("arena-top-card", topSub);
-      renderRevealedArenaCard("arena-bottom-card", botSub);
-      $("arena-clash-summary").textContent = "効果解決中...";
-      await sleep(480);
+      if (state.slotState.top !== "set") renderIdleSlot("top", true, null);
+      if (state.slotState.bottom !== "set") renderIdleSlot("bottom", true, null);
+      await sleep(140);
 
-      // 2. Fusion Cut-ins (RAGNAROK takes top priority)
+      sound.play("flip");
+      flipSlotToReveal("top", topSub);
+      flipSlotToReveal("bottom", botSub);
+      await sleep(650);
+
+      // 2. Fusion Cut-ins (RAGNAROK top priority)
       const acts = [topSub.kind, botSub.kind];
       if (acts.includes("ragnarok")) {
         await playRagnarokVfx();
@@ -3136,9 +3172,9 @@
         }
       }
 
-      // 3. AEGIS Reflect Hitstop & Stamp
+      // 3. AEGIS Reflect Hitstop & Stamps
       if (res.p1Reflected || res.p2Reflected) {
-        await sleep(200); // 0.2s hitstop
+        await sleep(200);
         sound.play("aegisReflect");
         triggerShake("shake-heavy");
         await playStampOverlay("AEGIS REFLECT!!", "#38BDF8");
@@ -3175,12 +3211,11 @@
         if (botHeal > 0) spawnFloatBadge("bottom-player-box", `+${botHeal}`, "text-emerald-400");
       }
 
-      $("arena-clash-summary").textContent = res.summary;
       renderPlayerBar("top", persp.topPlayer, persp.isSpectator ? `${persp.topPlayer.name} (P2)` : persp.topPlayer.name);
       renderPlayerBar("bottom", persp.bottomPlayer, persp.isSpectator ? `${persp.bottomPlayer.name} (P1)` : `${persp.bottomPlayer.name} (あなた)`);
-      await sleep(550);
+      await sleep(620);
 
-      // 5. ECLIPSE / ORACLE Linked VFX (1.4 - 1.6s)
+      // 5. ECLIPSE / ORACLE Linked VFX
       if (!res.ko) {
         if (res.p1EclipseHit) await playEclipseVfx(isP1Bottom);
         if (res.p2EclipseHit) await playEclipseVfx(!isP1Bottom);
@@ -3195,7 +3230,7 @@
         }
       }
 
-      // 6. KO Highlight (0.8s two-step tempo before Result Modal)
+      // 6. KO Highlight (0.8s two-step tempo)
       if (isFinished || res.ko) {
         $("phase-banner").textContent = "KO — DUEL FINISHED!";
         await sleep(800);
@@ -3203,7 +3238,6 @@
 
       state.isAnimating = false;
 
-      // Flush queued onSnapshot if any arrived during animation
       if (state.pendingSnapshot) {
         const queued = state.pendingSnapshot;
         state.pendingSnapshot = null;
@@ -3288,7 +3322,6 @@
     function initApp() {
       populateRulesCards();
 
-      // Restore saved player name only if previously saved (otherwise keep empty)
       try {
         const savedName = localStorage.getItem(LS_NAME_KEY);
         if (savedName) {
@@ -3297,7 +3330,6 @@
         }
       } catch (_) {}
 
-      // Auto-fill ?room=XXXX from invite URL
       try {
         const params = new URLSearchParams(window.location.search);
         const r = (params.get("room") || "").trim().toUpperCase();
@@ -3306,7 +3338,6 @@
         }
       } catch (_) {}
 
-      // Global first tap audio unlock (strictly unlock only, no BGM auto-start)
       const unlockOnce = () => {
         sound.unlock();
         window.removeEventListener("pointerdown", unlockOnce);
@@ -3315,7 +3346,6 @@
       document.addEventListener("visibilitychange", () => sound.handleVisibility());
       window.addEventListener("pagehide", () => sound.handleVisibility());
 
-      // Utility bar buttons (delegated)
       document.querySelectorAll("[data-action='toggle-bgm']").forEach((b) => {
         b.addEventListener("click", () => {
           sound.unlock();
@@ -3369,7 +3399,6 @@
         });
       });
 
-      // Sound modal controls
       on("set-bgm-toggle", "click", () => { sound.setBgm(!sound.bgmOn); syncSoundButtons(); });
       on("set-se-toggle", "click", () => { sound.setSe(!sound.seOn); syncSoundButtons(); if (sound.seOn) sound.play("tap"); });
       on("set-bgm-vol", "input", (e) => {
@@ -3385,7 +3414,6 @@
         $("set-se-val").textContent = `${e.target.value}%`;
       });
 
-      // Title Tabs
       const setTab = (tab) => {
         sound.play("tap");
         const isOn = tab === "online";
@@ -3401,7 +3429,6 @@
       on("tab-online", "click", () => setTab("online"));
       on("tab-offline", "click", () => setTab("offline"));
 
-      // Offline Time Buttons
       document.querySelectorAll(".off-time-btn").forEach((b) => {
         b.addEventListener("click", () => {
           sound.play("tap");
@@ -3415,7 +3442,6 @@
         });
       });
 
-      // Title Actions
       on("btn-create-room", "click", () => { sound.play("tap"); createOnlineRoom(); });
       on("btn-join-room", "click", () => { sound.play("tap"); joinOnlineRoom($("input-room-code").value); });
       on("btn-start-cpu", "click", () => { sound.play("tap"); startOfflineCpuGame(); });
@@ -3429,7 +3455,6 @@
       });
       on("btn-rejoin-dismiss", "click", () => { sound.play("tap"); clearRejoinInfo(); });
 
-      // Lobby Actions
       on("btn-copy-invite", "click", async () => {
         sound.play("tap");
         if (!state.roomCode) return;
@@ -3467,7 +3492,6 @@
       on("btn-lobby-start", "click", () => { sound.play("tap"); hostStartOnlineGame(); });
       on("btn-lobby-leave", "click", () => { sound.play("tap"); leaveLobby(); });
 
-      // In-Game Actions
       on("btn-ragnarok-shortcut", "click", () => {
         const g = getActiveGame();
         const persp = getMyPerspective(g);
@@ -3500,7 +3524,6 @@
         else submitOfflinePlay(subObj);
       });
 
-      // Menu & Result Modal Actions
       on("btn-menu-restart", "click", () => {
         sound.play("tap");
         closeModal("modal-menu");
