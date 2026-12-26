@@ -395,18 +395,13 @@
       <div class="text-center pt-2 pb-1 relative">
         <div class="mx-auto w-20 h-20 mb-2 flex items-center justify-center relative">
           <svg viewBox="0 0 100 100" class="w-20 h-20 drop-shadow-[0_0_16px_rgba(56,189,248,0.42)]">
-            <!-- Outer Golden Arcane Ring (CORE) -->
             <circle cx="50" cy="50" r="46" fill="none" stroke="#F5C451" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.85"/>
-            <!-- Azure Shield Crest (SHIELD) -->
             <path d="M50 11 L82 23 V49 C82 69 67 83 50 90 C33 83 18 69 18 49 V23 Z"
               fill="rgba(37, 99, 235, 0.16)" stroke="#38BDF8" stroke-width="2.2" stroke-linejoin="round"/>
             <path d="M50 16 L77 26.5 V48.5 C77 65.5 64 78 50 84 C36 78 23 65.5 23 48.5 V26.5 Z"
               fill="none" stroke="#2563EB" stroke-width="1.2" opacity="0.85"/>
-            <!-- Crimson Upward Triangle (STRIKE) -->
             <polygon points="50,21 74,64 26,64" fill="none" stroke="#E11D48" stroke-width="2" opacity="0.95"/>
-            <!-- Violet Downward Triangle (PIERCE) -->
             <polygon points="50,77 74,34 26,34" fill="none" stroke="#9333EA" stroke-width="2" opacity="0.95"/>
-            <!-- Center Golden Core (CORE) -->
             <circle cx="50" cy="49" r="10" fill="#F5C451" opacity="0.96"/>
             <circle cx="50" cy="49" r="4.5" fill="#0B0C14"/>
           </svg>
@@ -1318,7 +1313,7 @@
       timerInterval: null,
       reviewingBoard: false,
       resultShownForSeq: -1,
-      slotState: { top: "empty", bottom: "empty" } // 'empty' | 'set' | 'revealed'
+      slotState: { top: "empty", bottom: "empty" }
     };
 
     // ==================== DOM HELPERS ====================
@@ -1350,6 +1345,14 @@
 
     function closeAllModals() {
       ["modal-log", "modal-settings", "modal-rules", "modal-menu", "modal-result"].forEach(closeModal);
+    }
+
+    function resetArenaSlots() {
+      const topSlot = $("arena-top-slot");
+      const botSlot = $("arena-bottom-slot");
+      if (topSlot) topSlot.innerHTML = "";
+      if (botSlot) botSlot.innerHTML = "";
+      state.slotState = { top: "empty", bottom: "empty" };
     }
 
     function setScreen(scr) {
@@ -2121,7 +2124,7 @@
       state.reviewingBoard = false;
       state.selectedIndices = [];
       state.isSubmitting = false;
-      state.slotState = { top: "empty", bottom: "empty" };
+      resetArenaSlots();
       saveRejoinInfo(code);
 
       const { db, doc, onSnapshot } = state.fb;
@@ -2169,7 +2172,7 @@
         state.reviewingBoard = false;
         state.selectedIndices = [];
         state.isSubmitting = false;
-        state.slotState = { top: "empty", bottom: "empty" };
+        resetArenaSlots();
         if (state.screen !== "lobby") setScreen("lobby");
         renderLobby();
         return;
@@ -2180,12 +2183,19 @@
         setScreen("game");
       }
 
+      const g = data.game;
+
       if (data.turnSeq !== prevSeq) {
         state.isSubmitting = false;
         state.selectedIndices = [];
+        // New match / rematch started (no lastResolution yet): clear previous match's cards & modals
+        if (data.phase === "PLAYING" && g && !g.lastResolution) {
+          closeModal("modal-result");
+          state.reviewingBoard = false;
+          resetArenaSlots();
+        }
       }
 
-      const g = data.game;
       if (g && g.lastResolution && data.turnSeq !== state.lastAnimatedSeq && data.turnSeq > 0) {
         state.lastAnimatedSeq = data.turnSeq;
         playResolutionSequence(g.lastResolution, g, data.phase === "FINISHED");
@@ -2421,7 +2431,7 @@
       state.isSubmitting = false;
       state.reviewingBoard = false;
       state.resultShownForSeq = -1;
-      state.slotState = { top: "empty", bottom: "empty" };
+      resetArenaSlots();
       closeAllModals();
       setScreen("game");
       renderGame();
@@ -2436,7 +2446,6 @@
       g.submissions[g.p2.uid] = chooseCpuPlay(g);
       renderGame();
 
-      // Brief pause so both face-down cards clearly settle on the mat before 3D flip
       setTimeout(() => {
         const { logEntry, ko } = resolveTurn(g, state.offlineTimeLimit);
         state.localLogs.push(logEntry);
@@ -2474,7 +2483,6 @@
       const slotEl = $(pos === "top" ? "arena-top-slot" : "arena-bottom-slot");
       if (!slotEl) return;
 
-      // On KO / board review, keep the final revealed cards visible
       if (game && game.winner && game.lastResolution) {
         if (state.slotState[pos] !== "revealed") {
           const persp = getMyPerspective(game);
@@ -2502,7 +2510,8 @@
           state.slotState[pos] = "set";
         }
       } else {
-        if (state.slotState[pos] !== "empty" || slotEl.innerHTML.trim() === "") {
+        const hasLeftoverCard = !!slotEl.querySelector(".tcg-card-3d");
+        if (state.slotState[pos] !== "empty" || hasLeftoverCard || slotEl.innerHTML.trim() === "") {
           slotEl.innerHTML = `
             <div class="flex flex-col items-center justify-center opacity-55 pointer-events-none select-none">
               <svg viewBox="0 0 40 40" class="w-7 h-7 text-amber-500/50 mb-1">
@@ -2519,7 +2528,6 @@
     function flipSlotToReveal(pos, sub) {
       const slotEl = $(pos === "top" ? "arena-top-slot" : "arena-bottom-slot");
       if (!slotEl || !sub) return;
-      // Ensure a face-down card exists first, then populate front face and trigger 3D flip
       slotEl.innerHTML = `
         <div class="tcg-card-3d">
           <div class="tcg-face tcg-face-back">${getCardBackInnerHtml()}</div>
@@ -2988,7 +2996,6 @@
       layer.classList.remove("hidden");
       sound.play("ragnarokConverge");
 
-      // Stage 1: Convergence (0.9s)
       layer.innerHTML = `
         <div class="absolute inset-0 bg-black/92 transition-opacity duration-300"></div>
         <div class="relative w-72 h-72 flex items-center justify-center">
@@ -3010,13 +3017,11 @@
         </div>`;
       await sleep(900);
 
-      // Stage 2: Silence Hitstop (0.4s)
       layer.innerHTML = `
         <div class="absolute inset-0 bg-black"></div>
         <div class="w-4 h-4 rounded-full bg-white shadow-[0_0_35px_14px_rgba(245,196,81,0.95)] scale-110 transition-transform"></div>`;
       await sleep(400);
 
-      // Stage 3: Apocalyptic Explosion (1.5s)
       sound.play("ragnarokBlast");
       triggerShake("shake-ragnarok");
       layer.innerHTML = `
@@ -3149,7 +3154,6 @@
       const topSub = isP1Bottom ? res.p2Sub : res.p1Sub;
       const botSub = isP1Bottom ? res.p1Sub : res.p2Sub;
 
-      // 1. Ensure both face-down cards are shown briefly, then flip open in 3D simultaneously
       $("phase-banner").textContent = `TURN ${res.turn} — OPEN!`;
       if (state.slotState.top !== "set") renderIdleSlot("top", true, null);
       if (state.slotState.bottom !== "set") renderIdleSlot("bottom", true, null);
@@ -3160,7 +3164,6 @@
       flipSlotToReveal("bottom", botSub);
       await sleep(650);
 
-      // 2. Fusion Cut-ins (RAGNAROK top priority)
       const acts = [topSub.kind, botSub.kind];
       if (acts.includes("ragnarok")) {
         await playRagnarokVfx();
@@ -3172,7 +3175,6 @@
         }
       }
 
-      // 3. AEGIS Reflect Hitstop & Stamps
       if (res.p1Reflected || res.p2Reflected) {
         await sleep(200);
         sound.play("aegisReflect");
@@ -3197,7 +3199,6 @@
         sound.play("shield");
       }
 
-      // 4. Floating HP Changes
       const topDmg = isP1Bottom ? res.p2DmgTaken : res.p1DmgTaken;
       const botDmg = isP1Bottom ? res.p1DmgTaken : res.p2DmgTaken;
       const topHeal = isP1Bottom ? res.p2Healed : res.p1Healed;
@@ -3215,7 +3216,6 @@
       renderPlayerBar("bottom", persp.bottomPlayer, persp.isSpectator ? `${persp.bottomPlayer.name} (P1)` : `${persp.bottomPlayer.name} (あなた)`);
       await sleep(620);
 
-      // 5. ECLIPSE / ORACLE Linked VFX
       if (!res.ko) {
         if (res.p1EclipseHit) await playEclipseVfx(isP1Bottom);
         if (res.p2EclipseHit) await playEclipseVfx(!isP1Bottom);
@@ -3230,7 +3230,6 @@
         }
       }
 
-      // 6. KO Highlight (0.8s two-step tempo)
       if (isFinished || res.ko) {
         $("phase-banner").textContent = "KO — DUEL FINISHED!";
         await sleep(800);
