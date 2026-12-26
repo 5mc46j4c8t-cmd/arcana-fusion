@@ -1,0 +1,3591 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0B0C14" />
+  <meta name="apple-mobile-web-app-title" content="ARCANA FUSION" />
+  <title>ARCANA FUSION - アルカナフュージョン</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-base: #0B0C14;
+      --bg-panel: #131524;
+      --gold: #F5C451;
+      --gold-dim: #9E7B2F;
+      --crimson: #E11D48;
+      --violet: #9333EA;
+      --azure: #2563EB;
+      --emerald: #10B981;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #0B0C14;
+      color: #F3F4F6;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    #app-shell {
+      position: fixed;
+      inset: 0;
+      max-width: 460px;
+      margin: 0 auto;
+      background: radial-gradient(circle at 50% 35%, #171A2E 0%, #0B0C14 70%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+    }
+
+    .hidden-strict {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    /* Rotating Arcane Magic Circle Background */
+    @keyframes spinSlow {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: translate(-50%, -50%) rotate(360deg); }
+      to { transform: translate(-50%, -50%) rotate(0deg); }
+    }
+    .arcane-bg-ring-1 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 440px;
+      height: 440px;
+      opacity: 0.08;
+      pointer-events: none;
+      animation: spinSlow 60s linear infinite;
+    }
+    .arcane-bg-ring-2 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 310px;
+      height: 310px;
+      opacity: 0.1;
+      pointer-events: none;
+      animation: spinReverse 40s linear infinite;
+    }
+
+    /* Sudden Death Vignette */
+    @keyframes suddenPulse {
+      0%, 100% { box-shadow: inset 0 0 35px rgba(225, 29, 72, 0.35); }
+      50% { box-shadow: inset 0 0 70px rgba(225, 29, 72, 0.75); }
+    }
+    .sudden-death-active {
+      animation: suddenPulse 1.6s ease-in-out infinite;
+    }
+
+    /* Screen Shake */
+    @keyframes shakeLight {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 3px); }
+      40% { transform: translate(4px, -3px); }
+      60% { transform: translate(-3px, -2px); }
+      80% { transform: translate(3px, 2px); }
+    }
+    @keyframes shakeHeavy {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      15% { transform: translate(-9px, 7px) scale(1.015); }
+      30% { transform: translate(9px, -7px) scale(0.99); }
+      45% { transform: translate(-7px, -6px) scale(1.01); }
+      60% { transform: translate(7px, 6px) scale(1); }
+      75% { transform: translate(-5px, 3px); }
+      90% { transform: translate(4px, -3px); }
+    }
+    @keyframes shakeCataclysm {
+      0%, 100% { transform: translate(0, 0); }
+      10% { transform: translate(-14px, 10px) rotate(-0.8deg); }
+      20% { transform: translate(14px, -10px) rotate(0.8deg); }
+      30% { transform: translate(-12px, -8px) rotate(-0.5deg); }
+      40% { transform: translate(12px, 8px) rotate(0.5deg); }
+      50% { transform: translate(-8px, 6px); }
+      65% { transform: translate(8px, -6px); }
+      80% { transform: translate(-4px, 3px); }
+    }
+    .shake-light { animation: shakeLight 0.35s ease-out; }
+    .shake-heavy { animation: shakeHeavy 0.55s ease-out; }
+    .shake-cataclysm { animation: shakeCataclysm 0.8s ease-out; }
+
+    /* Card Styles */
+    .arcana-card {
+      position: relative;
+      border-radius: 10px;
+      background: linear-gradient(155deg, #1A1D32 0%, #0D0F1B 100%);
+      border: 1.5px solid rgba(245, 196, 81, 0.45);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .arcana-card::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 7px;
+      border: 1px solid rgba(245, 196, 81, 0.18);
+      pointer-events: none;
+    }
+    .arcana-card.selected {
+      transform: translateY(-10px) scale(1.04);
+      border-color: #F5C451;
+      box-shadow: 0 0 18px rgba(245, 196, 81, 0.65), 0 10px 20px rgba(0, 0, 0, 0.75);
+      z-index: 10;
+    }
+    @keyframes fusionPulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(245, 196, 81, 0.35), 0 4px 10px rgba(0,0,0,0.6); }
+      50% { box-shadow: 0 0 16px rgba(245, 196, 81, 0.85), 0 4px 12px rgba(0,0,0,0.7); }
+    }
+    .arcana-card.fusion-ready {
+      border-color: rgba(245, 196, 81, 0.85);
+      animation: fusionPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes ragnarokShimmer {
+      0% { background-position: 0% 50%; box-shadow: 0 0 12px rgba(225, 29, 72, 0.7); }
+      50% { background-position: 100% 50%; box-shadow: 0 0 22px rgba(245, 196, 81, 0.95); }
+      100% { background-position: 0% 50%; box-shadow: 0 0 12px rgba(225, 29, 72, 0.7); }
+    }
+    .arcana-card.ragnarok-ready {
+      border-color: #FDE047;
+      background: linear-gradient(135deg, #2A0D18, #3B270A, #1B1028, #2A0D18);
+      background-size: 250% 250%;
+      animation: ragnarokShimmer 2s ease infinite;
+    }
+    .arcana-card.blinded-card {
+      background: radial-gradient(circle at 50% 45%, #23113A 0%, #07060B 80%);
+      border-color: rgba(147, 51, 234, 0.55);
+    }
+
+    /* 3D Flip Arena Cards */
+    .arena-card-wrap {
+      perspective: 900px;
+      width: 108px;
+      height: 140px;
+    }
+    .arena-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .arena-card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+    .arena-card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .arena-card-front {
+      transform: rotateY(180deg);
+    }
+    .arena-card-back {
+      background: radial-gradient(circle at 50% 50%, #1E213A 0%, #0D0E1A 100%);
+      border: 2px solid rgba(245, 196, 81, 0.55);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Float Popups & Stamps */
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.75); }
+      20% { opacity: 1; transform: translate(-50%, -8px) scale(1.15); }
+      75% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.95); }
+    }
+    .hp-float {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      pointer-events: none;
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 28px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      animation: floatUpFade 1.15s ease-out forwards;
+      z-index: 40;
+    }
+
+    @keyframes stampPop {
+      0% { opacity: 0; transform: scale(2.1) rotate(-4deg); }
+      25% { opacity: 1; transform: scale(0.96) rotate(1deg); }
+      40% { transform: scale(1.03) rotate(0deg); }
+      85% { opacity: 1; transform: scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: scale(0.95) translateY(-6px); }
+    }
+    .clash-stamp {
+      animation: stampPop 1.35s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+
+    /* Cut-in Animations */
+    @keyframes cutinSlide {
+      0% { opacity: 0; transform: scale(1.25); filter: brightness(2); }
+      18% { opacity: 1; transform: scale(1); filter: brightness(1); }
+      82% { opacity: 1; transform: scale(1.03); }
+      100% { opacity: 0; transform: scale(1.12); }
+    }
+    .cutin-anim {
+      animation: cutinSlide var(--cutin-dur, 0.75s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slashSweep {
+      0% { opacity: 0; transform: scaleX(0) rotate(-28deg); }
+      30% { opacity: 1; transform: scaleX(1.15) rotate(-28deg); }
+      100% { opacity: 0; transform: scaleX(1.3) rotate(-28deg); }
+    }
+    @keyframes beamVertical {
+      0% { opacity: 0; transform: scaleX(0.1) scaleY(0.2); }
+      25% { opacity: 1; transform: scaleX(1.25) scaleY(1); }
+      75% { opacity: 0.9; transform: scaleX(0.9) scaleY(1); }
+      100% { opacity: 0; transform: scaleX(0.1) scaleY(1); }
+    }
+    @keyframes shockRing {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.2); border-width: 6px; }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.6); border-width: 1px; }
+    }
+    @keyframes flashScreen {
+      0% { opacity: 0.9; }
+      100% { opacity: 0; }
+    }
+    .fx-flash { animation: flashScreen 0.45s ease-out forwards; }
+    .fx-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border-style: solid;
+      pointer-events: none;
+      animation: shockRing 0.65s ease-out forwards;
+    }
+
+    /* Custom Scrollbar inside modals */
+    .modal-scroll::-webkit-scrollbar { width: 4px; }
+    .modal-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+    .modal-scroll::-webkit-scrollbar-thumb { background: rgba(245,196,81,0.35); border-radius: 4px; }
+
+    /* Utility button styling */
+    .util-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(245, 196, 81, 0.25);
+      color: #E5E7EB;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .util-btn:active { transform: scale(0.94); }
+    .util-btn.active-on {
+      background: rgba(245, 196, 81, 0.18);
+      border-color: rgba(245, 196, 81, 0.7);
+      color: #FDE68A;
+    }
+    .util-btn.muted {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    /* Toast */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, -10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim { animation: toastIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Background Arcane Circles -->
+    <svg class="arcane-bg-ring-1" viewBox="0 0 200 200" fill="none">
+      <circle cx="100" cy="100" r="95" stroke="#F5C451" stroke-width="0.6" stroke-dasharray="4 3" />
+      <circle cx="100" cy="100" r="82" stroke="#F5C451" stroke-width="0.8" />
+      <polygon points="100,12 176,144 24,144" stroke="#F5C451" stroke-width="0.6" fill="none" />
+      <polygon points="100,188 176,56 24,56" stroke="#F5C451" stroke-width="0.6" fill="none" />
+    </svg>
+    <svg class="arcane-bg-ring-2" viewBox="0 0 200 200" fill="none">
+      <circle cx="100" cy="100" r="92" stroke="#F5C451" stroke-width="0.7" />
+      <rect x="35" y="35" width="130" height="130" stroke="#F5C451" stroke-width="0.6" transform="rotate(45 100 100)" />
+      <rect x="35" y="35" width="130" height="130" stroke="#F5C451" stroke-width="0.6" />
+    </svg>
+
+    <!-- Toast Notification -->
+    <div id="toast-box" class="hidden-strict fixed top-14 left-1/2 -translate-x-1/2 z-[120] px-4 py-2 rounded-full bg-slate-900/95 border border-amber-400/60 text-amber-100 text-xs font-bold shadow-2xl whitespace-nowrap max-w-[90vw] truncate"></div>
+
+    <!-- ==================== TITLE SCREEN ==================== -->
+    <section id="screen-title" class="relative z-10 flex flex-col h-full px-4 py-2">
+      <!-- Top Bar -->
+      <header class="flex items-center justify-between gap-2 pb-2 shrink-0">
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold">
+          <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="conn-text" class="text-slate-300">接続中...</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" class="util-btn js-bgm-toggle active-on">BGM</button>
+          <button type="button" class="util-btn js-se-toggle active-on">SE</button>
+          <button type="button" class="util-btn js-open-sound" title="サウンド設定">⚙</button>
+          <button type="button" class="util-btn js-open-rules" title="ルール・図鑑">?</button>
+        </div>
+      </header>
+
+      <!-- Logo -->
+      <div class="text-center py-3 shrink-0">
+        <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-[10px] tracking-[0.22em] text-amber-300 font-bold mb-1.5">
+          1v1 ARCANE DUEL &amp; SPECTATE
+        </div>
+        <h1 class="font-cinzel text-3xl font-black tracking-wider bg-gradient-to-b from-amber-200 via-amber-400 to-amber-600 bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(245,196,81,0.35)]">
+          ARCANA FUSION
+        </h1>
+        <p class="text-xs text-slate-400 tracking-[0.2em] mt-0.5">アルカナフュージョン</p>
+      </div>
+
+      <!-- Resume Banner -->
+      <div id="resume-banner" class="hidden-strict mb-2.5 p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/50 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="text-[10px] text-amber-300 font-bold">進行中の部屋があります</div>
+          <div class="text-xs font-bold text-white truncate">ルームコード: <span id="resume-code" class="font-mono text-amber-300"></span></div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-resume-room" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs active:scale-95">復帰</button>
+          <button id="btn-dismiss-resume" type="button" class="w-7 h-7 rounded-lg bg-white/10 text-slate-300 font-bold text-xs active:scale-95">×</button>
+        </div>
+      </div>
+
+      <!-- Mode Switch Tabs -->
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-900/90 border border-amber-400/20 mb-3 shrink-0">
+        <button id="tab-online" type="button" class="py-2 rounded-lg text-sm font-bold transition bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow">オンライン</button>
+        <button id="tab-offline" type="button" class="py-2 rounded-lg text-sm font-bold transition text-slate-400">オフライン</button>
+      </div>
+
+      <!-- Shared Name Input -->
+      <div class="mb-3 shrink-0">
+        <label for="input-player-name" class="block text-[11px] font-bold text-amber-200/80 mb-1">プレイヤー名</label>
+        <input id="input-player-name" type="text" maxlength="12" placeholder="名前を入力"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-amber-400/30 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+      </div>
+
+      <!-- Online Panel -->
+      <div id="panel-online" class="flex-1 flex flex-col gap-3 min-h-0 overflow-y-auto modal-scroll pb-2">
+        <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-amber-400/25 space-y-3">
+          <div>
+            <div class="text-xs font-bold text-amber-300 mb-1">新しく部屋を作る</div>
+            <p class="text-[11px] text-slate-400 mb-2">1v1対戦＋最大6名の観戦に対応したルームを作成します。</p>
+            <button id="btn-create-room" type="button"
+              class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-sm tracking-wide shadow-lg shadow-amber-500/20 active:scale-[0.98] transition">
+              ルームを作成
+            </button>
+          </div>
+          <div class="border-t border-white/10 pt-3">
+            <div class="text-xs font-bold text-amber-300 mb-1.5">4桁コードで参加・観戦</div>
+            <div class="flex items-center gap-2">
+              <input id="input-room-code" type="text" maxlength="4" placeholder="例: A7K2"
+                class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-950/90 border border-amber-400/30 text-center font-mono text-base font-bold tracking-[0.25em] uppercase text-white placeholder-slate-600 focus:outline-none focus:border-amber-400" />
+              <button id="btn-join-room" type="button"
+                class="shrink-0 whitespace-nowrap px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow active:scale-95 transition">
+                入室
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1.5">※満席(2名)や対戦中の部屋へ入ると自動で観戦モードになります。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Offline Panel (CPU Battle Only) -->
+      <div id="panel-offline" class="hidden-strict flex-1 flex flex-col gap-3 min-h-0 overflow-y-auto modal-scroll pb-2">
+        <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-amber-400/25 space-y-3.5">
+          <div>
+            <div class="text-xs font-bold text-amber-300 mb-1">CPU対戦（1v1 オフライン）</div>
+            <p class="text-[11px] text-slate-400">アルカナ融合を駆使するCPUと即座に1v1対戦を行えます。</p>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold text-slate-300 mb-1.5">ターン制限時間</div>
+            <div id="offline-time-group" class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-time="0" class="offline-time-btn py-2 rounded-lg text-xs font-bold border border-white/10 bg-slate-950/80 text-slate-300">なし</button>
+              <button type="button" data-time="15" class="offline-time-btn py-2 rounded-lg text-xs font-bold border border-white/10 bg-slate-950/80 text-slate-300">15秒</button>
+              <button type="button" data-time="20" class="offline-time-btn py-2 rounded-lg text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-200">20秒</button>
+              <button type="button" data-time="30" class="offline-time-btn py-2 rounded-lg text-xs font-bold border border-white/10 bg-slate-950/80 text-slate-300">30秒</button>
+            </div>
+          </div>
+          <button id="btn-start-cpu" type="button"
+            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-rose-600 via-amber-500 to-rose-600 text-white font-black text-sm tracking-wider shadow-lg shadow-rose-600/25 active:scale-[0.98] transition">
+            CPU戦を開始する
+          </button>
+        </div>
+      </div>
+
+      <footer class="text-center text-[10px] text-slate-500 pt-1 shrink-0">
+        ARCANA FUSION v3.1 &bull; 1v1 + Spectate
+      </footer>
+    </section>
+
+    <!-- ==================== LOBBY SCREEN ==================== -->
+    <section id="screen-lobby" class="hidden-strict relative z-10 flex flex-col h-full px-4 py-2">
+      <header class="flex items-center justify-between gap-2 pb-2 shrink-0">
+        <button id="btn-leave-lobby" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold active:scale-95">
+          部屋を出る
+        </button>
+        <div class="flex items-center gap-1">
+          <button type="button" class="util-btn js-bgm-toggle active-on">BGM</button>
+          <button type="button" class="util-btn js-se-toggle active-on">SE</button>
+          <button type="button" class="util-btn js-open-sound">⚙</button>
+          <button type="button" class="util-btn js-open-rules">?</button>
+        </div>
+      </header>
+
+      <!-- Room Code Card -->
+      <div class="p-3 rounded-2xl bg-slate-900/85 border border-amber-400/35 flex items-center justify-between gap-2 mb-2.5 shrink-0">
+        <div>
+          <div class="text-[10px] text-amber-300/80 font-bold tracking-wider">ROOM CODE</div>
+          <div id="lobby-room-code" class="font-mono text-2xl font-black tracking-[0.2em] text-amber-300">----</div>
+        </div>
+        <button id="btn-copy-invite" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-bold active:scale-95">
+          招待URLをコピー
+        </button>
+      </div>
+
+      <!-- Roster & Settings Scroll Area -->
+      <div class="flex-1 min-h-0 overflow-y-auto modal-scroll space-y-2.5 pb-2">
+        <!-- Duelists (Max 2) -->
+        <div class="p-3 rounded-2xl bg-slate-900/75 border border-amber-400/20">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-amber-300">⚔ 対戦枠（<span id="lobby-player-count">0</span>/2）</span>
+            <button id="btn-self-to-spectator" type="button" class="hidden-strict px-2 py-0.5 rounded-md bg-slate-800 border border-slate-600 text-[10px] font-bold text-slate-300 active:scale-95">観戦へ回る</button>
+            <button id="btn-self-to-player" type="button" class="hidden-strict px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/60 text-[10px] font-bold text-amber-200 active:scale-95">対戦枠へ移動</button>
+          </div>
+          <div id="lobby-players-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Spectators (Max 6) -->
+        <div class="p-3 rounded-2xl bg-slate-900/75 border border-indigo-400/20">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-indigo-300">👁 観戦枠（<span id="lobby-spec-count">0</span>/6）</span>
+            <span class="text-[10px] text-slate-400">合計最大8名</span>
+          </div>
+          <div id="lobby-specs-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Room Settings -->
+        <div class="p-3 rounded-2xl bg-slate-900/75 border border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-200">ルーム設定</span>
+            <span id="lobby-settings-hint" class="text-[10px] text-amber-300/80 font-bold"></span>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 mb-1">ターン制限時間</div>
+            <div id="lobby-time-group" class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-time="0" class="lobby-time-btn py-1.5 rounded-lg text-xs font-bold border border-white/10 bg-slate-950/80 text-slate-300">なし</button>
+              <button type="button" data-time="15" class="lobby-time-btn py-1.5 rounded-lg text-xs font-bold border border-white/10 bg-slate-950/80 text-slate-300">15秒</button>
+              <button type="button" data-time="20" class="lobby-time-btn py-1.5 rounded-lg text-xs font-bold border border-white/10 bg-slate-950/80 text-slate-300">20秒</button>
+              <button type="button" data-time="30" class="lobby-time-btn py-1.5 rounded-lg text-xs font-bold border border-white/10 bg-slate-950/80 text-slate-300">30秒</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-white/5">
+            <div>
+              <div class="text-xs font-bold text-slate-200">観戦時手札公開（神視点）</div>
+              <div class="text-[10px] text-slate-400">OFF時は伏せ視点（枚数のみ）になります</div>
+            </div>
+            <button id="btn-toggle-spec-reveal" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition">ON</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Start Action Footer -->
+      <div class="pt-2 shrink-0">
+        <button id="btn-lobby-start" type="button"
+          class="hidden-strict w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-sm tracking-wide shadow-lg active:scale-[0.98] transition disabled:opacity-40">
+          デュエル開始
+        </button>
+        <div id="lobby-wait-msg" class="hidden-strict w-full py-3 rounded-xl bg-slate-900/90 border border-white/10 text-center text-xs font-bold text-slate-300">
+          ホストの操作を待っています...
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME SCREEN ==================== -->
+    <section id="screen-game" class="hidden-strict relative z-10 flex flex-col h-full">
+      <!-- Sudden Death Overlay Frame -->
+      <div id="sudden-death-vignette" class="hidden-strict fixed inset-0 pointer-events-none z-30 sudden-death-active max-w-[460px] mx-auto"></div>
+
+      <!-- Top HUD Bar -->
+      <header class="flex items-center justify-between gap-1 px-2.5 py-1.5 bg-slate-950/85 border-b border-amber-400/20 shrink-0 z-20">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="hud-turn" class="font-cinzel text-xs font-black text-amber-300 whitespace-nowrap">TURN 1</span>
+          <span id="hud-timer" class="px-1.5 py-0.5 rounded bg-slate-800 border border-amber-400/30 text-[11px] font-mono font-bold text-amber-200 whitespace-nowrap">⏳20s</span>
+          <span id="hud-deck" class="text-[10px] font-bold text-slate-300 whitespace-nowrap">山札:32</span>
+          <span id="hud-spec-badge" class="hidden-strict px-1.5 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-[10px] font-bold text-indigo-200 whitespace-nowrap">👁0</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" class="util-btn js-bgm-toggle active-on">BGM</button>
+          <button type="button" class="util-btn js-se-toggle active-on">SE</button>
+          <button type="button" class="util-btn js-open-sound">⚙</button>
+          <button type="button" class="util-btn js-open-rules">?</button>
+          <button id="btn-open-menu" type="button" class="util-btn">≡</button>
+        </div>
+      </header>
+
+      <!-- Spectating Banner -->
+      <div id="spectator-banner" class="hidden-strict px-3 py-1 bg-indigo-950/90 border-b border-indigo-400/40 flex items-center justify-between text-[11px] shrink-0 z-20">
+        <span class="font-cinzel font-bold text-indigo-200 tracking-wider">👁 SPECTATING（観戦中）</span>
+        <span id="spectator-view-mode" class="text-[10px] text-indigo-300 font-bold">神視点</span>
+      </div>
+
+      <!-- Top Player (Opponent / P2) Status -->
+      <div id="top-player-box" class="relative px-3 py-1.5 bg-slate-900/75 border-b border-white/10 shrink-0 z-10">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="top-name" class="text-xs font-bold text-white truncate">CPU</span>
+            <span id="top-status-tags" class="flex items-center gap-1"></span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="top-ready-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">THINKING...</span>
+            <span id="top-hand-count" class="text-[11px] font-bold text-amber-200">🃏x4</span>
+            <span id="top-hp-text" class="font-cinzel text-xs font-black text-rose-300 w-14 text-right">15/15</span>
+          </div>
+        </div>
+        <div class="h-2 w-full rounded-full bg-slate-950 overflow-hidden border border-white/10">
+          <div id="top-hp-bar" class="h-full bg-gradient-to-r from-rose-600 to-rose-400 transition-all duration-500" style="width: 100%"></div>
+        </div>
+        <!-- Revealed Hand Chips (ORACLE or Spectator God View) -->
+        <div id="top-revealed-hand" class="hidden-strict mt-1.5 flex items-center gap-1 flex-wrap"></div>
+      </div>
+
+      <!-- Center Battle Arena -->
+      <div id="battle-arena" class="relative flex-1 min-h-0 flex flex-col items-center justify-between py-2.5 px-3 overflow-hidden">
+        <!-- Top (Opponent) Card Slot -->
+        <div class="relative flex flex-col items-center">
+          <div class="arena-card-wrap">
+            <div id="arena-top-card" class="arena-card-inner">
+              <div class="arena-card-face arena-card-back">
+                <div class="text-center">
+                  <svg class="w-10 h-10 mx-auto text-amber-400/60" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="24" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <polygon points="32,10 51,43 13,43" stroke="currentColor" stroke-width="1.5"/>
+                    <polygon points="32,54 51,21 13,21" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                  <div id="arena-top-back-label" class="font-cinzel text-[9px] tracking-widest text-amber-300/70 mt-1">WAITING</div>
+                </div>
+              </div>
+              <div id="arena-top-front" class="arena-card-face arena-card-front"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Phase / Clash Banner -->
+        <div class="relative w-full flex flex-col items-center justify-center my-1 min-h-[44px] z-20">
+          <div id="phase-banner" class="px-4 py-1 rounded-full bg-slate-900/90 border border-amber-400/40 text-xs font-bold text-amber-200 shadow-lg text-center">
+            SELECT YOUR ARCANA
+          </div>
+          <div id="clash-summary" class="hidden-strict mt-1 px-3 py-1 rounded-xl bg-slate-950/95 border border-amber-400/70 text-center shadow-2xl max-w-[95%]">
+            <div id="clash-summary-main" class="font-cinzel text-sm font-black text-amber-300 leading-tight"></div>
+            <div id="clash-summary-sub" class="text-[11px] font-bold text-slate-200 mt-0.5"></div>
+          </div>
+        </div>
+
+        <!-- Bottom (Self / P1) Card Slot -->
+        <div class="relative flex flex-col items-center">
+          <div class="arena-card-wrap">
+            <div id="arena-bot-card" class="arena-card-inner">
+              <div class="arena-card-face arena-card-back">
+                <div class="text-center">
+                  <svg class="w-10 h-10 mx-auto text-amber-400/60" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="24" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <polygon points="32,10 51,43 13,43" stroke="currentColor" stroke-width="1.5"/>
+                    <polygon points="32,54 51,21 13,21" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                  <div id="arena-bot-back-label" class="font-cinzel text-[9px] tracking-widest text-amber-300/70 mt-1">SELECT</div>
+                </div>
+              </div>
+              <div id="arena-bot-front" class="arena-card-face arena-card-front"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Battle FX Layer -->
+        <div id="arena-fx-layer" class="absolute inset-0 pointer-events-none z-30 overflow-hidden"></div>
+      </div>
+
+      <!-- Bottom Player (Self / P1) Status -->
+      <div id="bot-player-box" class="relative px-3 py-1.5 bg-slate-900/80 border-t border-white/10 shrink-0 z-10">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="bot-name" class="text-xs font-bold text-amber-200 truncate">あなた</span>
+            <span id="bot-status-tags" class="flex items-center gap-1"></span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="bot-ready-badge" class="hidden-strict px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">THINKING...</span>
+            <span id="bot-hand-count" class="hidden-strict text-[11px] font-bold text-amber-200">🃏x4</span>
+            <span id="bot-hp-text" class="font-cinzel text-xs font-black text-emerald-300 w-14 text-right">15/15</span>
+          </div>
+        </div>
+        <div class="h-2.5 w-full rounded-full bg-slate-950 overflow-hidden border border-white/10">
+          <div id="bot-hp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-500" style="width: 100%"></div>
+        </div>
+        <!-- Spectator P1 Hand Chips -->
+        <div id="bot-revealed-hand" class="hidden-strict mt-1.5 flex items-center gap-1 flex-wrap"></div>
+      </div>
+
+      <!-- Duelist Action & Hand Area -->
+      <div id="duelist-controls" class="bg-slate-950/95 border-t border-amber-400/20 px-2.5 pt-2 pb-2 shrink-0 z-20">
+        <!-- Selection Preview + Lock Button -->
+        <div class="flex items-center gap-2 mb-2">
+          <div id="selection-preview" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-white/10 flex flex-col justify-center min-h-[40px]">
+            <div id="sel-title" class="text-xs font-bold text-slate-300 truncate">カードを選択してください</div>
+            <div id="sel-desc" class="text-[10px] text-slate-400 truncate">COREと同時選択で融合大技が発動</div>
+          </div>
+          <button id="btn-lock-action" type="button" disabled
+            class="shrink-0 whitespace-nowrap px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-xs shadow-lg active:scale-95 transition disabled:opacity-40 disabled:from-slate-700 disabled:to-slate-700 disabled:text-slate-300">
+            カードを選択
+          </button>
+        </div>
+        <!-- Hand Cards -->
+        <div id="hand-container" class="flex items-end justify-center gap-1.5 h-[98px] pt-2"></div>
+      </div>
+
+      <!-- Return to Result Floating Bar (when inspecting board) -->
+      <div id="inspect-return-bar" class="hidden-strict px-3 py-2 bg-amber-500/20 border-t border-amber-400/60 flex items-center justify-center shrink-0 z-30">
+        <button id="btn-return-result" type="button" class="px-5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shadow-lg active:scale-95">
+          リザルトに戻る
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== CUT-IN OVERLAY ==================== -->
+    <div id="cutin-overlay" class="hidden-strict fixed inset-0 z-[80] max-w-[460px] mx-auto flex flex-col items-center justify-center pointer-events-none overflow-hidden"></div>
+
+    <!-- ==================== MODALS (z-[90]) ==================== -->
+    <!-- Rules & Card Encyclopedia Modal -->
+    <div id="modal-rules" class="hidden-strict fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+      <div class="w-full max-w-[420px] max-h-[86vh] rounded-2xl bg-[#111322] border border-amber-400/40 flex flex-col overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0">
+          <h2 class="font-cinzel text-sm font-black text-amber-300 tracking-wider">RULES &amp; ARCANA CODEX</h2>
+          <button type="button" class="js-close-modal w-7 h-7 rounded-lg bg-white/10 text-slate-300 font-bold text-sm">×</button>
+        </div>
+        <div class="p-4 overflow-y-auto modal-scroll space-y-4 text-xs text-slate-200">
+          <section class="space-y-1.5">
+            <h3 class="text-amber-300 font-bold text-xs border-l-2 border-amber-400 pl-2">基本ルール（1v1・HP15）</h3>
+            <ul class="space-y-1 text-[11px] text-slate-300 list-disc pl-4">
+              <li>初期HP <b>15</b>（最大15）、初期手札 <b>4枚</b>（上限6枚）。毎ターン開始時に1枚ドロー。</li>
+              <li>両者が同時にカード（単体、またはCOREを使った融合2〜3枚）を選んで一斉オープン。</li>
+              <li><b>連続ガード制限なし</b>（SHIELD / AEGISの連続使用OK）。</li>
+              <li><b>サドンデス：</b>8〜11T終了時は両者HP-1、12T以降はHP-2（防御・反射不可）。</li>
+              <li>同時HP0時は「当ターン与ダメ最大 → 累計与ダメ最大 → DRAW」で勝敗判定。</li>
+            </ul>
+          </section>
+
+          <section class="space-y-1.5">
+            <h3 class="text-amber-300 font-bold text-xs border-l-2 border-amber-400 pl-2">融合大技レシピ（全4種）</h3>
+            <div class="grid grid-cols-1 gap-1.5 text-[11px]">
+              <div class="p-2 rounded-lg bg-rose-950/40 border border-rose-500/40">
+                <div class="font-cinzel font-bold text-rose-300">OVERKILL <span class="font-sans text-[10px] text-amber-300">(STRIKE + CORE)</span></div>
+                <div class="text-slate-300">6ダメ。SHIELDには3貫通、AEGISには6反射される。</div>
+              </div>
+              <div class="p-2 rounded-lg bg-purple-950/40 border border-purple-500/40">
+                <div class="font-cinzel font-bold text-purple-300">CATASTROPHE <span class="font-sans text-[10px] text-amber-300">(PIERCE + CORE)</span></div>
+                <div class="text-slate-300">4ダメ。SHIELDに4貫通、AEGISにも2貫通（反射なし）。</div>
+              </div>
+              <div class="p-2 rounded-lg bg-blue-950/40 border border-blue-400/40">
+                <div class="font-cinzel font-bold text-sky-300">AEGIS <span class="font-sans text-[10px] text-amber-300">(SHIELD + CORE)</span></div>
+                <div class="text-slate-300">物理(STRIKE/OVERKILL/DRAIN)を完全無効＆全反射！PIERCE無効・CATASTROPHE半減。</div>
+              </div>
+              <div class="p-2 rounded-lg bg-amber-950/40 border border-amber-400/60">
+                <div class="font-cinzel font-bold text-amber-300">RAGNAROK <span class="font-sans text-[10px] text-rose-300">(CORE × 3)</span></div>
+                <div class="text-slate-300">8ダメ（完全貫通・防御/反射不可）＋自分HP4回復の究極大技。</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="space-y-1.5">
+            <h3 class="text-amber-300 font-bold text-xs border-l-2 border-amber-400 pl-2">通常カード図鑑（全9種・計40枚）</h3>
+            <div id="rules-card-list" class="grid grid-cols-1 gap-1.5 text-[11px]"></div>
+          </section>
+
+          <section class="space-y-1.5">
+            <h3 class="text-amber-300 font-bold text-xs border-l-2 border-amber-400 pl-2">処理順（7フェーズ）</h3>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              ①一斉オープン・SACRIFICEコスト(-3)・盾展開 → ②ダメージ＆反射一括解決 → ③一次決着判定 → ④回復(HEAL/RAGNAROK/DRAIN) → ⑤魔法(ECLIPSE/ORACLE) → ⑥ドロー(SACRIFICE/CORE) → ⑦サドンデス＆二次決着判定
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sound Settings Modal -->
+    <div id="modal-sound" class="hidden-strict fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[340px] rounded-2xl bg-[#111322] border border-amber-400/40 p-4 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h2 class="font-cinzel text-sm font-black text-amber-300">SOUND SETTINGS</h2>
+          <button type="button" class="js-close-modal w-7 h-7 rounded-lg bg-white/10 text-slate-300 font-bold text-sm">×</button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span>BGM（デュエル中のみ再生）</span>
+              <span id="lbl-bgm-vol" class="text-amber-300">60%</span>
+            </div>
+            <input id="slider-bgm-vol" type="range" min="0" max="100" value="60" class="w-full accent-amber-400" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span>SE（効果音）</span>
+              <span id="lbl-se-vol" class="text-amber-300">80%</span>
+            </div>
+            <input id="slider-se-vol" type="range" min="0" max="100" value="80" class="w-full accent-amber-400" />
+          </div>
+        </div>
+        <button type="button" class="js-close-modal w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">閉じる</button>
+      </div>
+    </div>
+
+    <!-- Game Menu Modal -->
+    <div id="modal-menu" class="hidden-strict fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[320px] rounded-2xl bg-[#111322] border border-amber-400/40 p-4 space-y-2.5 shadow-2xl">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="font-cinzel text-sm font-black text-amber-300">MENU</h2>
+          <button type="button" class="js-close-modal w-7 h-7 rounded-lg bg-white/10 text-slate-300 font-bold text-sm">×</button>
+        </div>
+        <button id="btn-menu-restart" type="button" class="w-full py-2.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold text-xs active:scale-95">
+          最初からリスタート
+        </button>
+        <button id="btn-menu-to-lobby" type="button" class="hidden-strict w-full py-2.5 rounded-xl bg-indigo-500/20 border border-indigo-400/50 text-indigo-200 font-bold text-xs active:scale-95">
+          ロビーへ戻る（交代・設定変更）
+        </button>
+        <button id="btn-menu-to-title" type="button" class="w-full py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 font-bold text-xs active:scale-95">
+          タイトルへ戻る
+        </button>
+        <p id="menu-host-note" class="hidden-strict text-[10px] text-center text-slate-400 pt-1">
+          ※リスタート・ロビー移動はホストのみ実行できます
+        </p>
+      </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="modal-result" class="hidden-strict fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[360px] rounded-2xl bg-gradient-to-b from-[#1A1D33] to-[#0D0F1C] border-2 border-amber-400/60 p-5 text-center space-y-3.5 shadow-2xl">
+        <div id="result-badge" class="inline-block px-3 py-0.5 rounded-full text-[10px] font-bold tracking-[0.2em] bg-amber-500/20 text-amber-300 border border-amber-400/40">DUEL FINISHED</div>
+        <h2 id="result-title" class="font-cinzel text-3xl font-black tracking-wider text-amber-300">VICTORY</h2>
+        <p id="result-reason" class="text-xs text-slate-300 font-bold"></p>
+        <div id="result-stats" class="grid grid-cols-2 gap-2 text-left bg-slate-950/70 p-3 rounded-xl border border-white/10 text-xs"></div>
+
+        <div class="space-y-2 pt-1">
+          <button id="btn-result-rematch" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-xs shadow-lg active:scale-95">
+            同じメンバーでリマッチ
+          </button>
+          <button id="btn-result-lobby" type="button" class="hidden-strict w-full py-2.5 rounded-xl bg-indigo-600/80 border border-indigo-400/50 text-white font-bold text-xs active:scale-95">
+            ロビーへ戻る（交代・設定変更）
+          </button>
+          <div id="result-wait-host" class="hidden-strict py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs font-bold text-slate-300">
+            ホストの操作を待っています...
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-result-inspect" type="button" class="py-2.5 rounded-xl bg-white/10 border border-white/15 text-slate-200 font-bold text-xs active:scale-95">
+              盤面を確認
+            </button>
+            <button id="btn-result-title" type="button" class="py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-200 font-bold text-xs active:scale-95">
+              タイトルへ
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==========================================================================
+         1. CONSTANTS & CARD DEFINITIONS (v3.1)
+         ========================================================================== */
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyAFxx1hqIHzS1fLUXrnxUzCsKnyYku3VAA",
+        authDomain: "connect-hijack.firebaseapp.com",
+        projectId: "connect-hijack",
+        storageBucket: "connect-hijack.firebasestorage.app",
+        messagingSenderId: "1012853274084",
+        appId: "1:1012853274084:web:598aede95adcf2a47d83f1"
+      };
+      const ROOM_PREFIX = "AF-";
+      const LS_NAME_KEY = "arcana_fusion_player_name";
+      const LS_RESUME_KEY = "arcana_fusion_resume_room";
+      const MAX_HP = 15;
+      const INIT_HAND = 4;
+      const MAX_HAND = 6;
+      const MAX_PLAYERS = 2;
+      const MAX_SPECTATORS = 6;
+
+      const CARDS = {
+        strike: {
+          id: "strike", name: "STRIKE", category: "物理攻撃", count: 8, color: "#E11D48",
+          short: "3ダメ", desc: "相手に3ダメージ。SHIELDで0、AEGISで自分に3反射。",
+          power: 3, isFusion: false
+        },
+        pierce: {
+          id: "pierce", name: "PIERCE", category: "貫通攻撃", count: 6, color: "#9333EA",
+          short: "2貫通", desc: "相手に2ダメージ（SHIELD貫通）。AEGISで0（反射なし）。",
+          power: 2, isFusion: false
+        },
+        shield: {
+          id: "shield", name: "SHIELD", category: "防御", count: 6, color: "#2563EB",
+          short: "物理防御", desc: "物理攻撃を完全無効。OVERKILLは半減。PIERCE系は貫通される。",
+          power: 0, isFusion: false
+        },
+        core: {
+          id: "core", name: "CORE", category: "触媒", count: 8, color: "#F5C451",
+          short: "1ドロー/融合", desc: "単体:1ドロー。2〜3枚同時出しで強力な融合大技を発動。",
+          power: 0, isFusion: false
+        },
+        heal: {
+          id: "heal", name: "HEAL", category: "回復", count: 3, color: "#10B981",
+          short: "HP+4", desc: "自分のHPを4回復（最大15）。",
+          power: 4, isFusion: false
+        },
+        drain: {
+          id: "drain", name: "DRAIN", category: "吸収", count: 3, color: "#BE123C",
+          short: "2吸+2回", desc: "相手に2ダメ＋1ダメ以上与えたら自分HP2回復。AEGISで2反射。",
+          power: 2, isFusion: false
+        },
+        sacrifice: {
+          id: "sacrifice", name: "SACRIFICE", category: "禁術", count: 2, color: "#7F1D1D",
+          short: "HP-3→2枚", desc: "自分HPを3消費して2枚ドロー（自滅あり）。時間切れ自動提出の対象外。",
+          power: 0, isFusion: false
+        },
+        eclipse: {
+          id: "eclipse", name: "ECLIPSE", category: "闇魔法", count: 2, color: "#581C87",
+          short: "闇封じ", desc: "0ダメ（盾貫通）。次ターン相手手札をシャッフル＆ブラックアウト（融合不可）。",
+          power: 0, isFusion: false
+        },
+        oracle: {
+          id: "oracle", name: "ORACLE", category: "光魔法", count: 2, color: "#FDE047",
+          short: "手札透視", desc: "0ダメ（盾貫通）。次ターン相手の手札を公開（ECLIPSEも貫いて透視）。",
+          power: 0, isFusion: false
+        },
+        // Fusion Ultimates
+        overkill: {
+          id: "overkill", name: "OVERKILL", category: "融合大技", color: "#F43F5E",
+          short: "6ダメ", desc: "相手に6ダメ。SHIELDに3貫通、AEGISに6反射。",
+          power: 6, isFusion: true, recipe: "STRIKE + CORE"
+        },
+        catastrophe: {
+          id: "catastrophe", name: "CATASTROPHE", category: "融合大技", color: "#A855F7",
+          short: "4貫通", desc: "相手に4ダメ。SHIELDに4貫通、AEGISにも2貫通（反射なし）。",
+          power: 4, isFusion: true, recipe: "PIERCE + CORE"
+        },
+        aegis: {
+          id: "aegis", name: "AEGIS", category: "融合大技", color: "#38BDF8",
+          short: "反射結界", desc: "物理攻撃を完全無効＆全反射！PIERCE無効・CATASTROPHE半減。",
+          power: 0, isFusion: true, recipe: "SHIELD + CORE"
+        },
+        ragnarok: {
+          id: "ragnarok", name: "RAGNAROK", category: "究極大技", color: "#F5C451",
+          short: "8貫通+4回", desc: "相手に8ダメ（完全貫通・防御/反射不可）＋自分HP4回復。",
+          power: 8, isFusion: true, recipe: "CORE × 3"
+        }
+      };
+
+      const BASE_CARD_ORDER = ["strike", "pierce", "shield", "core", "heal", "drain", "sacrifice", "eclipse", "oracle"];
+
+      /* ==========================================================================
+         2. INLINE SVG ARCANA SIGILS
+         ========================================================================== */
+      function getCardSvg(id, sizeClass = "w-7 h-7") {
+        const svgs = {
+          strike: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><path d="M10 38L36 12M36 12L26 12M36 12L36 22" stroke="#FB7185" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 27L21 35" stroke="#F5C451" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="24" r="18" stroke="#E11D48" stroke-width="1.2" stroke-dasharray="3 3"/></svg>`,
+          pierce: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><path d="M8 24H40M40 24L29 14M40 24L29 34" stroke="#C084FC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 10L17 24L22 38" stroke="#F5C451" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="24" r="18" stroke="#9333EA" stroke-width="1.2" stroke-dasharray="4 2"/></svg>`,
+          shield: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><path d="M24 7L38 13V24C38 33 31.5 39 24 42C16.5 39 10 33 10 24V13L24 7Z" stroke="#60A5FA" stroke-width="2.8" fill="rgba(37,99,235,0.22)"/><path d="M24 14V34M16 22H32" stroke="#F5C451" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+          core: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><polygon points="24,6 39,24 24,42 9,24" stroke="#F5C451" stroke-width="2.5" fill="rgba(245,196,81,0.2)"/><polygon points="24,13 32,24 24,35 16,24" fill="#FDE047"/><circle cx="24" cy="24" r="19" stroke="#F5C451" stroke-width="1" stroke-dasharray="2 3"/></svg>`,
+          heal: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="17" stroke="#34D399" stroke-width="1.8" fill="rgba(16,185,129,0.16)"/><path d="M24 14V34M14 24H34" stroke="#6EE7B7" stroke-width="4" stroke-linecap="round"/></svg>`,
+          drain: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><path d="M24 8C24 8 36 21 36 29C36 35.6 30.6 41 24 41C17.4 41 12 35.6 12 29C12 21 24 8 24 8Z" stroke="#FB7185" stroke-width="2.6" fill="rgba(190,18,60,0.28)"/><path d="M19 29C19 32 21.5 34.5 24.5 34.5" stroke="#FDE047" stroke-width="2" stroke-linecap="round"/></svg>`,
+          sacrifice: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="17" stroke="#EF4444" stroke-width="2"/><polygon points="24,9 37,33 11,33" stroke="#FCA5A5" stroke-width="2" fill="rgba(127,29,29,0.35)"/><circle cx="24" cy="25" r="4" fill="#EF4444"/></svg>`,
+          eclipse: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="14" fill="#090710" stroke="#C084FC" stroke-width="2.5"/><path d="M12 16C15 11 21 9 27 10M36 32C33 37 27 39 21 38" stroke="#F5C451" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="24" r="19" stroke="#7E22CE" stroke-width="1.2" stroke-dasharray="3 3"/></svg>`,
+          oracle: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><path d="M6 24C11 15 17 12 24 12C31 12 37 15 42 24C37 33 31 36 24 36C17 36 11 33 6 24Z" stroke="#FDE047" stroke-width="2.4" fill="rgba(253,224,71,0.14)"/><circle cx="24" cy="24" r="6" stroke="#F5C451" stroke-width="2.2" fill="#FEF08A"/><circle cx="24" cy="24" r="2.2" fill="#0B0C14"/></svg>`,
+          overkill: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><path d="M8 40L38 10M10 10L38 38" stroke="#FB7185" stroke-width="3.6" stroke-linecap="round"/><polygon points="24,4 29,19 44,24 29,29 24,44 19,29 4,24 19,19" stroke="#FDE047" stroke-width="1.8" fill="rgba(245,196,81,0.22)"/></svg>`,
+          catastrophe: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><path d="M27 5L12 26H24L20 43L37 21H25L27 5Z" stroke="#E879F9" stroke-width="2.6" fill="rgba(168,85,247,0.3)" stroke-linejoin="round"/><circle cx="24" cy="24" r="19" stroke="#F5C451" stroke-width="1.4" stroke-dasharray="5 3"/></svg>`,
+          aegis: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><path d="M24 5L40 12V24C40 34 32.5 41 24 44C15.5 41 8 34 8 24V12L24 5Z" stroke="#38BDF8" stroke-width="2.8" fill="rgba(56,189,248,0.22)"/><polygon points="24,13 32,24 24,35 16,24" stroke="#FDE047" stroke-width="2" fill="rgba(253,224,71,0.28)"/></svg>`,
+          ragnarok: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" stroke="#FDE047" stroke-width="2"/><polygon points="24,6 40,34 8,34" stroke="#F43F5E" stroke-width="2" fill="rgba(244,63,94,0.2)"/><polygon points="24,42 40,14 8,14" stroke="#F5C451" stroke-width="2" fill="rgba(245,196,81,0.2)"/><circle cx="24" cy="24" r="6" fill="#FEF08A"/></svg>`,
+          blind: `<svg class="${sizeClass}" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="15" stroke="#7E22CE" stroke-width="2" stroke-dasharray="3 3"/><text x="24" y="31" text-anchor="middle" fill="#C084FC" font-family="Cinzel" font-size="22" font-weight="900">?</text></svg>`
+        };
+        return svgs[id] || svgs.core;
+      }
+
+      /* ==========================================================================
+         3. WEB AUDIO API SOUND ENGINE (Dark Arcane Synth - v3 Compliant)
+         ========================================================================== */
+      const Sound = (() => {
+        let ctx = null;
+        let bgmOn = true;
+        let seOn = true;
+        let bgmVol = 0.6;
+        let seVol = 0.8;
+        let bgmGain = null;
+        let seGain = null;
+        let bgmTimer = null;
+        let bgmPlaying = false;
+        let bgmStep = 0;
+        let pausedByVisibility = false;
+
+        function ensureCtx() {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+            bgmGain = ctx.createGain();
+            seGain = ctx.createGain();
+            bgmGain.gain.value = bgmOn ? bgmVol * 0.28 : 0;
+            seGain.gain.value = seOn ? seVol * 0.55 : 0;
+            bgmGain.connect(ctx.destination);
+            seGain.connect(ctx.destination);
+          }
+          return ctx;
+        }
+
+        function unlock() {
+          const c = ensureCtx();
+          if (c && c.state === "suspended") {
+            c.resume().catch(() => {});
+          }
+          // Per v3 spec: unlock() ONLY resumes AudioContext, NEVER starts BGM automatically.
+        }
+
+        function updateGains() {
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          bgmGain.gain.setTargetAtTime(bgmOn ? bgmVol * 0.28 : 0, now, 0.04);
+          seGain.gain.setTargetAtTime(seOn ? seVol * 0.55 : 0, now, 0.02);
+        }
+
+        function playBgmStep() {
+          if (!bgmPlaying || !bgmOn || !ctx || ctx.state !== "running") return;
+          const now = ctx.currentTime;
+          // Dark D-minor arcane progression: Dm -> Bb -> Gm -> A7
+          const roots = [73.42, 73.42, 58.27, 58.27, 49.00, 49.00, 55.00, 55.00];
+          const chords = [
+            [146.83, 174.61, 220.00],
+            [146.83, 174.61, 220.00],
+            [116.54, 146.83, 174.61],
+            [116.54, 146.83, 174.61],
+            [196.00, 233.08, 293.66],
+            [196.00, 233.08, 293.66],
+            [110.00, 138.59, 164.81],
+            [110.00, 164.81, 220.00]
+          ];
+          const bar = Math.floor(bgmStep / 4) % 8;
+          const beat = bgmStep % 4;
+
+          // Deep Sawtooth Drone with Lowpass on beat 0
+          if (beat === 0) {
+            const osc = ctx.createOscillator();
+            const flt = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(roots[bar], now);
+            flt.type = "lowpass";
+            flt.frequency.setValueAtTime(240, now);
+            flt.frequency.linearRampToValueAtTime(140, now + 1.5);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.28, now + 0.15);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
+            osc.connect(flt);
+            flt.connect(g);
+            g.connect(bgmGain);
+            osc.start(now);
+            osc.stop(now + 1.7);
+
+            // Solemn minor pad strings
+            chords[bar].forEach((freq) => {
+              const pad = ctx.createOscillator();
+              const pg = ctx.createGain();
+              pad.type = "triangle";
+              pad.frequency.setValueAtTime(freq, now);
+              pg.gain.setValueAtTime(0.001, now);
+              pg.gain.linearRampToValueAtTime(0.075, now + 0.3);
+              pg.gain.exponentialRampToValueAtTime(0.001, now + 1.75);
+              pad.connect(pg);
+              pg.connect(bgmGain);
+              pad.start(now);
+              pad.stop(now + 1.8);
+            });
+          }
+
+          // Heavy ritual kick on beat 0 and 2
+          if (beat === 0 || beat === 2) {
+            const kOsc = ctx.createOscillator();
+            const kG = ctx.createGain();
+            kOsc.type = "sine";
+            kOsc.frequency.setValueAtTime(115, now);
+            kOsc.frequency.exponentialRampToValueAtTime(34, now + 0.18);
+            kG.gain.setValueAtTime(0.32, now);
+            kG.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            kOsc.connect(kG);
+            kG.connect(bgmGain);
+            kOsc.start(now);
+            kOsc.stop(now + 0.25);
+          }
+
+          // Subtle arpeggio bell on off-beats
+          if (beat === 1 || beat === 3) {
+            const notes = chords[bar];
+            const freq = notes[(bgmStep + bar) % notes.length] * 2;
+            const bOsc = ctx.createOscillator();
+            const bG = ctx.createGain();
+            bOsc.type = "sine";
+            bOsc.frequency.setValueAtTime(freq, now);
+            bG.gain.setValueAtTime(0.055, now);
+            bG.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+            bOsc.connect(bG);
+            bG.connect(bgmGain);
+            bOsc.start(now);
+            bOsc.stop(now + 0.36);
+          }
+
+          bgmStep++;
+        }
+
+        function startBgm() {
+          if (App.screen !== "game") return;
+          if (!bgmOn) return;
+          const c = ensureCtx();
+          if (!c) return;
+          if (c.state === "suspended") c.resume().catch(() => {});
+          updateGains();
+          if (bgmPlaying) return;
+          bgmPlaying = true;
+          bgmStep = 0;
+          playBgmStep();
+          bgmTimer = setInterval(playBgmStep, 420);
+        }
+
+        function stopBgm() {
+          bgmPlaying = false;
+          if (bgmTimer) {
+            clearInterval(bgmTimer);
+            bgmTimer = null;
+          }
+        }
+
+        function setBgm(on) {
+          bgmOn = !!on;
+          updateGains();
+          if (bgmOn && App.screen === "game") {
+            startBgm();
+          } else {
+            stopBgm();
+          }
+          syncSoundUI();
+        }
+
+        function setSe(on) {
+          seOn = !!on;
+          updateGains();
+          syncSoundUI();
+        }
+
+        function setVolumes(b, s) {
+          bgmVol = b;
+          seVol = s;
+          updateGains();
+        }
+
+        function playNoise(dur, filterFreq, gainVal, type = "bandpass") {
+          const c = ensureCtx();
+          if (!c || !seOn) return;
+          const now = c.currentTime;
+          const bufferSize = Math.floor(c.sampleRate * dur);
+          const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+          const noise = c.createBufferSource();
+          noise.buffer = buffer;
+          const flt = c.createBiquadFilter();
+          flt.type = type;
+          flt.frequency.setValueAtTime(filterFreq, now);
+          const g = c.createGain();
+          g.gain.setValueAtTime(gainVal, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          noise.connect(flt);
+          flt.connect(g);
+          g.connect(seGain);
+          noise.start(now);
+        }
+
+        function tone(freq, endFreq, dur, type = "sine", vol = 0.3, delay = 0) {
+          const c = ensureCtx();
+          if (!c || !seOn) return;
+          const now = c.currentTime + delay;
+          const o = c.createOscillator();
+          const g = c.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(freq, now);
+          if (endFreq !== freq) o.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          o.connect(g);
+          g.connect(seGain);
+          o.start(now);
+          o.stop(now + dur + 0.02);
+        }
+
+        function play(name) {
+          if (!seOn) return;
+          const c = ensureCtx();
+          if (!c) return;
+          if (c.state === "suspended") c.resume().catch(() => {});
+
+          switch (name) {
+            case "tap":
+              tone(540, 420, 0.07, "triangle", 0.18);
+              break;
+            case "select":
+              tone(480, 720, 0.09, "triangle", 0.22);
+              break;
+            case "lock":
+              tone(330, 660, 0.12, "sawtooth", 0.2);
+              tone(660, 990, 0.14, "triangle", 0.18, 0.05);
+              break;
+            case "flip":
+              playNoise(0.11, 1600, 0.22, "highpass");
+              tone(260, 520, 0.12, "triangle", 0.16);
+              break;
+            case "strike":
+              playNoise(0.18, 2200, 0.4, "bandpass");
+              tone(240, 70, 0.22, "sawtooth", 0.38);
+              break;
+            case "pierce":
+              tone(1400, 320, 0.24, "sawtooth", 0.32);
+              tone(2100, 900, 0.18, "square", 0.15, 0.03);
+              break;
+            case "shield":
+              tone(520, 380, 0.25, "triangle", 0.35);
+              tone(1040, 820, 0.22, "sine", 0.25, 0.02);
+              break;
+            case "fusionCharge":
+              tone(220, 660, 0.38, "sawtooth", 0.24);
+              tone(330, 990, 0.38, "triangle", 0.22, 0.05);
+              break;
+            case "overkill":
+              playNoise(0.45, 700, 0.55, "lowpass");
+              tone(180, 38, 0.5, "sawtooth", 0.55);
+              tone(520, 120, 0.35, "square", 0.25, 0.04);
+              break;
+            case "catastrophe":
+              playNoise(0.5, 1800, 0.5, "bandpass");
+              tone(980, 140, 0.32, "sawtooth", 0.38);
+              tone(120, 35, 0.45, "sine", 0.5, 0.1);
+              break;
+            case "aegisReflect":
+              tone(1320, 2640, 0.28, "sine", 0.36);
+              tone(880, 1760, 0.34, "triangle", 0.32, 0.06);
+              playNoise(0.2, 3200, 0.28, "highpass");
+              break;
+            case "ragnarok":
+              // Sub-bass drop + majestic chord explosion
+              tone(160, 28, 0.9, "sawtooth", 0.6);
+              playNoise(0.75, 900, 0.55, "lowpass");
+              [293.66, 369.99, 440, 587.33, 880].forEach((f, i) => {
+                tone(f, f * 1.01, 0.85, "triangle", 0.22, 0.08 + i * 0.04);
+              });
+              break;
+            case "heal":
+              [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                tone(f, f, 0.28, "sine", 0.22, i * 0.06);
+              });
+              break;
+            case "drain":
+              tone(320, 160, 0.22, "sawtooth", 0.26);
+              tone(240, 640, 0.3, "sine", 0.24, 0.14);
+              break;
+            case "sacrifice":
+              tone(190, 85, 0.35, "sawtooth", 0.34);
+              playNoise(0.22, 600, 0.25, "lowpass");
+              break;
+            case "eclipse":
+              tone(140, 62, 0.55, "sawtooth", 0.32);
+              tone(146, 65, 0.55, "triangle", 0.25, 0.04);
+              break;
+            case "oracle":
+              [880, 1174.66, 1396.91, 1760].forEach((f, i) => {
+                tone(f, f, 0.35, "sine", 0.2, i * 0.05);
+              });
+              break;
+            case "suddenDeath":
+              tone(110, 55, 0.4, "sawtooth", 0.36);
+              break;
+            case "victory":
+              [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                tone(f, f, 0.45, "triangle", 0.28, i * 0.1);
+              });
+              break;
+            case "defeat":
+              [392, 349.23, 311.13, 261.63].forEach((f, i) => {
+                tone(f, f * 0.96, 0.42, "sawtooth", 0.22, i * 0.12);
+              });
+              break;
+          }
+        }
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            if (bgmPlaying) {
+              pausedByVisibility = true;
+              stopBgm();
+            }
+          } else if (pausedByVisibility) {
+            pausedByVisibility = false;
+            if (App.screen === "game" && bgmOn) startBgm();
+          }
+        });
+        window.addEventListener("pagehide", () => stopBgm());
+
+        return {
+          unlock, startBgm, stopBgm, setBgm, setSe, setVolumes, play,
+          get bgmOn() { return bgmOn; },
+          get seOn() { return seOn; }
+        };
+      })();
+
+      /* ==========================================================================
+         4. PURE GAME ENGINE (7-PHASE RESOLUTION & CPU AI - v3.1)
+         ========================================================================== */
+      function buildShuffledDeck() {
+        const deck = [];
+        for (const id of BASE_CARD_ORDER) {
+          for (let i = 0; i < CARDS[id].count; i++) deck.push(id);
+        }
+        return shuffleArray(deck);
+      }
+
+      function shuffleArray(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function drawFromDeck(deck, discard) {
+        if (deck.length === 0 && discard.length > 0) {
+          const reshuffled = shuffleArray(discard);
+          deck.push(...reshuffled);
+          discard.length = 0;
+        }
+        if (deck.length === 0) return null;
+        return deck.pop();
+      }
+
+      function resolveActionId(cardIds) {
+        if (!Array.isArray(cardIds) || cardIds.length === 0) return null;
+        if (cardIds.length === 1) return cardIds[0];
+        if (cardIds.length === 2) {
+          const s = cardIds.slice().sort().join("+");
+          if (s === "core+strike") return "overkill";
+          if (s === "core+pierce") return "catastrophe";
+          if (s === "core+shield") return "aegis";
+          return null;
+        }
+        if (cardIds.length === 3 && cardIds.every((c) => c === "core")) {
+          return "ragnarok";
+        }
+        return null;
+      }
+
+      function createInitialGameState(playersList, timeLimit) {
+        const deck = buildShuffledDeck();
+        const discard = [];
+        const pStates = {};
+        const order = playersList.map((p) => p.uid);
+
+        for (const p of playersList) {
+          const hand = [];
+          for (let i = 0; i < INIT_HAND; i++) {
+            const c = drawFromDeck(deck, discard);
+            if (c) hand.push(c);
+          }
+          pStates[p.uid] = {
+            uid: p.uid,
+            name: p.name,
+            hp: MAX_HP,
+            hand,
+            blinded: false,
+            oracle: false,
+            totalDamageDealt: 0
+          };
+        }
+
+        // Turn 1 starts with Phase 0 draw (+1 card each -> 5 cards? Wait: v3.1 says:
+        // Initial hand 4 cards, every turn start draw 1 card. So Turn 1 starts with 4 cards OR 4+1?
+        // Standard interpretation: initial hand 4 cards on Turn 1, and each subsequent turn start draws 1 card;
+        // Let's keep Turn 1 starting hand = 4 (deck = 32), then Turn 2+ starts with +1 draw so HUD says 4 cards cleanly.
+        return {
+          turn: 1,
+          turnSeq: 1,
+          phase: "SELECTING",
+          playerOrder: order,
+          players: pStates,
+          deck,
+          discard,
+          submissions: {},
+          turnDeadline: timeLimit > 0 ? Date.now() + timeLimit * 1000 : 0,
+          lastResolution: null,
+          winnerUid: null,
+          winReason: ""
+        };
+      }
+
+      function pickTimeoutAutoSubmission(hand) {
+        if (!hand || hand.length === 0) return { indices: [], cards: ["core"], actionId: "core" };
+        const nonSacIndices = [];
+        hand.forEach((c, idx) => {
+          if (c !== "sacrifice") nonSacIndices.push(idx);
+        });
+        const pool = nonSacIndices.length > 0 ? nonSacIndices : hand.map((_, i) => i);
+        const pickIdx = pool[Math.floor(Math.random() * pool.length)];
+        const cardId = hand[pickIdx];
+        return { indices: [pickIdx], cards: [cardId], actionId: cardId, auto: true };
+      }
+
+      function computeAttackResult(actionId, defenderDefense) {
+        // defenderDefense: "none" | "shield" | "aegis"
+        // returns { dmgToDef, reflectToAtk, outcomeTag }
+        if (actionId === "strike") {
+          if (defenderDefense === "shield") return { dmgToDef: 0, reflectToAtk: 0, outcomeTag: "SHIELD BLOCKED!" };
+          if (defenderDefense === "aegis") return { dmgToDef: 0, reflectToAtk: 3, outcomeTag: "AEGIS REFLECT! -3" };
+          return { dmgToDef: 3, reflectToAtk: 0, outcomeTag: "STRIKE HIT! -3" };
+        }
+        if (actionId === "overkill") {
+          if (defenderDefense === "shield") return { dmgToDef: 3, reflectToAtk: 0, outcomeTag: "OVERKILL HALF! -3" };
+          if (defenderDefense === "aegis") return { dmgToDef: 0, reflectToAtk: 6, outcomeTag: "AEGIS REFLECT! -6" };
+          return { dmgToDef: 6, reflectToAtk: 0, outcomeTag: "OVERKILL!! -6" };
+        }
+        if (actionId === "pierce") {
+          if (defenderDefense === "shield") return { dmgToDef: 2, reflectToAtk: 0, outcomeTag: "SHIELD PIERCE! -2" };
+          if (defenderDefense === "aegis") return { dmgToDef: 0, reflectToAtk: 0, outcomeTag: "AEGIS BLOCKED!" };
+          return { dmgToDef: 2, reflectToAtk: 0, outcomeTag: "PIERCE HIT! -2" };
+        }
+        if (actionId === "catastrophe") {
+          if (defenderDefense === "shield") return { dmgToDef: 4, reflectToAtk: 0, outcomeTag: "SHIELD PIERCE! -4" };
+          if (defenderDefense === "aegis") return { dmgToDef: 2, reflectToAtk: 0, outcomeTag: "CATASTROPHE HALF! -2" };
+          return { dmgToDef: 4, reflectToAtk: 0, outcomeTag: "CATASTROPHE!! -4" };
+        }
+        if (actionId === "drain") {
+          if (defenderDefense === "shield") return { dmgToDef: 0, reflectToAtk: 0, outcomeTag: "SHIELD BLOCKED!" };
+          if (defenderDefense === "aegis") return { dmgToDef: 0, reflectToAtk: 2, outcomeTag: "AEGIS REFLECT! -2" };
+          return { dmgToDef: 2, reflectToAtk: 0, outcomeTag: "DRAIN HIT! -2" };
+        }
+        if (actionId === "ragnarok") {
+          return { dmgToDef: 8, reflectToAtk: 0, outcomeTag: "RAGNAROK!! -8" };
+        }
+        return { dmgToDef: 0, reflectToAtk: 0, outcomeTag: "" };
+      }
+
+      function judgeWinner(p1, p2, turnDmgMap) {
+        const d1 = p1.hp <= 0;
+        const d2 = p2.hp <= 0;
+        if (!d1 && !d2) return null;
+        if (d1 && !d2) return { winnerUid: p2.uid, reason: `${p2.name} が ${p1.name} のHPを0にした！` };
+        if (d2 && !d1) return { winnerUid: p1.uid, reason: `${p1.name} が ${p2.name} のHPを0にした！` };
+        // Simultaneous KO: turnDamageDealt -> totalDamageDealt -> DRAW
+        const td1 = turnDmgMap[p1.uid] || 0;
+        const td2 = turnDmgMap[p2.uid] || 0;
+        if (td1 > td2) return { winnerUid: p1.uid, reason: `同時決着！当ターン与ダメ判定（${td1} vs ${td2}）で ${p1.name} の勝利` };
+        if (td2 > td1) return { winnerUid: p2.uid, reason: `同時決着！当ターン与ダメ判定（${td2} vs ${td1}）で ${p2.name} の勝利` };
+        if (p1.totalDamageDealt > p2.totalDamageDealt) {
+          return { winnerUid: p1.uid, reason: `同時決着！累計与ダメ判定（${p1.totalDamageDealt} vs ${p2.totalDamageDealt}）で ${p1.name} の勝利` };
+        }
+        if (p2.totalDamageDealt > p1.totalDamageDealt) {
+          return { winnerUid: p2.uid, reason: `同時決着！累計与ダメ判定（${p2.totalDamageDealt} vs ${p1.totalDamageDealt}）で ${p2.name} の勝利` };
+        }
+        return { winnerUid: "DRAW", reason: "両者同時HP0・与ダメ完全同点のため引き分け（DRAW）" };
+      }
+
+      function resolveTurnPure(gs, rawSubs, timeLimit) {
+        const next = JSON.parse(JSON.stringify(gs));
+        const [u1, u2] = next.playerOrder;
+        const p1 = next.players[u1];
+        const p2 = next.players[u2];
+        const subs = {};
+
+        // Remove submitted cards from hand (keep on field until Phase 7)
+        const playedCards = [];
+        for (const u of [u1, u2]) {
+          const p = next.players[u];
+          let sub = rawSubs[u];
+          if (!sub || !sub.actionId) {
+            sub = pickTimeoutAutoSubmission(p.hand);
+          }
+          // Remove by indices descending
+          const idxs = (sub.indices || []).slice().sort((a, b) => b - a);
+          const removed = [];
+          for (const idx of idxs) {
+            if (idx >= 0 && idx < p.hand.length) {
+              removed.push(p.hand.splice(idx, 1)[0]);
+            }
+          }
+          // Fallback if indices mismatched
+          if (removed.length === 0 && sub.cards && sub.cards.length > 0) {
+            for (const cid of sub.cards) {
+              const fi = p.hand.indexOf(cid);
+              if (fi !== -1) removed.push(p.hand.splice(fi, 1)[0]);
+            }
+          }
+          const finalCards = removed.length > 0 ? removed : (sub.cards || []);
+          const actionId = resolveActionId(finalCards) || sub.actionId || finalCards[0] || "core";
+          subs[u] = { cards: finalCards, actionId };
+          playedCards.push(...finalCards);
+        }
+
+        const res = {
+          turn: next.turn,
+          turnSeq: next.turnSeq,
+          actions: { [u1]: subs[u1].actionId, [u2]: subs[u2].actionId },
+          cards: { [u1]: subs[u1].cards, [u2]: subs[u2].cards },
+          hpBefore: { [u1]: p1.hp, [u2]: p2.hp },
+          sacrificeCost: { [u1]: 0, [u2]: 0 },
+          dmgTaken: { [u1]: 0, [u2]: 0 },
+          reflectedTo: { [u1]: 0, [u2]: 0 },
+          healed: { [u1]: 0, [u2]: 0 },
+          effectsApplied: { [u1]: [], [u2]: [] },
+          drawn: { [u1]: 0, [u2]: 0 },
+          suddenDeathDmg: 0,
+          outcomes: { [u1]: "", [u2]: "" },
+          hpAfterPhase2: { [u1]: p1.hp, [u2]: p2.hp },
+          hpFinal: { [u1]: p1.hp, [u2]: p2.hp },
+          koPhase: null
+        };
+
+        // Clear current turn status flags (blinded/oracle expire after this turn's selection)
+        p1.blinded = false;
+        p2.blinded = false;
+        p1.oracle = false;
+        p2.oracle = false;
+
+        // ===== Phase 1: Open, Sacrifice cost (-3), Shield/Aegis stance =====
+        const defStance = { [u1]: "none", [u2]: "none" };
+        for (const u of [u1, u2]) {
+          const p = next.players[u];
+          const act = subs[u].actionId;
+          if (act === "sacrifice") {
+            p.hp -= 3;
+            res.sacrificeCost[u] = 3;
+          }
+          if (act === "shield") defStance[u] = "shield";
+          if (act === "aegis") defStance[u] = "aegis";
+        }
+
+        // ===== Phase 2: Simultaneous Damage & Reflection =====
+        const r1 = computeAttackResult(subs[u1].actionId, defStance[u2]);
+        const r2 = computeAttackResult(subs[u2].actionId, defStance[u1]);
+        res.outcomes[u1] = r1.outcomeTag;
+        res.outcomes[u2] = r2.outcomeTag;
+
+        const turnDmgDealt = { [u1]: 0, [u2]: 0 };
+
+        // u1 attacking u2
+        if (r1.dmgToDef > 0) {
+          p2.hp -= r1.dmgToDef;
+          res.dmgTaken[u2] += r1.dmgToDef;
+          turnDmgDealt[u1] += r1.dmgToDef;
+          p1.totalDamageDealt += r1.dmgToDef;
+        }
+        if (r1.reflectToAtk > 0) {
+          p1.hp -= r1.reflectToAtk;
+          res.dmgTaken[u1] += r1.reflectToAtk;
+          res.reflectedTo[u1] += r1.reflectToAtk;
+          turnDmgDealt[u2] += r1.reflectToAtk;
+          p2.totalDamageDealt += r1.reflectToAtk;
+        }
+
+        // u2 attacking u1
+        if (r2.dmgToDef > 0) {
+          p1.hp -= r2.dmgToDef;
+          res.dmgTaken[u1] += r2.dmgToDef;
+          turnDmgDealt[u2] += r2.dmgToDef;
+          p2.totalDamageDealt += r2.dmgToDef;
+        }
+        if (r2.reflectToAtk > 0) {
+          p2.hp -= r2.reflectToAtk;
+          res.dmgTaken[u2] += r2.reflectToAtk;
+          res.reflectedTo[u2] += r2.reflectToAtk;
+          turnDmgDealt[u1] += r2.reflectToAtk;
+          p1.totalDamageDealt += r2.reflectToAtk;
+        }
+
+        res.hpAfterPhase2[u1] = p1.hp;
+        res.hpAfterPhase2[u2] = p2.hp;
+
+        // ===== Phase 3: First KO Check =====
+        const ko1 = judgeWinner(p1, p2, turnDmgDealt);
+        if (ko1) {
+          next.discard.push(...playedCards);
+          res.hpFinal[u1] = p1.hp;
+          res.hpFinal[u2] = p2.hp;
+          res.koPhase = 3;
+          next.phase = "FINISHED";
+          next.winnerUid = ko1.winnerUid;
+          next.winReason = ko1.reason;
+          next.lastResolution = res;
+          next.submissions = {};
+          next.turnSeq += 1;
+          return next;
+        }
+
+        // ===== Phase 4: Heal Resolution =====
+        const healCheck = [
+          { u: u1, p: p1, act: subs[u1].actionId, dealt: r1.dmgToDef },
+          { u: u2, p: p2, act: subs[u2].actionId, dealt: r2.dmgToDef }
+        ];
+        for (const h of healCheck) {
+          let amt = 0;
+          if (h.act === "heal") amt = 4;
+          else if (h.act === "ragnarok") amt = 4;
+          else if (h.act === "drain" && h.dealt >= 1) amt = 2;
+          if (amt > 0) {
+            const before = h.p.hp;
+            h.p.hp = Math.min(MAX_HP, h.p.hp + amt);
+            res.healed[h.u] = h.p.hp - before;
+          }
+        }
+
+        // ===== Phase 5: Magic Effects (ECLIPSE / ORACLE) =====
+        if (subs[u1].actionId === "eclipse") {
+          p2.blinded = true;
+          res.effectsApplied[u2].push("ECLIPSE");
+        }
+        if (subs[u2].actionId === "eclipse") {
+          p1.blinded = true;
+          res.effectsApplied[u1].push("ECLIPSE");
+        }
+        if (subs[u1].actionId === "oracle") {
+          p1.oracle = true;
+          res.effectsApplied[u1].push("ORACLE");
+        }
+        if (subs[u2].actionId === "oracle") {
+          p2.oracle = true;
+          res.effectsApplied[u2].push("ORACLE");
+        }
+
+        // ===== Phase 6: Draw Resolution (SACRIFICE +2, single CORE +1) =====
+        for (const u of [u1, u2]) {
+          const p = next.players[u];
+          const act = subs[u].actionId;
+          const count = act === "sacrifice" ? 2 : (act === "core" ? 1 : 0);
+          for (let i = 0; i < count; i++) {
+            if (p.hand.length >= MAX_HAND) break;
+            const c = drawFromDeck(next.deck, next.discard);
+            if (c) {
+              p.hand.push(c);
+              res.drawn[u] += 1;
+            }
+          }
+        }
+
+        // ===== Phase 7: End Turn (Move field cards to discard) & Sudden Death =====
+        next.discard.push(...playedCards);
+
+        let sdDmg = 0;
+        if (next.turn >= 12) sdDmg = 2;
+        else if (next.turn >= 8) sdDmg = 1;
+        if (sdDmg > 0) {
+          p1.hp -= sdDmg;
+          p2.hp -= sdDmg;
+          res.suddenDeathDmg = sdDmg;
+        }
+
+        res.hpFinal[u1] = p1.hp;
+        res.hpFinal[u2] = p2.hp;
+
+        const ko2 = judgeWinner(p1, p2, turnDmgDealt);
+        if (ko2) {
+          res.koPhase = 7;
+          next.phase = "FINISHED";
+          next.winnerUid = ko2.winnerUid;
+          next.winReason = ko2.reason;
+          next.lastResolution = res;
+          next.submissions = {};
+          next.turnSeq += 1;
+          return next;
+        }
+
+        // ===== Next Turn Phase 0: Turn Start Draw (+1 each) & ECLIPSE Shuffle =====
+        next.turn += 1;
+        next.turnSeq += 1;
+        for (const u of [u1, u2]) {
+          const p = next.players[u];
+          if (p.hand.length < MAX_HAND) {
+            const c = drawFromDeck(next.deck, next.discard);
+            if (c) p.hand.push(c);
+          }
+          if (p.blinded) {
+            p.hand = shuffleArray(p.hand);
+          }
+        }
+
+        next.phase = "SELECTING";
+        next.submissions = {};
+        next.turnDeadline = timeLimit > 0 ? Date.now() + (timeLimit + 3) * 1000 : 0; // +3s buffer for resolution anim
+        next.lastResolution = res;
+        return next;
+      }
+
+      /* ---------- CPU AI (v3.1) ---------- */
+      function chooseCpuAction(gs, cpuUid, humanUid) {
+        const cpu = gs.players[cpuUid];
+        const opp = gs.players[humanUid];
+        const hand = cpu.hand;
+
+        if (cpu.blinded) {
+          const idx = Math.floor(Math.random() * hand.length);
+          return { indices: [idx], cards: [hand[idx]], actionId: hand[idx] };
+        }
+
+        const findIndices = (id) => hand.map((c, i) => (c === id ? i : -1)).filter((i) => i !== -1);
+        const cores = findIndices("core");
+        const strikes = findIndices("strike");
+        const pierces = findIndices("pierce");
+        const shields = findIndices("shield");
+        const heals = findIndices("heal");
+        const drains = findIndices("drain");
+        const eclipses = findIndices("eclipse");
+        const oracles = findIndices("oracle");
+        const sacrifices = findIndices("sacrifice");
+
+        // 1. RAGNAROK always top priority
+        if (cores.length >= 3) {
+          return { indices: cores.slice(0, 3), cards: ["core", "core", "core"], actionId: "ragnarok" };
+        }
+
+        // 2. ORACLE insight: counter opponent's likely threat
+        if (cpu.oracle) {
+          const oppHasCore = opp.hand.includes("core");
+          const oppHasStrike = opp.hand.includes("strike");
+          const oppHasShield = opp.hand.includes("shield");
+          if (oppHasCore && oppHasStrike && shields.length > 0 && cores.length > 0) {
+            return { indices: [shields[0], cores[0]], cards: ["shield", "core"], actionId: "aegis" };
+          }
+          if (oppHasShield && pierces.length > 0 && cores.length > 0) {
+            return { indices: [pierces[0], cores[0]], cards: ["pierce", "core"], actionId: "catastrophe" };
+          }
+          if (oppHasShield && pierces.length > 0) {
+            return { indices: [pierces[0]], cards: ["pierce"], actionId: "pierce" };
+          }
+        }
+
+        // 3. Lethal check
+        if (opp.hp <= 6 && strikes.length > 0 && cores.length > 0 && Math.random() < 0.85) {
+          return { indices: [strikes[0], cores[0]], cards: ["strike", "core"], actionId: "overkill" };
+        }
+        if (opp.hp <= 4 && pierces.length > 0 && cores.length > 0) {
+          return { indices: [pierces[0], cores[0]], cards: ["pierce", "core"], actionId: "catastrophe" };
+        }
+
+        // 4. Low HP recovery / defense
+        if (cpu.hp <= 7) {
+          if (heals.length > 0 && Math.random() < 0.78) {
+            return { indices: [heals[0]], cards: ["heal"], actionId: "heal" };
+          }
+          if (shields.length > 0 && cores.length > 0 && Math.random() < 0.55) {
+            return { indices: [shields[0], cores[0]], cards: ["shield", "core"], actionId: "aegis" };
+          }
+          if (drains.length > 0 && Math.random() < 0.65) {
+            return { indices: [drains[0]], cards: ["drain"], actionId: "drain" };
+          }
+          if (shields.length > 0 && Math.random() < 0.5) {
+            return { indices: [shields[0]], cards: ["shield"], actionId: "shield" };
+          }
+        }
+
+        // 5. Fusion plays (if not hoarding 2 cores for Ragnarok)
+        const hoardingRagnarok = cores.length === 2 && cpu.hp >= 9;
+        if (!hoardingRagnarok && cores.length >= 1) {
+          const fusionOptions = [];
+          if (strikes.length > 0) fusionOptions.push({ indices: [strikes[0], cores[0]], cards: ["strike", "core"], actionId: "overkill" });
+          if (pierces.length > 0) fusionOptions.push({ indices: [pierces[0], cores[0]], cards: ["pierce", "core"], actionId: "catastrophe" });
+          if (shields.length > 0) fusionOptions.push({ indices: [shields[0], cores[0]], cards: ["shield", "core"], actionId: "aegis" });
+          if (fusionOptions.length > 0 && Math.random() < 0.68) {
+            return fusionOptions[Math.floor(Math.random() * fusionOptions.length)];
+          }
+        }
+
+        // 6. Disruption & utility
+        if (eclipses.length > 0 && Math.random() < 0.65) {
+          return { indices: [eclipses[0]], cards: ["eclipse"], actionId: "eclipse" };
+        }
+        if (oracles.length > 0 && Math.random() < 0.55) {
+          return { indices: [oracles[0]], cards: ["oracle"], actionId: "oracle" };
+        }
+        if (sacrifices.length > 0 && cpu.hp >= 7 && hand.length <= 4 && Math.random() < 0.5) {
+          return { indices: [sacrifices[0]], cards: ["sacrifice"], actionId: "sacrifice" };
+        }
+
+        // 7. Standard offense/defense pool
+        const candidates = [];
+        if (strikes.length > 0) candidates.push({ indices: [strikes[0]], cards: ["strike"], actionId: "strike" });
+        if (pierces.length > 0) candidates.push({ indices: [pierces[0]], cards: ["pierce"], actionId: "pierce" });
+        if (drains.length > 0) candidates.push({ indices: [drains[0]], cards: ["drain"], actionId: "drain" });
+        if (shields.length > 0 && Math.random() < 0.6) candidates.push({ indices: [shields[0]], cards: ["shield"], actionId: "shield" });
+        if (cores.length > 0 && !hoardingRagnarok) candidates.push({ indices: [cores[0]], cards: ["core"], actionId: "core" });
+        if (heals.length > 0 && cpu.hp <= 11) candidates.push({ indices: [heals[0]], cards: ["heal"], actionId: "heal" });
+
+        if (candidates.length > 0) {
+          return candidates[Math.floor(Math.random() * candidates.length)];
+        }
+        return pickTimeoutAutoSubmission(hand);
+      }
+
+      /* ==========================================================================
+         5. APPLICATION STATE & FIREBASE MODULE (Non-Blocking Dynamic Import)
+         ========================================================================== */
+      const App = {
+        screen: "title", // "title" | "lobby" | "game"
+        mode: "online",  // "online" | "offline"
+        offlineTimeLimit: 20,
+
+        // Firebase handles
+        fb: null,
+        auth: null,
+        db: null,
+        uid: null,
+        connStatus: "connecting", // "connecting" | "ok" | "offline"
+
+        // Room / Online state
+        roomCode: null,
+        roomData: null,
+        unsubRoom: null,
+        isSubmitting: false,
+        isResolvingAnim: false,
+        queuedSnapshot: null,
+        lastPlayedTurnSeq: 0,
+        hostResolveInFlight: false,
+
+        // Local game state (offline or mirrored from online)
+        game: null,
+        selectedIndices: [],
+        timerInterval: null,
+        inspectingBoard: false,
+        resultShownForSeq: 0
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const on = (el, ev, fn) => { if (el) el.addEventListener(ev, fn); };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const box = $("toast-box");
+        if (!box) return;
+        box.textContent = msg;
+        box.classList.remove("hidden-strict", "toast-anim");
+        void box.offsetWidth;
+        box.classList.add("toast-anim");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.add("hidden-strict"), 2600);
+      }
+
+      function setConnStatus(status) {
+        App.connStatus = status;
+        const dot = $("conn-dot");
+        const txt = $("conn-text");
+        if (!dot || !txt) return;
+        dot.classList.remove("bg-amber-400", "bg-emerald-400", "bg-slate-500", "animate-pulse");
+        if (status === "connecting") {
+          dot.classList.add("bg-amber-400", "animate-pulse");
+          txt.textContent = "接続中...";
+        } else if (status === "ok") {
+          dot.classList.add("bg-emerald-400");
+          txt.textContent = "接続OK";
+        } else {
+          dot.classList.add("bg-slate-500");
+          txt.textContent = "オフライン";
+        }
+      }
+
+      async function initFirebaseAsync() {
+        setConnStatus("connecting");
+        try {
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+          ]);
+          const fbApp = appMod.initializeApp(FIREBASE_CONFIG);
+          const auth = authMod.getAuth(fbApp);
+          const db = fsMod.getFirestore(fbApp);
+          const cred = await authMod.signInAnonymously(auth);
+          App.fb = { ...appMod, ...authMod, ...fsMod };
+          App.auth = auth;
+          App.db = db;
+          App.uid = cred.user.uid;
+          setConnStatus("ok");
+        } catch (err) {
+          console.warn("Firebase init failed (offline fallback active):", err);
+          setConnStatus("offline");
+        }
+      }
+
+      /* ==========================================================================
+         6. SCREEN NAVIGATION & MODALS
+         ========================================================================== */
+      function setScreen(name) {
+        App.screen = name;
+        ["title", "lobby", "game"].forEach((s) => {
+          const el = $(`screen-${s}`);
+          if (!el) return;
+          if (s === name) el.classList.remove("hidden-strict");
+          else el.classList.add("hidden-strict");
+        });
+        if (name === "game") {
+          Sound.startBgm();
+        } else {
+          Sound.stopBgm();
+          stopTimer();
+        }
+      }
+
+      function openModal(id) {
+        Sound.play("tap");
+        const m = $(id);
+        if (m) m.classList.remove("hidden-strict");
+      }
+
+      function closeAllModals() {
+        ["modal-rules", "modal-sound", "modal-menu", "modal-result"].forEach((id) => {
+          const m = $(id);
+          if (m) m.classList.add("hidden-strict");
+        });
+      }
+
+      function syncSoundUI() {
+        document.querySelectorAll(".js-bgm-toggle").forEach((btn) => {
+          btn.classList.toggle("active-on", Sound.bgmOn);
+          btn.classList.toggle("muted", !Sound.bgmOn);
+        });
+        document.querySelectorAll(".js-se-toggle").forEach((btn) => {
+          btn.classList.toggle("active-on", Sound.seOn);
+          btn.classList.toggle("muted", !Sound.seOn);
+        });
+      }
+
+      /* ==========================================================================
+         7. ONLINE ROOM OPERATIONS (runTransaction Protected - v3 & v3.1)
+         ========================================================================== */
+      function getPlayerNameInput() {
+        const raw = ($("input-player-name")?.value || "").trim();
+        if (raw) {
+          try { localStorage.setItem(LS_NAME_KEY, raw); } catch (_) {}
+          return raw;
+        }
+        return "";
+      }
+
+      function generateRoomCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return code;
+      }
+
+      function saveResumeRoom(code) {
+        try { localStorage.setItem(LS_RESUME_KEY, code); } catch (_) {}
+      }
+
+      function clearResumeRoom() {
+        try { localStorage.removeItem(LS_RESUME_KEY); } catch (_) {}
+        const b = $("resume-banner");
+        if (b) b.classList.add("hidden-strict");
+      }
+
+      function checkResumeBanner() {
+        try {
+          const saved = localStorage.getItem(LS_RESUME_KEY);
+          if (saved && /^[A-Z0-9]{4}$/.test(saved)) {
+            $("resume-code").textContent = saved;
+            $("resume-banner").classList.remove("hidden-strict");
+          } else {
+            $("resume-banner").classList.add("hidden-strict");
+          }
+        } catch (_) {}
+      }
+
+      function roomRef(code) {
+        return App.fb.doc(App.db, "rooms", ROOM_PREFIX + code);
+      }
+
+      async function createOnlineRoom() {
+        Sound.play("tap");
+        if (!App.db || !App.uid) {
+          showToast("オンライン接続中です。少し待ってください");
+          return;
+        }
+        const name = getPlayerNameInput();
+        if (!name) {
+          showToast("プレイヤー名を入力してください");
+          $("input-player-name")?.focus();
+          return;
+        }
+
+        const code = generateRoomCode();
+        const ref = roomRef(code);
+        const now = Date.now();
+        const payload = {
+          code,
+          status: "OPEN",
+          phase: "LOBBY",
+          hostId: App.uid,
+          players: [{ uid: App.uid, name, joinedAt: now }],
+          spectators: [],
+          kickedUids: [],
+          settings: { timeLimit: 20, spectatorRevealHands: true },
+          game: null,
+          updatedAt: now
+        };
+
+        try {
+          await App.fb.setDoc(ref, payload);
+          App.mode = "online";
+          App.roomCode = code;
+          saveResumeRoom(code);
+          subscribeRoom(code);
+          showToast(`ルーム ${code} を作成しました`);
+        } catch (e) {
+          console.error(e);
+          showToast("ルーム作成に失敗しました");
+        }
+      }
+
+      async function joinOnlineRoom(rawCode) {
+        Sound.play("tap");
+        if (!App.db || !App.uid) {
+          showToast("オンライン接続中です。少し待ってください");
+          return;
+        }
+        const code = (rawCode || "").trim().toUpperCase();
+        if (!/^[A-Z0-9]{4}$/.test(code)) {
+          showToast("4桁のルームコードを入力してください");
+          return;
+        }
+        let name = getPlayerNameInput();
+        if (!name) {
+          showToast("プレイヤー名を入力してください");
+          $("input-player-name")?.focus();
+          return;
+        }
+
+        const ref = roomRef(code);
+        try {
+          const role = await App.fb.runTransaction(App.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) throw new Error("ROOM_NOT_FOUND");
+            const data = snap.data();
+            if (data.status === "CLOSED") throw new Error("ROOM_CLOSED");
+            if ((data.kickedUids || []).includes(App.uid)) throw new Error("KICKED");
+
+            const players = (data.players || []).slice();
+            const spectators = (data.spectators || []).slice();
+            const inPlayers = players.find((p) => p.uid === App.uid);
+            const inSpecs = spectators.find((s) => s.uid === App.uid);
+
+            if (inPlayers) {
+              inPlayers.name = name;
+              tx.update(ref, { players, updatedAt: Date.now() });
+              return "player";
+            }
+            if (inSpecs) {
+              inSpecs.name = name;
+              tx.update(ref, { spectators, updatedAt: Date.now() });
+              return "spectator";
+            }
+
+            if (data.phase === "LOBBY" && players.length < MAX_PLAYERS) {
+              players.push({ uid: App.uid, name, joinedAt: Date.now() });
+              tx.update(ref, { players, updatedAt: Date.now() });
+              return "player";
+            }
+
+            if (spectators.length < MAX_SPECTATORS) {
+              spectators.push({ uid: App.uid, name, joinedAt: Date.now() });
+              tx.update(ref, { spectators, updatedAt: Date.now() });
+              return "spectator";
+            }
+
+            throw new Error("ROOM_FULL");
+          });
+
+          App.mode = "online";
+          App.roomCode = code;
+          saveResumeRoom(code);
+          subscribeRoom(code);
+          showToast(role === "spectator" ? `観戦モードで入室しました (${code})` : `ルーム ${code} に入室しました`);
+        } catch (err) {
+          const map = {
+            ROOM_NOT_FOUND: "ルームが見つかりません",
+            ROOM_CLOSED: "このルームは終了しています",
+            KICKED: "このルームからは退室されています",
+            ROOM_FULL: "満員のため入室できません（最大8名）"
+          };
+          showToast(map[err.message] || "入室に失敗しました");
+          if (err.message === "ROOM_NOT_FOUND" || err.message === "ROOM_CLOSED" || err.message === "KICKED") {
+            clearResumeRoom();
+          }
+        }
+      }
+
+      function unsubscribeRoom() {
+        if (App.unsubRoom) {
+          App.unsubRoom();
+          App.unsubRoom = null;
+        }
+        App.roomData = null;
+        App.queuedSnapshot = null;
+        App.isResolvingAnim = false;
+        App.hostResolveInFlight = false;
+      }
+
+      function subscribeRoom(code) {
+        unsubscribeRoom();
+        App.lastPlayedTurnSeq = 0;
+        App.resultShownForSeq = 0;
+        const ref = roomRef(code);
+        App.unsubRoom = App.fb.onSnapshot(ref, (snap) => {
+          if (!snap.exists()) {
+            unsubscribeRoom();
+            clearResumeRoom();
+            setScreen("title");
+            showToast("ルームが存在しません");
+            return;
+          }
+          const data = snap.data();
+          // Queue snapshot if animation is currently playing
+          if (App.isResolvingAnim) {
+            App.queuedSnapshot = data;
+            return;
+          }
+          handleRoomSnapshot(data);
+        }, (err) => {
+          console.error("Snapshot error:", err);
+          showToast("同期エラーが発生しました");
+        });
+      }
+
+      function handleRoomSnapshot(data) {
+        App.roomData = data;
+
+        // Kicked detection
+        if ((data.kickedUids || []).includes(App.uid)) {
+          unsubscribeRoom();
+          clearResumeRoom();
+          closeAllModals();
+          setScreen("title");
+          showToast("ホストにより退室されました");
+          return;
+        }
+
+        if (data.status === "CLOSED") {
+          unsubscribeRoom();
+          clearResumeRoom();
+          closeAllModals();
+          setScreen("title");
+          showToast("ルームが閉じられました");
+          return;
+        }
+
+        const inPlayers = (data.players || []).some((p) => p.uid === App.uid);
+        const inSpecs = (data.spectators || []).some((s) => s.uid === App.uid);
+        if (!inPlayers && !inSpecs) {
+          unsubscribeRoom();
+          clearResumeRoom();
+          closeAllModals();
+          setScreen("title");
+          return;
+        }
+
+        if (data.phase === "LOBBY") {
+          closeAllModals();
+          App.inspectingBoard = false;
+          App.lastPlayedTurnSeq = 0;
+          App.resultShownForSeq = 0;
+          setScreen("lobby");
+          renderLobby(data);
+        } else if (data.game) {
+          setScreen("game");
+          syncOnlineGameState(data);
+        }
+      }
+
+      /* ---------- Lobby Actions (Leave / Kick / Swap / Settings / Start) ---------- */
+      async function leaveLobbyRoom() {
+        Sound.play("tap");
+        const code = App.roomCode;
+        unsubscribeRoom();
+        clearResumeRoom();
+        setScreen("title");
+        if (!code || !App.db || !App.uid) return;
+
+        const ref = roomRef(code);
+        try {
+          await App.fb.runTransaction(App.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const d = snap.data();
+            if (d.phase !== "LOBBY") return;
+            const players = (d.players || []).filter((p) => p.uid !== App.uid);
+            const spectators = (d.spectators || []).filter((s) => s.uid !== App.uid);
+            if (players.length === 0 && spectators.length === 0) {
+              tx.update(ref, { players, spectators, status: "CLOSED", updatedAt: Date.now() });
+            } else {
+              let hostId = d.hostId;
+              if (hostId === App.uid) {
+                hostId = players.length > 0 ? players[0].uid : spectators[0].uid;
+              }
+              tx.update(ref, { players, spectators, hostId, updatedAt: Date.now() });
+            }
+          });
+        } catch (e) {
+          console.warn("Leave lobby tx error:", e);
+        }
+      }
+
+      async function leaveSpectatorDuringGame() {
+        const code = App.roomCode;
+        unsubscribeRoom();
+        clearResumeRoom();
+        closeAllModals();
+        setScreen("title");
+        if (!code || !App.db || !App.uid) return;
+        const ref = roomRef(code);
+        try {
+          await App.fb.runTransaction(App.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const d = snap.data();
+            const spectators = (d.spectators || []).filter((s) => s.uid !== App.uid);
+            let hostId = d.hostId;
+            if (hostId === App.uid) {
+              hostId = (d.players && d.players[0]) ? d.players[0].uid : (spectators[0] ? spectators[0].uid : d.hostId);
+            }
+            tx.update(ref, { spectators, hostId, updatedAt: Date.now() });
+          });
+        } catch (e) {
+          console.warn("Leave spectator error:", e);
+        }
+      }
+
+      async function kickMember(targetUid) {
+        if (!App.roomData || App.roomData.hostId !== App.uid) return;
+        Sound.play("tap");
+        const ref = roomRef(App.roomCode);
+        try {
+          await App.fb.runTransaction(App.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const d = snap.data();
+            if (d.hostId !== App.uid || d.phase !== "LOBBY") return;
+            const players = (d.players || []).filter((p) => p.uid !== targetUid);
+            const spectators = (d.spectators || []).filter((s) => s.uid !== targetUid);
+            const kicked = Array.from(new Set([...(d.kickedUids || []), targetUid]));
+            tx.update(ref, { players, spectators, kickedUids: kicked, updatedAt: Date.now() });
+          });
+        } catch (e) {
+          showToast("キックに失敗しました");
+        }
+      }
+
+      async function moveSelfRole(targetRole) {
+        if (!App.roomData || App.roomData.phase !== "LOBBY") return;
+        Sound.play("tap");
+        const ref = roomRef(App.roomCode);
+        try {
+          await App.fb.runTransaction(App.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const d = snap.data();
+            if (d.phase !== "LOBBY") return;
+            let players = (d.players || []).slice();
+            let spectators = (d.spectators || []).slice();
+            if (targetRole === "spectator") {
+              const idx = players.findIndex((p) => p.uid === App.uid);
+              if (idx === -1 || spectators.length >= MAX_SPECTATORS) return;
+              const [me] = players.splice(idx, 1);
+              spectators.push(me);
+            } else {
+              const idx = spectators.findIndex((s) => s.uid === App.uid);
+              if (idx === -1 || players.length >= MAX_PLAYERS) return;
+              const [me] = spectators.splice(idx, 1);
+              players.push(me);
+            }
+            tx.update(ref, { players, spectators, updatedAt: Date.now() });
+          });
+        } catch (e) {
+          showToast("枠の移動に失敗しました");
+        }
+      }
+
+      async function hostPromoteSpectator(targetUid) {
+        if (!App.roomData || App.roomData.hostId !== App.uid || App.roomData.phase !== "LOBBY") return;
+        Sound.play("tap");
+        const ref = roomRef(App.roomCode);
+        try {
+          await App.fb.runTransaction(App.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const d = snap.data();
+            if (d.hostId !== App.uid || d.phase !== "LOBBY") return;
+            const players = (d.players || []).slice();
+            const spectators = (d.spectators || []).slice();
+            const sIdx = spectators.findIndex((s) => s.uid === targetUid);
+            if (sIdx === -1) return;
+            const [target] = spectators.splice(sIdx, 1);
+            if (players.length < MAX_PLAYERS) {
+              players.push(target);
+            } else {
+              // Swap with last player (prefer non-host if possible)
+              let swapIdx = players.findIndex((p) => p.uid !== d.hostId);
+              if (swapIdx === -1) swapIdx = players.length - 1;
+              const [demoted] = players.splice(swapIdx, 1, target);
+              spectators.push(demoted);
+            }
+            tx.update(ref, { players, spectators, updatedAt: Date.now() });
+          });
+        } catch (e) {
+          showToast("メンバー入替に失敗しました");
+        }
+      }
+
+      async function hostUpdateSettings(patch) {
+        if (!App.roomData || App.roomData.hostId !== App.uid || App.roomData.phase !== "LOBBY") return;
+        Sound.play("tap");
+        const ref = roomRef(App.roomCode);
+        try {
+          await App.fb.runTransaction(App.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const d = snap.data();
+            if (d.hostId !== App.uid || d.phase !== "LOBBY") return;
+            tx.update(ref, { settings: { ...(d.settings || {}), ...patch }, updatedAt: Date.now() });
+          });
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      async function hostStartOnlineGame() {
+        if (!App.roomData || App.roomData.hostId !== App.uid) return;
+        Sound.play("lock");
+        const ref = roomRef(App.roomCode);
+        try {
+          await App.fb.runTransaction(App.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const d = snap.data();
+            if (d.hostId !== App.uid) return;
+            if ((d.players || []).length !== 2) throw new Error("NEED_2_PLAYERS");
+            const tl = (d.settings && typeof d.settings.timeLimit === "number") ? d.settings.timeLimit : 20;
+            const game = createInitialGameState(d.players, tl);
+            tx.update(ref, { phase: "PLAYING", game, updatedAt: Date.now() });
+          });
+        } catch (e) {
+          if (e.message === "NEED_2_PLAYERS") showToast("対戦枠に2名揃う必要があります");
+          else showToast("開始に失敗しました");
+        }
+      }
+
+      async function hostReturnToLobby() {
+        if (!App.roomData || App.roomData.hostId !== App.uid) return;
+        Sound.play("tap");
+        closeAllModals();
+        const ref = roomRef(App.roomCode);
+        try {
+          await App.fb.runTransaction(App.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const d = snap.data();
+            if (d.hostId !== App.uid) return;
+            tx.update(ref, { phase: "LOBBY", game: null, updatedAt: Date.now() });
+          });
+        } catch (e) {
+          showToast("ロビー移動に失敗しました");
+        }
+      }
+
+      /* ==========================================================================
+         8. LOBBY RENDERER
+         ========================================================================== */
+      function renderLobby(data) {
+        const isHost = data.hostId === App.uid;
+        const players = data.players || [];
+        const specs = data.spectators || [];
+        const settings = data.settings || { timeLimit: 20, spectatorRevealHands: true };
+
+        $("lobby-room-code").textContent = data.code || App.roomCode || "----";
+        $("lobby-player-count").textContent = String(players.length);
+        $("lobby-spec-count").textContent = String(specs.length);
+
+        const amPlayer = players.some((p) => p.uid === App.uid);
+        const amSpec = specs.some((s) => s.uid === App.uid);
+
+        const btnToSpec = $("btn-self-to-spectator");
+        const btnToPlayer = $("btn-self-to-player");
+        btnToSpec.classList.toggle("hidden-strict", !(amPlayer && specs.length < MAX_SPECTATORS));
+        btnToPlayer.classList.toggle("hidden-strict", !(amSpec && players.length < MAX_PLAYERS));
+
+        // Players List
+        const pList = $("lobby-players-list");
+        pList.innerHTML = "";
+        for (let i = 0; i < MAX_PLAYERS; i++) {
+          const p = players[i];
+          const row = document.createElement("div");
+          if (p) {
+            row.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/80 border border-amber-400/30";
+            const hostTag = p.uid === data.hostId ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">HOST</span>` : "";
+            const meTag = p.uid === App.uid ? `<span class="text-[10px] text-emerald-300 font-bold">(あなた)</span>` : "";
+            row.innerHTML = `
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-cinzel text-xs font-black text-amber-400">P${i + 1}</span>
+                <span class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</span>
+                ${hostTag}${meTag}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${isHost && p.uid !== App.uid ? `<button type="button" data-kick="${p.uid}" class="js-kick-btn px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold">×</button>` : ""}
+              </div>
+            `;
+          } else {
+            row.className = "flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/40 border border-dashed border-white/15 text-xs text-slate-500";
+            row.innerHTML = `<span>P${i + 1}: 対戦者を待機中...</span>`;
+          }
+          pList.appendChild(row);
+        }
+
+        // Spectators List
+        const sList = $("lobby-specs-list");
+        sList.innerHTML = "";
+        if (specs.length === 0) {
+          sList.innerHTML = `<div class="text-[11px] text-slate-500 py-1 text-center">観戦者はいません</div>`;
+        } else {
+          specs.forEach((s) => {
+            const row = document.createElement("div");
+            row.className = "flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-950/70 border border-indigo-400/25";
+            const hostTag = s.uid === data.hostId ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">HOST</span>` : "";
+            const meTag = s.uid === App.uid ? `<span class="text-[10px] text-emerald-300 font-bold">(あなた)</span>` : "";
+            row.innerHTML = `
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-xs font-bold text-indigo-100 truncate">${escapeHtml(s.name)}</span>
+                ${hostTag}${meTag}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${isHost ? `<button type="button" data-promote="${s.uid}" class="js-promote-btn px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] font-bold">対戦へ</button>` : ""}
+                ${isHost && s.uid !== App.uid ? `<button type="button" data-kick="${s.uid}" class="js-kick-btn px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold">×</button>` : ""}
+              </div>
+            `;
+            sList.appendChild(row);
+          });
+        }
+
+        // Bind kick & promote buttons
+        pList.querySelectorAll(".js-kick-btn").forEach((b) => on(b, "click", () => kickMember(b.dataset.kick)));
+        sList.querySelectorAll(".js-kick-btn").forEach((b) => on(b, "click", () => kickMember(b.dataset.kick)));
+        sList.querySelectorAll(".js-promote-btn").forEach((b) => on(b, "click", () => hostPromoteSpectator(b.dataset.promote)));
+
+        // Settings
+        $("lobby-settings-hint").textContent = isHost ? "ホストが設定可能" : "ホストが設定します";
+        document.querySelectorAll(".lobby-time-btn").forEach((b) => {
+          const t = Number(b.dataset.time);
+          const active = t === settings.timeLimit;
+          b.disabled = !isHost;
+          b.className = `lobby-time-btn py-1.5 rounded-lg text-xs font-bold border transition ${
+            active ? "border-amber-400 bg-amber-500/25 text-amber-200" : "border-white/10 bg-slate-950/80 text-slate-400"
+          } ${!isHost ? "opacity-60 cursor-not-allowed" : ""}`;
+        });
+
+        const btnRev = $("btn-toggle-spec-reveal");
+        btnRev.disabled = !isHost;
+        btnRev.textContent = settings.spectatorRevealHands ? "ON（神視点）" : "OFF（伏せ）";
+        btnRev.className = `px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+          settings.spectatorRevealHands ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200" : "border-white/15 bg-slate-800 text-slate-400"
+        } ${!isHost ? "opacity-60 cursor-not-allowed" : ""}`;
+
+        // Start / Wait footer
+        const btnStart = $("btn-lobby-start");
+        const waitMsg = $("lobby-wait-msg");
+        if (isHost) {
+          btnStart.classList.remove("hidden-strict");
+          waitMsg.classList.add("hidden-strict");
+          btnStart.disabled = players.length !== 2;
+          btnStart.textContent = players.length === 2 ? "デュエル開始" : `対戦者を待っています（${players.length}/2）`;
+        } else {
+          btnStart.classList.add("hidden-strict");
+          waitMsg.classList.remove("hidden-strict");
+        }
+      }
+
+      /* ==========================================================================
+         9. GAME SYNC, SUBMISSION & RESOLUTION ORCHESTRATION
+         ========================================================================== */
+      function isSpectatorMode() {
+        if (App.mode === "offline") return false;
+        if (!App.roomData || !App.roomData.game) return false;
+        return !App.roomData.game.playerOrder.includes(App.uid);
+      }
+
+      function getPerspectiveUids(gs) {
+        const [p1, p2] = gs.playerOrder;
+        if (App.mode === "offline") return { botUid: "human", topUid: "cpu" };
+        if (gs.playerOrder.includes(App.uid)) {
+          return { botUid: App.uid, topUid: App.uid === p1 ? p2 : p1 };
+        }
+        // Spectator view: P1 bottom, P2 top
+        return { botUid: p1, topUid: p2 };
+      }
+
+      function syncOnlineGameState(data) {
+        const gs = data.game;
+        App.game = gs;
+
+        // Check if there is a new resolution to animate
+        if (gs.lastResolution && gs.turnSeq > App.lastPlayedTurnSeq) {
+          App.lastPlayedTurnSeq = gs.turnSeq;
+          App.selectedIndices = [];
+          App.isSubmitting = false;
+          playResolutionSequence(gs).then(() => {
+            renderGameUI(App.game);
+            if (App.queuedSnapshot) {
+              const q = App.queuedSnapshot;
+              App.queuedSnapshot = null;
+              handleRoomSnapshot(q);
+            } else {
+              maybeTriggerHostResolution(App.roomData);
+            }
+          });
+          return;
+        }
+
+        // First join mid-game without animating old turn
+        if (App.lastPlayedTurnSeq === 0) {
+          App.lastPlayedTurnSeq = gs.turnSeq;
+        }
+
+        renderGameUI(gs);
+        maybeTriggerHostResolution(data);
+      }
+
+      async function maybeTriggerHostResolution(data) {
+        if (!data || data.hostId !== App.uid || !data.game) return;
+        const gs = data.game;
+        if (gs.phase !== "SELECTING") return;
+        if (App.hostResolveInFlight) return;
+
+        const [u1, u2] = gs.playerOrder;
+        const subs = gs.submissions || {};
+        const bothReady = Boolean(subs[u1] && subs[u2]);
+        const expired = gs.turnDeadline > 0 && Date.now() > gs.turnDeadline + 1400;
+
+        if (!bothReady && !expired) return;
+
+        App.hostResolveInFlight = true;
+        const ref = roomRef(App.roomCode);
+        const expectedSeq = gs.turnSeq;
+        const tl = (data.settings && typeof data.settings.timeLimit === "number") ? data.settings.timeLimit : 20;
+
+        try {
+          await App.fb.runTransaction(App.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const d = snap.data();
+            if (!d.game || d.game.phase !== "SELECTING" || d.game.turnSeq !== expectedSeq) return;
+            const curSubs = d.game.submissions || {};
+            const curBoth = Boolean(curSubs[u1] && curSubs[u2]);
+            const curExp = d.game.turnDeadline > 0 && Date.now() > d.game.turnDeadline + 1200;
+            if (!curBoth && !curExp) return;
+            const resolved = resolveTurnPure(d.game, curSubs, tl);
+            tx.update(ref, { game: resolved, updatedAt: Date.now() });
+          });
+        } catch (e) {
+          console.warn("Host resolve tx error:", e);
+        } finally {
+          App.hostResolveInFlight = false;
+        }
+      }
+
+      async function submitMyAction(autoSub = null) {
+        if (App.isSubmitting || App.isResolvingAnim) return;
+        if (!App.game || App.game.phase !== "SELECTING") return;
+        if (isSpectatorMode()) return;
+
+        const { botUid } = getPerspectiveUids(App.game);
+        if (App.game.submissions && App.game.submissions[botUid]) return;
+
+        let sub = autoSub;
+        if (!sub) {
+          const hand = App.game.players[botUid].hand;
+          const cards = App.selectedIndices.map((i) => hand[i]);
+          const actionId = resolveActionId(cards);
+          if (!actionId) return;
+          sub = { indices: App.selectedIndices.slice(), cards, actionId };
+        }
+
+        App.isSubmitting = true;
+        Sound.play("lock");
+
+        if (App.mode === "offline") {
+          const cpuSub = chooseCpuAction(App.game, "cpu", "human");
+          const subs = { human: sub, cpu: cpuSub };
+          App.game.submissions = subs;
+          renderGameUI(App.game);
+          const nextGs = resolveTurnPure(App.game, subs, App.offlineTimeLimit);
+          App.game = nextGs;
+          App.selectedIndices = [];
+          App.isSubmitting = false;
+          await playResolutionSequence(nextGs);
+          renderGameUI(App.game);
+          return;
+        }
+
+        // Online: write only my submission slot
+        const ref = roomRef(App.roomCode);
+        const expectedSeq = App.game.turnSeq;
+        try {
+          await App.fb.runTransaction(App.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const d = snap.data();
+            if (!d.game || d.game.phase !== "SELECTING" || d.game.turnSeq !== expectedSeq) return;
+            const nextSubs = { ...(d.game.submissions || {}), [App.uid]: sub };
+            tx.update(ref, { "game.submissions": nextSubs, updatedAt: Date.now() });
+          });
+          App.selectedIndices = [];
+        } catch (e) {
+          console.warn("Submit error:", e);
+          showToast("送信に失敗しました");
+        } finally {
+          App.isSubmitting = false;
+        }
+      }
+
+      /* ==========================================================================
+         10. OFFLINE CPU GAME START & RESTART
+         ========================================================================== */
+      function startOfflineCpuGame() {
+        Sound.play("lock");
+        const name = getPlayerNameInput() || "あなた";
+        App.mode = "offline";
+        App.roomCode = null;
+        App.selectedIndices = [];
+        App.isSubmitting = false;
+        App.isResolvingAnim = false;
+        App.inspectingBoard = false;
+        App.resultShownForSeq = 0;
+
+        const players = [
+          { uid: "human", name },
+          { uid: "cpu", name: "ARCANA CPU" }
+        ];
+        App.game = createInitialGameState(players, App.offlineTimeLimit);
+        closeAllModals();
+        setScreen("game");
+        renderGameUI(App.game);
+      }
+
+      /* ==========================================================================
+         11. GAME UI RENDERER (1v1 + Spectator)
+         ========================================================================== */
+      function renderGameUI(gs) {
+        if (!gs) return;
+        const { botUid, topUid } = getPerspectiveUids(gs);
+        const botP = gs.players[botUid];
+        const topP = gs.players[topUid];
+        const isSpec = isSpectatorMode();
+        const specReveal = App.mode === "online" && App.roomData?.settings?.spectatorRevealHands !== false;
+
+        // HUD
+        $("hud-turn").textContent = `TURN ${gs.turn}`;
+        $("hud-deck").textContent = `山札:${gs.deck.length}`;
+        const specBadge = $("hud-spec-badge");
+        if (App.mode === "online" && App.roomData) {
+          const sc = (App.roomData.spectators || []).length;
+          specBadge.textContent = `👁${sc}`;
+          specBadge.classList.remove("hidden-strict");
+        } else {
+          specBadge.classList.add("hidden-strict");
+        }
+
+        // Sudden Death Vignette
+        $("sudden-death-vignette").classList.toggle("hidden-strict", gs.turn < 8);
+
+        // Spectator Banner & Controls visibility
+        $("spectator-banner").classList.toggle("hidden-strict", !isSpec);
+        if (isSpec) {
+          $("spectator-view-mode").textContent = specReveal ? "神視点（手札公開）" : "伏せ視点";
+        }
+        $("duelist-controls").classList.toggle("hidden-strict", isSpec || App.inspectingBoard);
+        $("inspect-return-bar").classList.toggle("hidden-strict", !App.inspectingBoard);
+
+        // Top Player (Opponent / P2)
+        $("top-name").textContent = topP.name;
+        $("top-hand-count").textContent = `🃏x${topP.hand.length}`;
+        updateHpBar("top", topP.hp);
+        renderStatusTags("top-status-tags", topP);
+
+        const topLocked = Boolean(gs.submissions && gs.submissions[topUid]);
+        const topReady = $("top-ready-badge");
+        topReady.textContent = gs.phase === "FINISHED" ? "FINISH" : (topLocked ? "LOCKED" : "THINKING...");
+        topReady.className = `px-1.5 py-0.5 rounded text-[10px] font-bold ${
+          topLocked ? "bg-amber-500/25 text-amber-300 border border-amber-400/50" : "bg-slate-800 text-slate-400"
+        }`;
+
+        // Top Revealed Hand (ORACLE for duelist, or God View for spectator)
+        const showTopHand = (!isSpec && botP.oracle) || (isSpec && specReveal);
+        const topRevEl = $("top-revealed-hand");
+        if (showTopHand && gs.phase === "SELECTING") {
+          topRevEl.classList.remove("hidden-strict");
+          topRevEl.innerHTML = (!isSpec ? `<span class="text-[10px] font-bold text-amber-300 mr-0.5">👁透視:</span>` : "") +
+            topP.hand.map((cid) => renderHandChip(cid)).join("");
+        } else {
+          topRevEl.classList.add("hidden-strict");
+        }
+
+        // Bottom Player (Self / P1)
+        $("bot-name").textContent = botP.name;
+        updateHpBar("bot", botP.hp);
+        renderStatusTags("bot-status-tags", botP);
+
+        const botLocked = Boolean(gs.submissions && gs.submissions[botUid]);
+        $("bot-hand-count").classList.toggle("hidden-strict", !isSpec);
+        $("bot-ready-badge").classList.toggle("hidden-strict", !isSpec);
+        if (isSpec) {
+          $("bot-hand-count").textContent = `🃏x${botP.hand.length}`;
+          const br = $("bot-ready-badge");
+          br.textContent = gs.phase === "FINISHED" ? "FINISH" : (botLocked ? "LOCKED" : "THINKING...");
+          br.className = `px-1.5 py-0.5 rounded text-[10px] font-bold ${
+            botLocked ? "bg-amber-500/25 text-amber-300 border border-amber-400/50" : "bg-slate-800 text-slate-400"
+          }`;
+        }
+
+        const botRevEl = $("bot-revealed-hand");
+        if (isSpec && specReveal && gs.phase === "SELECTING") {
+          botRevEl.classList.remove("hidden-strict");
+          botRevEl.innerHTML = botP.hand.map((cid) => renderHandChip(cid)).join("");
+        } else {
+          botRevEl.classList.add("hidden-strict");
+        }
+
+        // Arena Card Reset during SELECTING (only when not animating)
+        if (!App.isResolvingAnim && gs.phase === "SELECTING") {
+          $("arena-top-card").classList.remove("flipped");
+          $("arena-bot-card").classList.remove("flipped");
+          $("arena-top-back-label").textContent = topLocked ? "LOCKED" : "THINKING";
+          $("arena-bot-back-label").textContent = botLocked ? "LOCKED" : (isSpec ? "THINKING" : "SELECT");
+          $("clash-summary").classList.add("hidden-strict");
+
+          const banner = $("phase-banner");
+          if (gs.turn >= 12) {
+            banner.textContent = "☠ SUDDEN DEATH (-2 HP/T) • SELECT";
+            banner.className = "px-3.5 py-1 rounded-full bg-rose-950/90 border border-rose-500 text-[11px] font-black text-rose-200 shadow-lg";
+          } else if (gs.turn >= 8) {
+            banner.textContent = "⚠ SUDDEN DEATH (-1 HP/T) • SELECT";
+            banner.className = "px-3.5 py-1 rounded-full bg-rose-950/85 border border-rose-400/70 text-[11px] font-black text-rose-200 shadow-lg";
+          } else if (isSpec) {
+            banner.textContent = "両プレイヤーの選択を待っています...";
+            banner.className = "px-4 py-1 rounded-full bg-slate-900/90 border border-indigo-400/40 text-xs font-bold text-indigo-200 shadow-lg";
+          } else if (botLocked) {
+            banner.textContent = "相手の決定を待っています...";
+            banner.className = "px-4 py-1 rounded-full bg-slate-900/90 border border-amber-400/50 text-xs font-bold text-amber-200 shadow-lg";
+          } else if (botP.blinded) {
+            banner.textContent = "🌑 ECLIPSE中（融合不可・1枚選択）";
+            banner.className = "px-4 py-1 rounded-full bg-purple-950/95 border border-purple-400 text-xs font-bold text-purple-200 shadow-lg";
+          } else {
+            banner.textContent = "SELECT YOUR ARCANA";
+            banner.className = "px-4 py-1 rounded-full bg-slate-900/90 border border-amber-400/40 text-xs font-bold text-amber-200 shadow-lg";
+          }
+        }
+
+        // Render Duelist Hand
+        if (!isSpec) {
+          renderHand(botP, botLocked || gs.phase !== "SELECTING");
+        }
+
+        // Timer
+        startTimer(gs);
+
+        // If FINISHED and modal not shown yet (and not inspecting)
+        if (gs.phase === "FINISHED" && !App.isResolvingAnim && !App.inspectingBoard && App.resultShownForSeq !== gs.turnSeq) {
+          App.resultShownForSeq = gs.turnSeq;
+          showResultModal(gs);
+        }
+      }
+
+      function updateHpBar(side, hp) {
+        const clamped = Math.max(0, Math.min(MAX_HP, hp));
+        const pct = (clamped / MAX_HP) * 100;
+        $(`${side}-hp-text`).textContent = `${Math.max(0, hp)}/${MAX_HP}`;
+        const bar = $(`${side}-hp-bar`);
+        bar.style.width = `${pct}%`;
+        if (side === "bot") {
+          bar.className = `h-full transition-all duration-500 ${
+            clamped <= 4 ? "bg-gradient-to-r from-rose-600 to-rose-400" :
+            clamped <= 8 ? "bg-gradient-to-r from-amber-500 to-yellow-400" :
+            "bg-gradient-to-r from-emerald-500 to-teal-300"
+          }`;
+        }
+      }
+
+      function renderStatusTags(elId, player) {
+        const el = $(elId);
+        if (!el) return;
+        let html = "";
+        if (player.blinded) html += `<span class="px-1.5 py-0.5 rounded bg-purple-900/80 border border-purple-400/60 text-[9px] font-bold text-purple-200">🌑ECLIPSE</span>`;
+        if (player.oracle) html += `<span class="px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-300/70 text-[9px] font-bold text-amber-200">👁ORACLE</span>`;
+        el.innerHTML = html;
+      }
+
+      function renderHandChip(cardId) {
+        const c = CARDS[cardId];
+        return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-950/90 border text-[10px] font-bold" style="border-color:${c.color}88;color:${c.color}">
+          ${c.name}
+        </span>`;
+      }
+
+      function renderHand(player, locked) {
+        const container = $("hand-container");
+        container.innerHTML = "";
+        const hand = player.hand || [];
+        const coreCount = hand.filter((c) => c === "core").length;
+        const hasCore = coreCount > 0;
+        const hasRagnarok = coreCount >= 3;
+
+        // Auto-compress width when 5-6 cards
+        const widthClass = hand.length >= 6 ? "w-[58px]" : hand.length === 5 ? "w-[68px]" : "w-[78px]";
+
+        hand.forEach((cid, idx) => {
+          const c = CARDS[cid];
+          const isSelected = App.selectedIndices.includes(idx);
+          const cardEl = document.createElement("div");
+
+          let extraClass = "";
+          if (!player.blinded && !locked) {
+            if (cid === "core" && hasRagnarok) extraClass = "ragnarok-ready";
+            else if (hasCore && (cid === "strike" || cid === "pierce" || cid === "shield" || (cid === "core" && hand.some((x) => x === "strike" || x === "pierce" || x === "shield")))) {
+              extraClass = "fusion-ready";
+            }
+          }
+
+          cardEl.className = `arcana-card ${widthClass} h-[88px] flex flex-col items-center justify-between p-1.5 ${
+            player.blinded ? "blinded-card" : ""
+          } ${isSelected ? "selected" : ""} ${extraClass} ${locked ? "opacity-55 pointer-events-none" : ""}`;
+
+          if (player.blinded) {
+            cardEl.innerHTML = `
+              <div class="font-cinzel text-[8px] font-bold text-purple-300 tracking-wider">ECLIPSE</div>
+              ${getCardSvg("blind", "w-8 h-8")}
+              <div class="text-[9px] font-bold text-purple-200">闇の札</div>
+            `;
+          } else {
+            cardEl.style.borderColor = isSelected ? "#F5C451" : `${c.color}99`;
+            cardEl.innerHTML = `
+              <div class="w-full text-center font-cinzel text-[8.5px] font-black tracking-tight truncate" style="color:${c.color}">${c.name}</div>
+              ${getCardSvg(cid, "w-7 h-7")}
+              <div class="text-[9px] font-bold text-slate-200 truncate w-full text-center">${c.short}</div>
+            `;
+          }
+
+          on(cardEl, "click", () => onTapHandCard(idx, player));
+          container.appendChild(cardEl);
+        });
+
+        updateSelectionPreview(player, locked);
+      }
+
+      function onTapHandCard(idx, player) {
+        if (App.isSubmitting || App.isResolvingAnim) return;
+        Sound.play("select");
+
+        // Blinded: single selection only (no fusion)
+        if (player.blinded) {
+          App.selectedIndices = App.selectedIndices.includes(idx) ? [] : [idx];
+          renderHand(player, false);
+          return;
+        }
+
+        if (App.selectedIndices.includes(idx)) {
+          App.selectedIndices = App.selectedIndices.filter((i) => i !== idx);
+          renderHand(player, false);
+          return;
+        }
+
+        const hand = player.hand;
+        const candidate = [...App.selectedIndices, idx];
+        const candCards = candidate.map((i) => hand[i]);
+
+        // Check if candidate is valid action OR valid 2-core prefix for Ragnarok
+        const isValidAction = Boolean(resolveActionId(candCards));
+        const isTwoCores = candCards.length === 2 && candCards.every((c) => c === "core");
+
+        if (isValidAction || isTwoCores) {
+          App.selectedIndices = candidate;
+        } else {
+          // Intuitively switch to the newly tapped single card
+          App.selectedIndices = [idx];
+        }
+        renderHand(player, false);
+      }
+
+      function updateSelectionPreview(player, locked) {
+        const titleEl = $("sel-title");
+        const descEl = $("sel-desc");
+        const btn = $("btn-lock-action");
+
+        if (locked) {
+          titleEl.textContent = "提出完了（LOCKED）";
+          titleEl.className = "text-xs font-bold text-amber-300 truncate";
+          descEl.textContent = "相手の選択を待っています...";
+          btn.disabled = true;
+          btn.textContent = "提出済み";
+          return;
+        }
+
+        const idxs = App.selectedIndices;
+        if (idxs.length === 0) {
+          titleEl.textContent = player.blinded ? "闇のカードを1枚選択" : "カードを選択してください";
+          titleEl.className = "text-xs font-bold text-slate-300 truncate";
+          descEl.textContent = player.blinded ? "ECLIPSE中：融合不可・ランダムな手札" : "COREと同時選択で融合大技が発動";
+          btn.disabled = true;
+          btn.textContent = "カードを選択";
+          return;
+        }
+
+        if (player.blinded) {
+          titleEl.textContent = "闇のカード（正体不明）";
+          titleEl.className = "text-xs font-bold text-purple-300 truncate";
+          descEl.textContent = "決定するとこのカードを発動します";
+          btn.disabled = false;
+          btn.textContent = "決定";
+          return;
+        }
+
+        const cards = idxs.map((i) => player.hand[i]);
+        const actId = resolveActionId(cards);
+
+        if (!actId) {
+          // Must be 2 cores waiting for 3rd
+          titleEl.textContent = "CORE × 2 選択中";
+          titleEl.className = "text-xs font-bold text-amber-300 truncate";
+          descEl.textContent = "もう1枚COREを選ぶと RAGNAROK が成立！";
+          btn.disabled = true;
+          btn.textContent = "あとCORE1枚";
+          return;
+        }
+
+        const info = CARDS[actId];
+        if (info.isFusion) {
+          titleEl.textContent = `✦ 融合成立! ${info.name} (${info.short})`;
+          titleEl.className = "text-xs font-black text-amber-300 truncate";
+          descEl.textContent = info.desc;
+          btn.disabled = false;
+          btn.textContent = "融合発動";
+        } else {
+          titleEl.textContent = `${info.name}（${info.category}）`;
+          titleEl.className = "text-xs font-bold text-white truncate";
+          descEl.textContent = info.desc;
+          btn.disabled = false;
+          btn.textContent = "決定";
+        }
+      }
+
+      /* ---------- Timer ---------- */
+      function stopTimer() {
+        if (App.timerInterval) {
+          clearInterval(App.timerInterval);
+          App.timerInterval = null;
+        }
+      }
+
+      function startTimer(gs) {
+        stopTimer();
+        const el = $("hud-timer");
+        if (!el) return;
+        if (!gs.turnDeadline || gs.phase !== "SELECTING") {
+          el.textContent = gs.phase === "FINISHED" ? "FINISH" : "⏳∞";
+          el.className = "px-1.5 py-0.5 rounded bg-slate-800 border border-white/10 text-[11px] font-mono font-bold text-slate-300 whitespace-nowrap";
+          return;
+        }
+
+        const tick = () => {
+          if (!App.game || App.game.phase !== "SELECTING") {
+            stopTimer();
+            return;
+          }
+          const remain = Math.max(0, Math.ceil((App.game.turnDeadline - Date.now()) / 1000));
+          el.textContent = `⏳${remain}s`;
+          el.className = `px-1.5 py-0.5 rounded text-[11px] font-mono font-bold whitespace-nowrap border ${
+            remain <= 5 ? "bg-rose-950 border-rose-500 text-rose-300 animate-pulse" : "bg-slate-800 border-amber-400/30 text-amber-200"
+          }`;
+
+          if (remain <= 0) {
+            const { botUid } = getPerspectiveUids(App.game);
+            if (!isSpectatorMode() && !App.isResolvingAnim && !App.isSubmitting) {
+              if (!App.game.submissions || !App.game.submissions[botUid]) {
+                const autoSub = pickTimeoutAutoSubmission(App.game.players[botUid].hand);
+                submitMyAction(autoSub);
+              }
+            }
+            if (App.mode === "online" && App.roomData && App.roomData.hostId === App.uid) {
+              maybeTriggerHostResolution(App.roomData);
+            }
+          }
+        };
+        tick();
+        App.timerInterval = setInterval(tick, 350);
+      }
+
+      /* ==========================================================================
+         12. STEP-BY-STEP ARCANA & FUSION CUT-IN ANIMATION ENGINE (v3.1)
+         ========================================================================== */
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      function buildArenaCardHtml(actionId) {
+        const c = CARDS[actionId] || CARDS.core;
+        const fusionBg = c.isFusion
+          ? `background: linear-gradient(155deg, ${c.color}44 0%, #141226 55%, #090A12 100%); border: 2px solid #F5C451; box-shadow: 0 0 22px ${c.color}88;`
+          : `background: linear-gradient(155deg, #1E2138 0%, #0D0F1C 100%); border: 2px solid ${c.color}; box-shadow: 0 6px 18px rgba(0,0,0,0.8);`;
+        return `
+          <div class="w-full h-full flex flex-col items-center justify-between p-2 rounded-[10px]" style="${fusionBg}">
+            <div class="w-full text-center">
+              ${c.isFusion ? `<div class="text-[8px] font-black tracking-widest text-amber-300">✦ FUSION ✦</div>` : `<div class="text-[8px] font-bold text-slate-400">${c.category}</div>`}
+              <div class="font-cinzel text-[11px] font-black tracking-wide truncate" style="color:${c.isFusion ? "#FDE047" : c.color}">${c.name}</div>
+            </div>
+            ${getCardSvg(actionId, "w-12 h-12")}
+            <div class="px-2 py-0.5 rounded bg-black/55 text-[10px] font-bold text-white border border-white/10">${c.short}</div>
+          </div>
+        `;
+      }
+
+      async function playFusionCutin(actionId, actorName) {
+        const ov = $("cutin-overlay");
+        if (!ov) return;
+        const configs = {
+          overkill: {
+            dur: 650, se: "overkill", bg: "radial-gradient(circle, rgba(225,29,72,0.88) 0%, rgba(11,12,20,0.96) 75%)",
+            title: "OVERKILL", sub: `${actorName} • STRIKE + CORE`, accent: "#FB7185"
+          },
+          catastrophe: {
+            dur: 650, se: "catastrophe", bg: "radial-gradient(circle, rgba(147,51,234,0.88) 0%, rgba(11,12,20,0.96) 75%)",
+            title: "CATASTROPHE", sub: `${actorName} • PIERCE + CORE`, accent: "#E879F9"
+          },
+          aegis: {
+            dur: 600, se: "aegisReflect", bg: "radial-gradient(circle, rgba(37,99,235,0.85) 0%, rgba(11,12,20,0.96) 75%)",
+            title: "AEGIS", sub: `${actorName} • SHIELD + CORE`, accent: "#38BDF8"
+          },
+          ragnarok: {
+            dur: 950, se: "ragnarok", bg: "radial-gradient(circle, rgba(245,196,81,0.92) 0%, rgba(159,18,57,0.9) 45%, rgba(7,7,14,0.98) 85%)",
+            title: "RAGNAROK", sub: `${actorName} • CORE × 3 ULTIMATE`, accent: "#FEF08A"
+          }
+        };
+        const cfg = configs[actionId];
+        if (!cfg) return;
+
+        Sound.play("fusionCharge");
+        ov.style.background = cfg.bg;
+        ov.innerHTML = `
+          <div class="cutin-anim relative w-full flex flex-col items-center justify-center px-4 text-center" style="--cutin-dur:${cfg.dur}ms">
+            ${actionId === "ragnarok" ? `
+              <svg class="w-48 h-48 absolute opacity-45 animate-spin" style="animation-duration:4s" viewBox="0 0 200 200" fill="none">
+                <circle cx="100" cy="100" r="90" stroke="#FEF08A" stroke-width="2" stroke-dasharray="6 4"/>
+                <polygon points="100,14 176,144 24,144" stroke="#F43F5E" stroke-width="2.5"/>
+                <polygon points="100,186 176,56 24,56" stroke="#FDE047" stroke-width="2.5"/>
+              </svg>
+            ` : ""}
+            <div class="mb-2">${getCardSvg(actionId, actionId === "ragnarok" ? "w-20 h-20" : "w-16 h-16")}</div>
+            <div class="font-cinzel ${actionId === "ragnarok" ? "text-4xl" : "text-3xl"} font-black tracking-[0.16em] drop-shadow-[0_0_24px_rgba(0,0,0,0.95)]" style="color:${cfg.accent}">
+              ${cfg.title}
+            </div>
+            <div class="mt-1 px-3 py-0.5 rounded-full bg-black/60 border border-amber-300/40 text-xs font-bold text-amber-100">
+              ${escapeHtml(cfg.sub)}
+            </div>
+          </div>
+        `;
+        ov.classList.remove("hidden-strict");
+        await wait(140);
+        Sound.play(cfg.se);
+        await wait(cfg.dur - 140);
+        ov.classList.add("hidden-strict");
+        ov.innerHTML = "";
+      }
+
+      function triggerShake(level) {
+        const shell = $("app-shell");
+        if (!shell) return;
+        shell.classList.remove("shake-light", "shake-heavy", "shake-cataclysm");
+        void shell.offsetWidth;
+        shell.classList.add(level);
+      }
+
+      function spawnHpFloat(side, text, color) {
+        const box = $(`${side}-player-box`);
+        if (!box) return;
+        const f = document.createElement("div");
+        f.className = "hp-float";
+        f.style.color = color;
+        f.textContent = text;
+        box.appendChild(f);
+        setTimeout(() => f.remove(), 1200);
+      }
+
+      function spawnArenaFx(type) {
+        const layer = $("arena-fx-layer");
+        if (!layer) return;
+
+        if (type === "strike" || type === "overkill") {
+          const flash = document.createElement("div");
+          flash.className = "fx-flash absolute inset-0";
+          flash.style.background = type === "overkill" ? "rgba(244,63,94,0.38)" : "rgba(225,29,72,0.22)";
+          layer.appendChild(flash);
+          const ring = document.createElement("div");
+          ring.className = "fx-ring";
+          ring.style.borderColor = type === "overkill" ? "#F5C451" : "#FB7185";
+          layer.appendChild(ring);
+          setTimeout(() => { flash.remove(); ring.remove(); }, 700);
+        } else if (type === "pierce" || type === "catastrophe") {
+          const beam = document.createElement("div");
+          beam.className = "absolute left-1/2 top-0 bottom-0 -translate-x-1/2";
+          beam.style.width = type === "catastrophe" ? "34px" : "14px";
+          beam.style.background = "linear-gradient(180deg, transparent, #C084FC, #FDE047, #C084FC, transparent)";
+          beam.style.boxShadow = "0 0 28px #A855F7";
+          beam.style.animation = "beamVertical 0.55s ease-out forwards";
+          layer.appendChild(beam);
+          setTimeout(() => beam.remove(), 600);
+        } else if (type === "aegis") {
+          const flash = document.createElement("div");
+          flash.className = "fx-flash absolute inset-0";
+          flash.style.background = "rgba(56,189,248,0.45)";
+          layer.appendChild(flash);
+          const ring = document.createElement("div");
+          ring.className = "fx-ring";
+          ring.style.borderColor = "#38BDF8";
+          layer.appendChild(ring);
+          setTimeout(() => { flash.remove(); ring.remove(); }, 700);
+        } else if (type === "ragnarok") {
+          const flash = document.createElement("div");
+          flash.className = "fx-flash absolute inset-0";
+          flash.style.background = "rgba(254,240,138,0.82)";
+          layer.appendChild(flash);
+          const beam = document.createElement("div");
+          beam.className = "absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-24";
+          beam.style.background = "linear-gradient(180deg, #F43F5E, #FEF08A, #F5C451, #F43F5E)";
+          beam.style.boxShadow = "0 0 50px #F5C451";
+          beam.style.animation = "beamVertical 0.75s ease-out forwards";
+          layer.appendChild(beam);
+          setTimeout(() => { flash.remove(); beam.remove(); }, 800);
+        } else if (type === "eclipse") {
+          const dark = document.createElement("div");
+          dark.className = "fx-flash absolute inset-0 flex items-center justify-center";
+          dark.style.background = "rgba(18, 5, 36, 0.82)";
+          dark.innerHTML = getCardSvg("eclipse", "w-28 h-28");
+          layer.appendChild(dark);
+          setTimeout(() => dark.remove(), 750);
+        } else if (type === "oracle") {
+          const glow = document.createElement("div");
+          glow.className = "fx-flash absolute inset-0 flex items-center justify-center";
+          glow.style.background = "rgba(253, 224, 71, 0.25)";
+          glow.innerHTML = getCardSvg("oracle", "w-28 h-28");
+          layer.appendChild(glow);
+          setTimeout(() => glow.remove(), 750);
+        }
+      }
+
+      async function playResolutionSequence(gs) {
+        const res = gs.lastResolution;
+        if (!res) return;
+
+        App.isResolvingAnim = true;
+        stopTimer();
+
+        const { botUid, topUid } = getPerspectiveUids(gs);
+        const topAct = res.actions[topUid];
+        const botAct = res.actions[botUid];
+
+        // Show pre-resolution HP first so player sees bars drop cleanly
+        updateHpBar("top", res.hpBefore[topUid]);
+        updateHpBar("bot", res.hpBefore[botUid]);
+
+        // ===== STEP 1: 3D Open (0.0s - 0.6s) + Fusion Cut-ins =====
+        $("phase-banner").textContent = `TURN ${res.turn} — OPEN!`;
+        $("arena-top-front").innerHTML = buildArenaCardHtml(topAct);
+        $("arena-bot-front").innerHTML = buildArenaCardHtml(botAct);
+        Sound.play("flip");
+        $("arena-top-card").classList.add("flipped");
+        $("arena-bot-card").classList.add("flipped");
+        await wait(520);
+
+        // Fusion cut-ins
+        if (CARDS[botAct]?.isFusion) {
+          await playFusionCutin(botAct, gs.players[botUid].name);
+        }
+        if (CARDS[topAct]?.isFusion) {
+          await playFusionCutin(topAct, gs.players[topUid].name);
+        }
+
+        // Phase 1 Sacrifice cost feedback
+        if (res.sacrificeCost[botUid] > 0) {
+          Sound.play("sacrifice");
+          spawnHpFloat("bot", "-3 SACRIFICE", "#F87171");
+        }
+        if (res.sacrificeCost[topUid] > 0) {
+          Sound.play("sacrifice");
+          spawnHpFloat("top", "-3 SACRIFICE", "#F87171");
+        }
+        if (res.sacrificeCost[botUid] > 0 || res.sacrificeCost[topUid] > 0) {
+          updateHpBar("bot", res.hpBefore[botUid] - res.sacrificeCost[botUid]);
+          updateHpBar("top", res.hpBefore[topUid] - res.sacrificeCost[topUid]);
+          await wait(320);
+        }
+
+        // ===== STEP 2: Clash & Damage Summary (0.6s - 1.8s) =====
+        const anyReflect = res.reflectedTo[botUid] > 0 || res.reflectedTo[topUid] > 0;
+        if (anyReflect) {
+          // Hit-stop for AEGIS reflect
+          await wait(180);
+          Sound.play("aegisReflect");
+          spawnArenaFx("aegis");
+          triggerShake("shake-heavy");
+        } else if (botAct === "ragnarok" || topAct === "ragnarok") {
+          spawnArenaFx("ragnarok");
+          triggerShake("shake-cataclysm");
+        } else if (botAct === "overkill" || topAct === "overkill") {
+          spawnArenaFx("overkill");
+          triggerShake("shake-heavy");
+        } else if (botAct === "catastrophe" || topAct === "catastrophe") {
+          spawnArenaFx("catastrophe");
+          triggerShake("shake-heavy");
+        } else if (res.dmgTaken[botUid] > 0 || res.dmgTaken[topUid] > 0) {
+          const isPierce = botAct === "pierce" || topAct === "pierce";
+          Sound.play(isPierce ? "pierce" : "strike");
+          spawnArenaFx(isPierce ? "pierce" : "strike");
+          triggerShake("shake-light");
+        } else if (botAct === "shield" || topAct === "shield" || botAct === "aegis" || topAct === "aegis") {
+          Sound.play("shield");
+        }
+
+        // Build clear clash banner
+        const mainParts = [];
+        if (res.outcomes[botUid]) mainParts.push(res.outcomes[botUid]);
+        if (res.outcomes[topUid]) mainParts.push(res.outcomes[topUid]);
+        const summaryMain = mainParts.length > 0 ? mainParts.join(" / ") : `${CARDS[botAct].name} vs ${CARDS[topAct].name}`;
+        const subParts = [];
+        if (res.dmgTaken[topUid] > 0) subParts.push(`${gs.players[topUid].name} -${res.dmgTaken[topUid]}`);
+        if (res.dmgTaken[botUid] > 0) subParts.push(`${gs.players[botUid].name} -${res.dmgTaken[botUid]}`);
+
+        const sumBox = $("clash-summary");
+        $("clash-summary-main").textContent = summaryMain;
+        $("clash-summary-sub").textContent = subParts.join("  |  ") || "ダメージなし";
+        sumBox.classList.remove("hidden-strict", "clash-stamp");
+        void sumBox.offsetWidth;
+        sumBox.classList.add("clash-stamp");
+
+        if (res.dmgTaken[topUid] > 0) spawnHpFloat("top", `-${res.dmgTaken[topUid]}`, "#FB7185");
+        if (res.dmgTaken[botUid] > 0) spawnHpFloat("bot", `-${res.dmgTaken[botUid]}`, "#FB7185");
+        updateHpBar("top", res.hpAfterPhase2[topUid]);
+        updateHpBar("bot", res.hpAfterPhase2[botUid]);
+
+        await wait(1050);
+
+        // Phase 3 Early KO check
+        if (res.koPhase === 3) {
+          $("phase-banner").textContent = "⚡ DUEL DECIDED! ⚡";
+          await wait(800); // 0.8s highlight before result modal
+          App.isResolvingAnim = false;
+          return;
+        }
+
+        // ===== STEP 3: Heal, Magic (ECLIPSE / ORACLE), Sudden Death (1.8s - 2.6s) =====
+        let hadStep3 = false;
+        if (res.healed[botUid] > 0 || res.healed[topUid] > 0) {
+          hadStep3 = true;
+          Sound.play("heal");
+          if (res.healed[botUid] > 0) spawnHpFloat("bot", `+${res.healed[botUid]} HEAL`, "#34D399");
+          if (res.healed[topUid] > 0) spawnHpFloat("top", `+${res.healed[topUid]} HEAL`, "#34D399");
+        }
+
+        if (res.effectsApplied[botUid].includes("ECLIPSE") || res.effectsApplied[topUid].includes("ECLIPSE")) {
+          hadStep3 = true;
+          Sound.play("eclipse");
+          spawnArenaFx("eclipse");
+        }
+        if (res.effectsApplied[botUid].includes("ORACLE") || res.effectsApplied[topUid].includes("ORACLE")) {
+          hadStep3 = true;
+          Sound.play("oracle");
+          spawnArenaFx("oracle");
+        }
+
+        if (res.suddenDeathDmg > 0) {
+          hadStep3 = true;
+          Sound.play("suddenDeath");
+          triggerShake("shake-light");
+          spawnHpFloat("top", `-${res.suddenDeathDmg} ☠`, "#E11D48");
+          spawnHpFloat("bot", `-${res.suddenDeathDmg} ☠`, "#E11D48");
+        }
+
+        updateHpBar("top", res.hpFinal[topUid]);
+        updateHpBar("bot", res.hpFinal[botUid]);
+
+        if (hadStep3) await wait(750);
+
+        if (res.koPhase === 7) {
+          $("phase-banner").textContent = "☠ SUDDEN DEATH FINISH!";
+          await wait(800);
+        }
+
+        App.isResolvingAnim = false;
+      }
+
+      /* ==========================================================================
+         13. RESULT MODAL
+         ========================================================================== */
+      function showResultModal(gs) {
+        const isSpec = isSpectatorMode();
+        const isHost = App.mode === "offline" || (App.roomData && App.roomData.hostId === App.uid);
+        const [u1, u2] = gs.playerOrder;
+        const p1 = gs.players[u1];
+        const p2 = gs.players[u2];
+
+        const titleEl = $("result-title");
+        if (gs.winnerUid === "DRAW") {
+          titleEl.textContent = "DRAW";
+          titleEl.className = "font-cinzel text-3xl font-black tracking-wider text-slate-200";
+          Sound.play("defeat");
+        } else if (isSpec) {
+          const winner = gs.players[gs.winnerUid];
+          titleEl.textContent = `${winner.name} WIN!`;
+          titleEl.className = "font-cinzel text-2xl font-black tracking-wider text-amber-300";
+          Sound.play("victory");
+        } else {
+          const myUid = App.mode === "offline" ? "human" : App.uid;
+          if (gs.winnerUid === myUid) {
+            titleEl.textContent = "VICTORY";
+            titleEl.className = "font-cinzel text-3xl font-black tracking-wider text-amber-300";
+            Sound.play("victory");
+          } else {
+            titleEl.textContent = "DEFEAT";
+            titleEl.className = "font-cinzel text-3xl font-black tracking-wider text-rose-400";
+            Sound.play("defeat");
+          }
+        }
+
+        $("result-reason").textContent = gs.winReason || "";
+        $("result-stats").innerHTML = `
+          <div class="p-2 rounded-lg bg-white/5">
+            <div class="font-bold text-amber-200 truncate">${escapeHtml(p1.name)}</div>
+            <div class="text-slate-300 mt-0.5">残HP: <b>${Math.max(0, p1.hp)}</b></div>
+            <div class="text-slate-400 text-[11px]">累計与ダメ: ${p1.totalDamageDealt}</div>
+          </div>
+          <div class="p-2 rounded-lg bg-white/5">
+            <div class="font-bold text-rose-200 truncate">${escapeHtml(p2.name)}</div>
+            <div class="text-slate-300 mt-0.5">残HP: <b>${Math.max(0, p2.hp)}</b></div>
+            <div class="text-slate-400 text-[11px]">累計与ダメ: ${p2.totalDamageDealt}</div>
+          </div>
+        `;
+
+        const btnRematch = $("btn-result-rematch");
+        const btnLobby = $("btn-result-lobby");
+        const waitHost = $("result-wait-host");
+
+        if (App.mode === "offline") {
+          btnRematch.classList.remove("hidden-strict");
+          btnLobby.classList.add("hidden-strict");
+          waitHost.classList.add("hidden-strict");
+        } else if (isHost) {
+          btnRematch.classList.remove("hidden-strict");
+          btnLobby.classList.remove("hidden-strict");
+          waitHost.classList.add("hidden-strict");
+        } else {
+          btnRematch.classList.add("hidden-strict");
+          btnLobby.classList.add("hidden-strict");
+          waitHost.classList.remove("hidden-strict");
+        }
+
+        openModal("modal-result");
+      }
+
+      /* ==========================================================================
+         14. HELPERS & INITIALIZATION (v3 Non-Blocking Immediate Event Binding)
+         ========================================================================== */
+      function escapeHtml(str) {
+        return String(str || "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      function populateRulesCodex() {
+        const list = $("rules-card-list");
+        if (!list) return;
+        list.innerHTML = BASE_CARD_ORDER.map((id) => {
+          const c = CARDS[id];
+          return `
+            <div class="flex items-center gap-2.5 p-2 rounded-lg bg-slate-950/75 border border-white/10">
+              <div class="shrink-0">${getCardSvg(id, "w-8 h-8")}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-cinzel font-bold" style="color:${c.color}">${c.name}</span>
+                  <span class="text-[10px] text-slate-400">${c.category} / ${c.count}枚</span>
+                </div>
+                <div class="text-slate-300 text-[10.5px] leading-snug">${c.desc}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      async function copyInviteUrl() {
+        Sound.play("tap");
+        const code = App.roomCode || "";
+        const url = `${location.origin}${location.pathname}?room=${code}`;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(url);
+            showToast("招待URLをコピーしました");
+            return;
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast("招待URLをコピーしました");
+        } catch (_) {
+          showToast(`コード: ${code}`);
+        }
+      }
+
+      function initApp() {
+        populateRulesCodex();
+        syncSoundUI();
+
+        // Restore saved player name (leave empty if none)
+        try {
+          const savedName = localStorage.getItem(LS_NAME_KEY);
+          if (savedName && $("input-player-name")) $("input-player-name").value = savedName;
+        } catch (_) {}
+
+        // Auto-fill ?room=XXXX from URL
+        try {
+          const params = new URLSearchParams(location.search);
+          const qRoom = (params.get("room") || "").trim().toUpperCase();
+          if (/^[A-Z0-9]{4}$/.test(qRoom) && $("input-room-code")) {
+            $("input-room-code").value = qRoom;
+          }
+        } catch (_) {}
+
+        checkResumeBanner();
+
+        // Unlock Web Audio on first user gesture (never starts BGM)
+        const unlockOnce = () => Sound.unlock();
+        window.addEventListener("pointerdown", unlockOnce, { passive: true });
+        window.addEventListener("keydown", unlockOnce, { passive: true });
+
+        // Title Tabs
+        on($("tab-online"), "click", () => {
+          Sound.play("tap");
+          $("tab-online").className = "py-2 rounded-lg text-sm font-bold transition bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow";
+          $("tab-offline").className = "py-2 rounded-lg text-sm font-bold transition text-slate-400";
+          $("panel-online").classList.remove("hidden-strict");
+          $("panel-offline").classList.add("hidden-strict");
+        });
+        on($("tab-offline"), "click", () => {
+          Sound.play("tap");
+          $("tab-offline").className = "py-2 rounded-lg text-sm font-bold transition bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow";
+          $("tab-online").className = "py-2 rounded-lg text-sm font-bold transition text-slate-400";
+          $("panel-offline").classList.remove("hidden-strict");
+          $("panel-online").classList.add("hidden-strict");
+        });
+
+        // Offline time selector
+        document.querySelectorAll(".offline-time-btn").forEach((btn) => {
+          on(btn, "click", () => {
+            Sound.play("tap");
+            App.offlineTimeLimit = Number(btn.dataset.time);
+            document.querySelectorAll(".offline-time-btn").forEach((b) => {
+              const active = Number(b.dataset.time) === App.offlineTimeLimit;
+              b.className = `offline-time-btn py-2 rounded-lg text-xs font-bold border ${
+                active ? "border-amber-400 bg-amber-500/20 text-amber-200" : "border-white/10 bg-slate-950/80 text-slate-300"
+              }`;
+            });
+          });
+        });
+
+        // Title Actions
+        on($("btn-create-room"), "click", createOnlineRoom);
+        on($("btn-join-room"), "click", () => joinOnlineRoom($("input-room-code")?.value));
+        on($("btn-start-cpu"), "click", startOfflineCpuGame);
+        on($("btn-resume-room"), "click", () => {
+          const code = $("resume-code")?.textContent;
+          if (code) joinOnlineRoom(code);
+        });
+        on($("btn-dismiss-resume"), "click", () => {
+          Sound.play("tap");
+          clearResumeRoom();
+        });
+
+        // Lobby Actions
+        on($("btn-leave-lobby"), "click", leaveLobbyRoom);
+        on($("btn-copy-invite"), "click", copyInviteUrl);
+        on($("btn-self-to-spectator"), "click", () => moveSelfRole("spectator"));
+        on($("btn-self-to-player"), "click", () => moveSelfRole("player"));
+        on($("btn-lobby-start"), "click", hostStartOnlineGame);
+
+        document.querySelectorAll(".lobby-time-btn").forEach((btn) => {
+          on(btn, "click", () => hostUpdateSettings({ timeLimit: Number(btn.dataset.time) }));
+        });
+        on($("btn-toggle-spec-reveal"), "click", () => {
+          const cur = App.roomData?.settings?.spectatorRevealHands !== false;
+          hostUpdateSettings({ spectatorRevealHands: !cur });
+        });
+
+        // Game Actions
+        on($("btn-lock-action"), "click", () => submitMyAction());
+        on($("btn-open-menu"), "click", () => {
+          const isHost = App.mode === "offline" || (App.roomData && App.roomData.hostId === App.uid);
+          $("btn-menu-restart").classList.toggle("hidden-strict", !isHost);
+          $("btn-menu-to-lobby").classList.toggle("hidden-strict", !(App.mode === "online" && isHost));
+          $("menu-host-note").classList.toggle("hidden-strict", isHost);
+          openModal("modal-menu");
+        });
+
+        on($("btn-menu-restart"), "click", () => {
+          closeAllModals();
+          if (App.mode === "offline") startOfflineCpuGame();
+          else hostStartOnlineGame();
+        });
+        on($("btn-menu-to-lobby"), "click", hostReturnToLobby);
+        on($("btn-menu-to-title"), "click", () => {
+          Sound.play("tap");
+          closeAllModals();
+          if (App.mode === "online") {
+            if (isSpectatorMode()) {
+              leaveSpectatorDuringGame();
+            } else {
+              // Duelist temporary leave: keep room data so resume banner works
+              unsubscribeRoom();
+              setScreen("title");
+              checkResumeBanner();
+            }
+          } else {
+            setScreen("title");
+          }
+        });
+
+        // Result Modal Actions
+        on($("btn-result-rematch"), "click", () => {
+          closeAllModals();
+          App.inspectingBoard = false;
+          if (App.mode === "offline") startOfflineCpuGame();
+          else hostStartOnlineGame();
+        });
+        on($("btn-result-lobby"), "click", hostReturnToLobby);
+        on($("btn-result-inspect"), "click", () => {
+          Sound.play("tap");
+          closeAllModals();
+          App.inspectingBoard = true;
+          renderGameUI(App.game);
+        });
+        on($("btn-return-result"), "click", () => {
+          App.inspectingBoard = false;
+          renderGameUI(App.game);
+          showResultModal(App.game);
+        });
+        on($("btn-result-title"), "click", () => {
+          Sound.play("tap");
+          closeAllModals();
+          App.inspectingBoard = false;
+          if (App.mode === "online") {
+            if (isSpectatorMode()) leaveSpectatorDuringGame();
+            else {
+              unsubscribeRoom();
+              setScreen("title");
+              checkResumeBanner();
+            }
+          } else {
+            setScreen("title");
+          }
+        });
+
+        // Utility Bar & Modals
+        document.querySelectorAll(".js-bgm-toggle").forEach((b) => on(b, "click", () => {
+          Sound.play("tap");
+          Sound.setBgm(!Sound.bgmOn);
+        }));
+        document.querySelectorAll(".js-se-toggle").forEach((b) => on(b, "click", () => {
+          Sound.setSe(!Sound.seOn);
+          if (Sound.seOn) Sound.play("tap");
+        }));
+        document.querySelectorAll(".js-open-sound").forEach((b) => on(b, "click", () => openModal("modal-sound")));
+        document.querySelectorAll(".js-open-rules").forEach((b) => on(b, "click", () => openModal("modal-rules")));
+        document.querySelectorAll(".js-close-modal").forEach((b) => on(b, "click", () => {
+          Sound.play("tap");
+          closeAllModals();
+        }));
+
+        // Sound Sliders
+        const sBgm = $("slider-bgm-vol");
+        const sSe = $("slider-se-vol");
+        const updateVols = () => {
+          const bv = Number(sBgm.value);
+          const sv = Number(sSe.value);
+          $("lbl-bgm-vol").textContent = `${bv}%`;
+          $("lbl-se-vol").textContent = `${sv}%`;
+          Sound.setVolumes(bv / 100, sv / 100);
+        };
+        on(sBgm, "input", updateVols);
+        on(sSe, "input", updateVols);
+
+        // Start non-blocking Firebase initialization
+        initFirebaseAsync();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
