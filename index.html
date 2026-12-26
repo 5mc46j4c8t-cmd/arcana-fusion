@@ -702,10 +702,10 @@
       <div id="vfx-layer" class="hidden absolute inset-0 z-50 pointer-events-none overflow-hidden flex items-center justify-center"></div>
     </main>
 
-    <!-- ==================== MODALS (z-[90]) ==================== -->
+    <!-- ==================== MODALS (z-[90] / Play Log z-[95]) ==================== -->
 
-    <!-- Play Log Modal -->
-    <div id="modal-log" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <!-- Play Log Modal (z-[95] so it always opens above Result Modal) -->
+    <div id="modal-log" class="hidden fixed inset-0 z-[95] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="arcane-panel w-full max-w-[420px] max-h-[82vh] rounded-2xl flex flex-col overflow-hidden">
         <div class="px-4 py-3 border-b border-amber-500/20 flex items-center justify-between">
           <h2 class="font-bold text-sm text-amber-200">📜 プレイログ（最新順）</h2>
@@ -2188,7 +2188,6 @@
       if (data.turnSeq !== prevSeq) {
         state.isSubmitting = false;
         state.selectedIndices = [];
-        // New match / rematch started (no lastResolution yet): clear previous match's cards & modals
         if (data.phase === "PLAYING" && g && !g.lastResolution) {
           closeModal("modal-result");
           state.reviewingBoard = false;
@@ -3164,15 +3163,15 @@
       flipSlotToReveal("bottom", botSub);
       await sleep(650);
 
+      // Play 2-card fusion cut-ins first, then RAGNAROK as the climax if both triggered in the same turn
       const acts = [topSub.kind, botSub.kind];
+      for (const k of ["overkill", "catastrophe", "aegis"]) {
+        if (acts.includes(k)) {
+          await playFusionCutin(k);
+        }
+      }
       if (acts.includes("ragnarok")) {
         await playRagnarokVfx();
-      } else {
-        for (const k of ["overkill", "catastrophe", "aegis"]) {
-          if (acts.includes(k)) {
-            await playFusionCutin(k);
-          }
-        }
       }
 
       if (res.p1Reflected || res.p2Reflected) {
