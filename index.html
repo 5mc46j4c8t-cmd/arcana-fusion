@@ -375,6 +375,7 @@
     }
   </style>
   <link rel="stylesheet" href="arcana.css?v=3" />
+  <link rel="stylesheet" href="vfx.css?v=1" />
 </head>
 <body>
   <div id="app">
@@ -898,6 +899,7 @@
   </div>
 
   <script src="arcana.js?v=3"></script>
+  <script src="vfx.js?v=1"></script>
   <script>
   (() => {
     "use strict";
@@ -944,6 +946,9 @@
     };
 
     function getCardSvg(type, size = 24) {
+      if (window.ArcanaVFX && typeof window.ArcanaVFX.getCardIconSvg === "function") {
+        return window.ArcanaVFX.getCardIconSvg(type, size);
+      }
       const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"`;
       switch (type) {
         case "strike":
@@ -2593,20 +2598,26 @@
     function buildCardFrontHtml(sub) {
       const def = sub.isFusion ? FUSION_DEFS[sub.kind] : CARD_DEFS[sub.kind];
       if (!def) return "";
+      const VFX = window.ArcanaVFX;
+      const frameClass = VFX && typeof VFX.getCardClass === "function" ? VFX.getCardClass(sub.kind) : "";
+      const ragWatermark = (sub.kind === "ragnarok" && VFX && typeof VFX.getRagnarokWatermarkSvg === "function")
+        ? `<div class="vfx-ragnarok-watermark">${VFX.getRagnarokWatermarkSvg()}</div>`
+        : "";
       const nameSize = def.name.length >= 10 ? "text-[8px]" : "text-[10px]";
       const glowStyle = sub.isFusion
         ? `box-shadow: 0 0 18px ${def.color}88, inset 0 0 12px rgba(245,196,81,0.35);`
         : `box-shadow: 0 6px 16px rgba(0,0,0,0.7), 0 0 12px ${def.color}55;`;
       return `
-        <div class="tcg-face tcg-face-front" style="background:${def.bg}; border-color:${def.color}; ${glowStyle}">
-          <div class="w-full text-center">
+        <div class="tcg-face tcg-face-front ${frameClass}" style="background:${def.bg}; border-color:${def.color}; ${glowStyle}">
+          ${ragWatermark}
+          <div class="w-full text-center relative z-[2]">
             ${sub.isFusion ? `<div class="font-arcane text-[7px] font-black tracking-[0.18em] text-amber-300 leading-none mb-0.5">FUSION</div>` : ""}
             <div class="font-arcane ${nameSize} font-black tracking-tight text-white truncate leading-tight">${def.name}</div>
           </div>
-          <div class="w-12 h-12 rounded-full bg-black/35 border border-white/15 flex items-center justify-center my-0.5" style="color:${def.color}; box-shadow: 0 0 12px ${def.color}44;">
+          <div class="vfx-sigil-wrap w-12 h-12 rounded-full bg-black/40 border border-white/15 flex items-center justify-center my-0.5 relative z-[2]" style="color:${def.color}; box-shadow: 0 0 12px ${def.color}44;">
             ${getCardSvg(sub.kind, 28)}
           </div>
-          <div class="w-full text-center px-1 py-0.5 rounded bg-black/50 border border-white/10">
+          <div class="w-full text-center px-1 py-0.5 rounded bg-black/50 border border-white/10 relative z-[2]">
             <div class="text-[9px] font-black text-amber-200 leading-tight truncate">${def.short}</div>
           </div>
         </div>`;
@@ -2956,11 +2967,15 @@
         const def = CARD_DEFS[card.type];
         const isSel = state.selectedIndices.includes(idx);
         const eclipsedView = !isSpectator && playerObj.eclipsed;
+        const vfxFrameClass = (!eclipsedView && window.ArcanaVFX && typeof window.ArcanaVFX.getCardClass === "function")
+          ? window.ArcanaVFX.getCardClass(card.type)
+          : "";
 
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = [
           "hand-card flex-1 min-w-0 max-w-[74px] rounded-xl border flex flex-col items-center justify-between py-1.5 px-1",
+          vfxFrameClass,
           compact ? "h-[86px]" : "h-[92px]",
           isSel ? "selected" : "",
           (!isSel && ragSet.has(idx)) ? "ragnarok-glow" : "",
@@ -2977,9 +2992,9 @@
           btn.style.background = def.bg;
           btn.style.borderColor = isSel ? "#F5C451" : `${def.color}AA`;
           btn.innerHTML = `
-            <span class="font-arcane font-black tracking-tight text-white w-full text-center truncate ${compact ? "text-[9px]" : "text-[10px]"}">${def.name}</span>
-            <div style="color:${def.color}">${getCardSvg(card.type, compact ? 20 : 23)}</div>
-            <span class="text-[9px] font-bold text-slate-200 bg-black/40 px-1 py-0.5 rounded w-full text-center truncate">${def.short}</span>`;
+            <span class="font-arcane font-black tracking-tight text-white w-full text-center truncate relative z-[2] ${compact ? "text-[9px]" : "text-[10px]"}">${def.name}</span>
+            <div class="vfx-sigil-wrap relative z-[2]" style="color:${def.color}">${getCardSvg(card.type, compact ? 20 : 23)}</div>
+            <span class="text-[9px] font-bold text-slate-200 bg-black/40 px-1 py-0.5 rounded w-full text-center truncate relative z-[2]">${def.short}</span>`;
         }
 
         if (!isSpectator && !isLocked) {
@@ -3320,6 +3335,7 @@
       const isP1Bottom = persp.mySide !== "p2";
       const topSub = isP1Bottom ? res.p2Sub : res.p1Sub;
       const botSub = isP1Bottom ? res.p1Sub : res.p2Sub;
+      const VFX = window.ArcanaVFX && typeof window.ArcanaVFX.playActionVfx === "function" ? window.ArcanaVFX : null;
 
       $("phase-banner").textContent = `TURN ${res.turn} — OPEN!`;
       if (state.slotState.top !== "set") renderIdleSlot("top", true, null);
@@ -3329,107 +3345,235 @@
       sound.play("flip");
       flipSlotToReveal("top", topSub);
       flipSlotToReveal("bottom", botSub);
-      await sleep(650);
+      await sleep(560);
 
       const acts = [topSub.kind, botSub.kind];
-      for (const k of ["overkill", "catastrophe", "aegis"]) {
-        if (acts.includes(k)) {
-          await playFusionCutin(k);
+      const topReflected = isP1Bottom ? res.p2Reflected : res.p1Reflected;
+      const botReflected = isP1Bottom ? res.p1Reflected : res.p2Reflected;
+      const topNoDrain = isP1Bottom ? res.p2NoDrain : res.p1NoDrain;
+      const botNoDrain = isP1Bottom ? res.p1NoDrain : res.p2NoDrain;
+
+      if (VFX) {
+        // 1) RAGNAROK Apocalypse VFX (1.5s)
+        if (acts.includes("ragnarok")) {
+          sound.duckBgm(1650, 0.04);
+          const ragTasks = [];
+          if (botSub.kind === "ragnarok") ragTasks.push(VFX.playActionVfx("ragnarok", "me", { isRagnarok: true }));
+          if (topSub.kind === "ragnarok") ragTasks.push(VFX.playActionVfx("ragnarok", "opp", { isRagnarok: true }));
+          await Promise.all(ragTasks);
         }
-      }
-      if (acts.includes("ragnarok")) {
-        await playRagnarokVfx();
-      }
 
-      if (res.p1Reflected || res.p2Reflected) {
-        await sleep(200);
-        sound.play("aegisReflect");
-        triggerShake("shake-heavy");
-        await playStampOverlay("AEGIS REFLECT!!", "#38BDF8");
-      } else if (res.p1ShieldPierced || res.p2ShieldPierced) {
-        sound.play("pierce");
-        triggerShake("shake-light");
-        await playStampOverlay("SHIELD PIERCE!", "#C084FC");
-      } else if (acts.includes("strike")) {
-        sound.play("strike");
-        triggerShake("shake-light");
-      } else if (acts.includes("pierce")) {
-        sound.play("pierce");
-        triggerShake("shake-light");
-      } else if (acts.includes("drain")) {
-        sound.play("drain");
-      } else if (acts.includes("sacrifice")) {
-        sound.play("sacrifice");
-        triggerShake("shake-light");
-      } else if (acts.includes("shield")) {
-        sound.play("shield");
-      }
+        // 2) Simultaneous Battle Action VFX (STRIKE / PIERCE / SHIELD / OVERKILL / PENETRATE / AEGIS / DRAIN / HEAL / SACRIFICE)
+        const combatKinds = new Set(["strike", "pierce", "shield", "overkill", "catastrophe", "aegis", "drain", "heal", "sacrifice"]);
+        const actionTasks = [];
 
-      const topDmg = isP1Bottom ? res.p2DmgTaken : res.p1DmgTaken;
-      const botDmg = isP1Bottom ? res.p1DmgTaken : res.p2DmgTaken;
-      const topHeal = isP1Bottom ? res.p2Healed : res.p1Healed;
-      const botHeal = isP1Bottom ? res.p1Healed : res.p2Healed;
-
-      if (window.ArcanaSystem) {
-        const topArc = isP1Bottom ? res.p2Arcana : res.p1Arcana;
-        const botArc = isP1Bottom ? res.p1Arcana : res.p2Arcana;
-        const topAtkB = isP1Bottom ? res.p2AtkBonus : res.p1AtkBonus;
-        const botAtkB = isP1Bottom ? res.p1AtkBonus : res.p2AtkBonus;
-        const topRed = isP1Bottom ? res.p2Reduced : res.p1Reduced;
-        const botRed = isP1Bottom ? res.p1Reduced : res.p2Reduced;
-        const topHealB = isP1Bottom ? res.p2HealBonus : res.p1HealBonus;
-        const botHealB = isP1Bottom ? res.p1HealBonus : res.p2HealBonus;
-        const topNoDrain = isP1Bottom ? res.p2NoDrain : res.p1NoDrain;
-        const botNoDrain = isP1Bottom ? res.p1NoDrain : res.p2NoDrain;
-
-        const fireMod = (side, arcId, atkB, red, healB) => {
-          const def = window.ArcanaSystem.getDef(arcId);
-          if (!def) return;
-          const parts = [];
-          if (atkB > 0) parts.push(`+${atkB}`);
-          if (red > 0) parts.push(`被ダメ-${red}`);
-          if (healB > 0) parts.push(`回復+${healB}`);
-          if (parts.length > 0) {
-            window.ArcanaSystem.flashEffect(side, `${def.nameJa} ${parts.join(" / ")}`, { arcanaId: arcId, turn: res.turn });
-          }
+        const enqueueCombatVfx = (sub, fromSide, selfReflected, oppReflected, selfNoDrain) => {
+          if (!sub || !combatKinds.has(sub.kind)) return;
+          const vfxKind = sub.kind === "catastrophe" ? "penetrate" : sub.kind;
+          const opts = {
+            isReflected: sub.kind === "aegis" ? Boolean(oppReflected) : Boolean(selfReflected),
+            isDrainFailed: sub.kind === "drain" ? Boolean(selfNoDrain) : false
+          };
+          actionTasks.push(VFX.playActionVfx(vfxKind, fromSide, opts));
         };
 
-        fireMod("top", topArc, topAtkB, topRed, topHealB);
-        fireMod("bottom", botArc, botAtkB, botRed, botHealB);
+        enqueueCombatVfx(botSub, "me", botReflected, topReflected, botNoDrain);
+        enqueueCombatVfx(topSub, "opp", topReflected, botReflected, topNoDrain);
 
-        if (topNoDrain) window.ArcanaSystem.flashEffect("top", "NO DRAIN", { isNegate: true, silent: true, offsetY: 24 });
-        if (botNoDrain) window.ArcanaSystem.flashEffect("bottom", "NO DRAIN", { isNegate: true, silent: true, offsetY: -24 });
-      }
+        if (actionTasks.length > 0) {
+          await sleep(160);
+        }
 
-      if (topDmg > 0) spawnFloatBadge("top-player-box", `-${topDmg}`, "text-rose-400");
-      if (botDmg > 0) spawnFloatBadge("bottom-player-box", `-${botDmg}`, "text-rose-400");
-      if (topHeal > 0 || botHeal > 0) {
-        sound.play("heal");
+        if (res.p1Reflected || res.p2Reflected) {
+          playStampOverlay("AEGIS REFLECT!!", "#38BDF8");
+        } else if (res.p1ShieldPierced || res.p2ShieldPierced) {
+          playStampOverlay("SHIELD PIERCE!", "#C084FC");
+        }
+
+        // Fire Contract Arcana & HP badges synced with impact
+        const topDmg = isP1Bottom ? res.p2DmgTaken : res.p1DmgTaken;
+        const botDmg = isP1Bottom ? res.p1DmgTaken : res.p2DmgTaken;
+        const topHeal = isP1Bottom ? res.p2Healed : res.p1Healed;
+        const botHeal = isP1Bottom ? res.p1Healed : res.p2Healed;
+
+        if (window.ArcanaSystem) {
+          const topArc = isP1Bottom ? res.p2Arcana : res.p1Arcana;
+          const botArc = isP1Bottom ? res.p1Arcana : res.p2Arcana;
+          const topAtkB = isP1Bottom ? res.p2AtkBonus : res.p1AtkBonus;
+          const botAtkB = isP1Bottom ? res.p1AtkBonus : res.p2AtkBonus;
+          const topRed = isP1Bottom ? res.p2Reduced : res.p1Reduced;
+          const botRed = isP1Bottom ? res.p1Reduced : res.p2Reduced;
+          const topHealB = isP1Bottom ? res.p2HealBonus : res.p1HealBonus;
+          const botHealB = isP1Bottom ? res.p1HealBonus : res.p2HealBonus;
+
+          const fireMod = (side, arcId, atkB, red, healB) => {
+            const def = window.ArcanaSystem.getDef(arcId);
+            if (!def) return;
+            const parts = [];
+            if (atkB > 0) parts.push(`+${atkB}`);
+            if (red > 0) parts.push(`被ダメ-${red}`);
+            if (healB > 0) parts.push(`回復+${healB}`);
+            if (parts.length > 0) {
+              window.ArcanaSystem.flashEffect(side, `${def.nameJa} ${parts.join(" / ")}`, { arcanaId: arcId, turn: res.turn });
+            }
+          };
+
+          fireMod("top", topArc, topAtkB, topRed, topHealB);
+          fireMod("bottom", botArc, botAtkB, botRed, botHealB);
+
+          if (topNoDrain) window.ArcanaSystem.flashEffect("top", "NO DRAIN", { isNegate: true, silent: true, offsetY: 24 });
+          if (botNoDrain) window.ArcanaSystem.flashEffect("bottom", "NO DRAIN", { isNegate: true, silent: true, offsetY: -24 });
+        }
+
+        if (topDmg > 0) spawnFloatBadge("top-player-box", `-${topDmg}`, "text-rose-400");
+        if (botDmg > 0) spawnFloatBadge("bottom-player-box", `-${botDmg}`, "text-rose-400");
         if (topHeal > 0) spawnFloatBadge("top-player-box", `+${topHeal}`, "text-emerald-400");
         if (botHeal > 0) spawnFloatBadge("bottom-player-box", `+${botHeal}`, "text-emerald-400");
-      }
 
-      renderPlayerBar("top", persp.topPlayer, persp.isSpectator ? `${persp.topPlayer.name} (P2)` : persp.topPlayer.name);
-      renderPlayerBar("bottom", persp.bottomPlayer, persp.isSpectator ? `${persp.bottomPlayer.name} (P1)` : `${persp.bottomPlayer.name} (あなた)`);
-      await sleep(620);
+        renderPlayerBar("top", persp.topPlayer, persp.isSpectator ? `${persp.topPlayer.name} (P2)` : persp.topPlayer.name);
+        renderPlayerBar("bottom", persp.bottomPlayer, persp.isSpectator ? `${persp.bottomPlayer.name} (P1)` : `${persp.bottomPlayer.name} (あなた)`);
 
-      if (!res.ko) {
-        if (res.p1EclipseHit) await playEclipseVfx(isP1Bottom);
-        if (res.p2EclipseHit) await playEclipseVfx(!isP1Bottom);
-        if (res.p1OracleHit)  await playOracleVfx(isP1Bottom);
-        if (res.p2OracleHit)  await playOracleVfx(!isP1Bottom);
+        if (actionTasks.length > 0) {
+          await Promise.all(actionTasks);
+        } else {
+          await sleep(420);
+        }
 
-        if (res.suddenDeathDmg > 0) {
-          sound.play("suddenDeath");
-          spawnFloatBadge("top-player-box", `☠-${res.suddenDeathDmg}`, "text-rose-500");
-          spawnFloatBadge("bottom-player-box", `☠-${res.suddenDeathDmg}`, "text-rose-500");
-          await sleep(450);
+        // 3) Status Spell VFX (ECLIPSE / ORACLE — 0.9s each)
+        if (!res.ko) {
+          const spellTasks = [];
+          if (res.p1EclipseHit) {
+            spellTasks.push(VFX.playActionVfx("eclipse", isP1Bottom ? "opp" : "me"));
+            const tEl = isP1Bottom ? $("bottom-hand-area") : $("top-player-box");
+            if (tEl) {
+              tEl.classList.add("hand-eclipse-anim");
+              setTimeout(() => tEl.classList.remove("hand-eclipse-anim"), 760);
+            }
+          }
+          if (res.p2EclipseHit) {
+            spellTasks.push(VFX.playActionVfx("eclipse", isP1Bottom ? "me" : "opp"));
+            const tEl = !isP1Bottom ? $("bottom-hand-area") : $("top-player-box");
+            if (tEl) {
+              tEl.classList.add("hand-eclipse-anim");
+              setTimeout(() => tEl.classList.remove("hand-eclipse-anim"), 760);
+            }
+          }
+          if (res.p1OracleHit) {
+            spellTasks.push(VFX.playActionVfx("oracle", isP1Bottom ? "me" : "opp"));
+          }
+          if (res.p2OracleHit) {
+            spellTasks.push(VFX.playActionVfx("oracle", isP1Bottom ? "opp" : "me"));
+          }
+          if (spellTasks.length > 0) {
+            await Promise.all(spellTasks);
+          }
+
+          if (res.suddenDeathDmg > 0) {
+            sound.play("suddenDeath");
+            spawnFloatBadge("top-player-box", `☠-${res.suddenDeathDmg}`, "text-rose-500");
+            spawnFloatBadge("bottom-player-box", `☠-${res.suddenDeathDmg}`, "text-rose-500");
+            await sleep(450);
+          }
+        }
+      } else {
+        // Fallback path if ArcanaVFX is not loaded
+        for (const k of ["overkill", "catastrophe", "aegis"]) {
+          if (acts.includes(k)) {
+            await playFusionCutin(k);
+          }
+        }
+        if (acts.includes("ragnarok")) {
+          await playRagnarokVfx();
+        }
+
+        if (res.p1Reflected || res.p2Reflected) {
+          await sleep(200);
+          sound.play("aegisReflect");
+          triggerShake("shake-heavy");
+          await playStampOverlay("AEGIS REFLECT!!", "#38BDF8");
+        } else if (res.p1ShieldPierced || res.p2ShieldPierced) {
+          sound.play("pierce");
+          triggerShake("shake-light");
+          await playStampOverlay("SHIELD PIERCE!", "#C084FC");
+        } else if (acts.includes("strike")) {
+          sound.play("strike");
+          triggerShake("shake-light");
+        } else if (acts.includes("pierce")) {
+          sound.play("pierce");
+          triggerShake("shake-light");
+        } else if (acts.includes("drain")) {
+          sound.play("drain");
+        } else if (acts.includes("sacrifice")) {
+          sound.play("sacrifice");
+          triggerShake("shake-light");
+        } else if (acts.includes("shield")) {
+          sound.play("shield");
+        }
+
+        const topDmg = isP1Bottom ? res.p2DmgTaken : res.p1DmgTaken;
+        const botDmg = isP1Bottom ? res.p1DmgTaken : res.p2DmgTaken;
+        const topHeal = isP1Bottom ? res.p2Healed : res.p1Healed;
+        const botHeal = isP1Bottom ? res.p1Healed : res.p2Healed;
+
+        if (window.ArcanaSystem) {
+          const topArc = isP1Bottom ? res.p2Arcana : res.p1Arcana;
+          const botArc = isP1Bottom ? res.p1Arcana : res.p2Arcana;
+          const topAtkB = isP1Bottom ? res.p2AtkBonus : res.p1AtkBonus;
+          const botAtkB = isP1Bottom ? res.p1AtkBonus : res.p2AtkBonus;
+          const topRed = isP1Bottom ? res.p2Reduced : res.p1Reduced;
+          const botRed = isP1Bottom ? res.p1Reduced : res.p2Reduced;
+          const topHealB = isP1Bottom ? res.p2HealBonus : res.p1HealBonus;
+          const botHealB = isP1Bottom ? res.p1HealBonus : res.p2HealBonus;
+
+          const fireMod = (side, arcId, atkB, red, healB) => {
+            const def = window.ArcanaSystem.getDef(arcId);
+            if (!def) return;
+            const parts = [];
+            if (atkB > 0) parts.push(`+${atkB}`);
+            if (red > 0) parts.push(`被ダメ-${red}`);
+            if (healB > 0) parts.push(`回復+${healB}`);
+            if (parts.length > 0) {
+              window.ArcanaSystem.flashEffect(side, `${def.nameJa} ${parts.join(" / ")}`, { arcanaId: arcId, turn: res.turn });
+            }
+          };
+
+          fireMod("top", topArc, topAtkB, topRed, topHealB);
+          fireMod("bottom", botArc, botAtkB, botRed, botHealB);
+
+          if (topNoDrain) window.ArcanaSystem.flashEffect("top", "NO DRAIN", { isNegate: true, silent: true, offsetY: 24 });
+          if (botNoDrain) window.ArcanaSystem.flashEffect("bottom", "NO DRAIN", { isNegate: true, silent: true, offsetY: -24 });
+        }
+
+        if (topDmg > 0) spawnFloatBadge("top-player-box", `-${topDmg}`, "text-rose-400");
+        if (botDmg > 0) spawnFloatBadge("bottom-player-box", `-${botDmg}`, "text-rose-400");
+        if (topHeal > 0 || botHeal > 0) {
+          sound.play("heal");
+          if (topHeal > 0) spawnFloatBadge("top-player-box", `+${topHeal}`, "text-emerald-400");
+          if (botHeal > 0) spawnFloatBadge("bottom-player-box", `+${botHeal}`, "text-emerald-400");
+        }
+
+        renderPlayerBar("top", persp.topPlayer, persp.isSpectator ? `${persp.topPlayer.name} (P2)` : persp.topPlayer.name);
+        renderPlayerBar("bottom", persp.bottomPlayer, persp.isSpectator ? `${persp.bottomPlayer.name} (P1)` : `${persp.bottomPlayer.name} (あなた)`);
+        await sleep(620);
+
+        if (!res.ko) {
+          if (res.p1EclipseHit) await playEclipseVfx(isP1Bottom);
+          if (res.p2EclipseHit) await playEclipseVfx(!isP1Bottom);
+          if (res.p1OracleHit)  await playOracleVfx(isP1Bottom);
+          if (res.p2OracleHit)  await playOracleVfx(!isP1Bottom);
+
+          if (res.suddenDeathDmg > 0) {
+            sound.play("suddenDeath");
+            spawnFloatBadge("top-player-box", `☠-${res.suddenDeathDmg}`, "text-rose-500");
+            spawnFloatBadge("bottom-player-box", `☠-${res.suddenDeathDmg}`, "text-rose-500");
+            await sleep(450);
+          }
         }
       }
 
       if (isFinished || res.ko) {
         $("phase-banner").textContent = "KO — DUEL FINISHED!";
-        await sleep(800);
+        await sleep(750);
       }
 
       state.isAnimating = false;
