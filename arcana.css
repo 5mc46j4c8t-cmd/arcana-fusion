@@ -16,7 +16,7 @@
   /* Arcana Accent Colors */
   --arcana-fool: #FF2A54;
   --arcana-lovers: #FF4DA6;
-  --arcana-wheel-odd: #FFB830;
+  --arcana-wheel-odd: #A855F7;
   --arcana-wheel-even: #38BDF8;
   --arcana-justice: #F5C542;
   --arcana-world: #E2E8F0;
@@ -54,8 +54,8 @@
 
 .arcana-theme-wheel-odd {
   --arcana-accent: var(--arcana-wheel-odd);
-  --arcana-accent-glow: rgba(255, 184, 48, 0.58);
-  --arcana-accent-soft: rgba(255, 184, 48, 0.18);
+  --arcana-accent-glow: rgba(168, 85, 247, 0.6);
+  --arcana-accent-soft: rgba(168, 85, 247, 0.2);
 }
 
 .arcana-theme-wheel-even {
