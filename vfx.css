@@ -21,13 +21,31 @@
    1. CARD FRONT DESIGN ENHANCEMENT (Preserves Existing Card Sizes & Layout)
    ========================================================================== */
 
-/* Shared subtle gold corner hairline for enhanced cards */
-.vfx-card-base,
-.vfx-card-fusion2,
-.vfx-card-ragnarok {
-  position: relative;
+/* Fit revealed board cards snugly to the slot frame (prevent vertical shrink) */
+.tcg-slot-zone .tcg-card-3d {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.tcg-face.vfx-card-base,
+.tcg-face.vfx-card-fusion2,
+.tcg-face.vfx-card-ragnarok {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
   overflow: hidden;
-  isolation: isolate;
+  padding: 7px 6px;
+}
+
+.hand-card.vfx-card-base,
+.hand-card.vfx-card-fusion2,
+.hand-card.vfx-card-ragnarok {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 /* --- 1A. Base 4 Cards (STRIKE / PIERCE / SHIELD / CORE) Inline SVG Sigils --- */
@@ -36,7 +54,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   z-index: 2;
+}
+
+.tcg-face-front .vfx-sigil-wrap {
+  width: 44px;
+  height: 44px;
 }
 
 .vfx-sigil-svg {
@@ -164,7 +188,7 @@
   animation: vfxHoloShift 2.8s linear infinite;
 }
 
-/* Secondary inner gold hairline + subtle prism sheen */
+/* Secondary inner gold hairline */
 .vfx-card-ragnarok::after {
   content: "";
   position: absolute;
