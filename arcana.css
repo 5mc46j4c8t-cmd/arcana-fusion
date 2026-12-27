@@ -1,16 +1,17 @@
 /* ==========================================================================
    ARCANA FUSION — Contract Arcana ("契約アルカナ") Dedicated Stylesheet
    File: arcana.css
-   Design: Pitch Black + Ultra-Thin Champagne Gold + Theme Glow (No Emoji)
+   Design: Pitch Black + Ultra-Thin Champagne Gold Arcane Circle + Theme Glow
    ========================================================================== */
 
 :root {
   --arcana-bg: #07080F;
-  --arcana-bg-elevated: #0E101D;
+  --arcana-bg-deep: #0B0D1A;
+  --arcana-bg-elevated: #111528;
   --arcana-gold: #E6CF96;
   --arcana-gold-bright: #FFF1C9;
   --arcana-gold-dim: rgba(230, 207, 150, 0.34);
-  --arcana-gold-hairline: rgba(230, 207, 150, 0.58);
+  --arcana-gold-hairline: rgba(230, 207, 150, 0.62);
 
   /* Arcana Accent Colors */
   --arcana-fool: #FF2A54;
@@ -79,7 +80,6 @@
    1. HP BAR ADJACENT SLIM 1-LINE EMBLEM (Height 24px - 28px, Hex/Diamond Cut)
    ========================================================================== */
 
-/* Optional non-invasive flex row helper to sit inline with the existing HP bar */
 .arcana-hp-row {
   display: flex;
   align-items: center;
@@ -93,7 +93,6 @@
   min-width: 0;
 }
 
-/* Outer hex/diamond-cut chamfered frame (1px champagne gold border) */
 .arcana-emblem {
   position: relative;
   display: inline-flex;
@@ -129,7 +128,6 @@
   transform: scale(0.95);
 }
 
-/* Pitch black chamfered inner core */
 .arcana-emblem-inner {
   position: relative;
   display: inline-flex;
@@ -176,7 +174,6 @@
   color: #F1F5F9;
 }
 
-/* Mini glowing modifier tag inside the emblem (e.g., ATK+2, DEF+1, ODD, EVEN) */
 .arcana-emblem-tag {
   display: none;
   align-items: center;
@@ -196,7 +193,6 @@
   box-shadow: 0 0 8px var(--arcana-accent-glow), inset 0 0 6px var(--arcana-accent-soft);
 }
 
-/* --- Inactive State: Monotone + opacity 0.6 --- */
 .arcana-emblem.is-inactive {
   opacity: 0.6;
   filter: grayscale(1) saturate(0.15) brightness(0.88);
@@ -206,7 +202,6 @@
   display: none;
 }
 
-/* --- Active State: Accent Lit + Glow + Mini Tag Visible --- */
 .arcana-emblem.is-active {
   opacity: 1;
   background: linear-gradient(135deg, var(--arcana-gold-bright) 0%, var(--arcana-accent) 50%, var(--arcana-gold) 100%);
@@ -228,7 +223,6 @@
   animation: arcanaTagPulse 1.8s ease-in-out infinite;
 }
 
-/* World Active Aurora Shimmer on Emblem */
 .arcana-emblem.arcana-theme-world.is-active {
   background: var(--arcana-aurora);
   background-size: 260% 260%;
@@ -242,7 +236,6 @@
   color: #FFFFFF;
 }
 
-/* Burst Flash Effect when Arcana Triggers */
 .arcana-emblem.is-flashing {
   animation: arcanaEmblemBurst 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -292,7 +285,7 @@
 }
 
 /* ==========================================================================
-   2. MATCH-START REVEAL CUT-IN OVERLAY (2 Vertical Tarot Cards, 3D Flip)
+   2. MATCH-START REVEAL CUT-IN OVERLAY (iOS Safari Safe 3D Tarot Flip)
    ========================================================================== */
 
 .arcana-reveal-overlay {
@@ -305,7 +298,7 @@
   justify-content: center;
   padding: 18px 16px;
   background:
-    radial-gradient(circle at 50% 50%, rgba(230, 207, 150, 0.08) 0%, rgba(7, 8, 15, 0.92) 64%, rgba(4, 5, 10, 0.97) 100%);
+    radial-gradient(circle at 50% 50%, rgba(230, 207, 150, 0.09) 0%, rgba(7, 8, 15, 0.93) 62%, rgba(4, 5, 10, 0.98) 100%);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   opacity: 0;
@@ -333,7 +326,7 @@
   color: var(--arcana-gold);
   text-transform: uppercase;
   margin-bottom: 12px;
-  text-shadow: 0 0 14px rgba(230, 207, 150, 0.45);
+  text-shadow: 0 0 14px rgba(230, 207, 150, 0.48);
   opacity: 0;
   transform: translateY(-6px);
   transition: opacity 0.35s ease, transform 0.35s ease;
@@ -357,7 +350,7 @@
 }
 
 .arcana-reveal-divider {
-  width: 170px;
+  width: 178px;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--arcana-gold-hairline), transparent);
   position: relative;
@@ -382,7 +375,6 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  perspective: 1200px;
   --converge-x: 0px;
   --converge-y: 0px;
 }
@@ -402,127 +394,178 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: rgba(241, 245, 249, 0.72);
+  color: rgba(230, 207, 150, 0.78);
   transition: opacity 0.25s ease;
 }
 
-/* Vertical Tarot Card (3D Flip Container) */
-.arcana-tarot-card {
-  position: relative;
-  width: 112px;
-  height: 178px;
-  transform-style: preserve-3d;
-  transform: rotateY(0deg) scale(0.92);
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
+/* Perspective wrapper separated from converging wrapper for iOS Safari 3D stability */
+.arcana-tarot-scene {
+  width: 114px;
+  height: 180px;
+  perspective: 1100px;
+  -webkit-perspective: 1100px;
+  transform: scale(0.94);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.arcana-reveal-overlay.is-visible .arcana-tarot-card {
-  transform: rotateY(0deg) scale(1);
+.arcana-reveal-overlay.is-visible .arcana-tarot-scene {
+  transform: scale(1);
+}
+
+/* Vertical Tarot Card (3D Flip Core) */
+.arcana-tarot-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  -webkit-transform: rotateY(0deg);
+  transition: transform 0.74s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-transition: -webkit-transform 0.74s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .arcana-tarot-card.is-flipped {
-  transform: rotateY(180deg) scale(1.03);
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
 }
 
-/* Converge into HP-Bar Emblem Position */
+/* Converge outer scene into HP-bar emblem position without disturbing card's rotateY(180deg) */
 .arcana-reveal-slot.is-converging .arcana-reveal-owner {
   opacity: 0;
 }
 
-.arcana-reveal-slot.is-converging .arcana-tarot-card {
-  animation: arcanaCardConverge 0.58s cubic-bezier(0.55, 0.05, 0.25, 1) forwards;
+.arcana-reveal-slot.is-converging .arcana-tarot-scene {
+  animation: arcanaSceneConverge 0.58s cubic-bezier(0.55, 0.05, 0.25, 1) forwards;
 }
 
-@keyframes arcanaCardConverge {
+@keyframes arcanaSceneConverge {
   0% {
-    transform: translate3d(0, 0, 0) rotateY(180deg) scale(1.03);
+    transform: translate3d(0, 0, 0) scale(1);
     opacity: 1;
-    filter: brightness(1.1);
   }
   38% {
-    transform: translate3d(calc(var(--converge-x) * 0.22), calc(var(--converge-y) * 0.22), 0) rotateY(180deg) scale(0.76);
+    transform: translate3d(calc(var(--converge-x) * 0.22), calc(var(--converge-y) * 0.22), 0) scale(0.76);
     opacity: 1;
-    filter: brightness(1.55) drop-shadow(0 0 18px var(--arcana-accent-glow));
   }
   100% {
-    transform: translate3d(var(--converge-x), var(--converge-y), 0) rotateY(180deg) scale(0.14);
+    transform: translate3d(var(--converge-x), var(--converge-y), 0) scale(0.14);
     opacity: 0;
-    filter: brightness(2) drop-shadow(0 0 24px var(--arcana-accent-glow));
   }
 }
 
-/* Shared Tarot Faces */
+/* Shared Tarot Faces (Z-separated to prevent Safari backface Z-fighting) */
 .arcana-tarot-face {
   position: absolute;
   inset: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   overflow: hidden;
-  border: 1px solid var(--arcana-gold-hairline);
+  border: 1.5px solid var(--arcana-gold-hairline);
   background: var(--arcana-bg);
 }
 
-/* Inner hairline frame on both faces */
+/* Inner fine champagne gold double-border frame */
 .arcana-tarot-face::before {
   content: "";
   position: absolute;
   inset: 4px;
-  border-radius: 6px;
-  border: 1px solid rgba(230, 207, 150, 0.28);
+  border-radius: 7px;
+  border: 1px solid rgba(230, 207, 150, 0.38);
   pointer-events: none;
   z-index: 2;
 }
 
-/* Tarot Back */
+/* Subtle second inner hairline for tarot gravitas */
+.arcana-tarot-face::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 5px;
+  border: 0.5px solid rgba(230, 207, 150, 0.18);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Tarot Back — Unified with Normal Card Back (Pitch Black + Champagne Gold Arcane Circle) */
 .arcana-tarot-back {
+  transform: rotateY(0deg) translateZ(1px);
+  -webkit-transform: rotateY(0deg) translateZ(1px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(circle at 50% 50%, rgba(230, 207, 150, 0.14) 0%, #0D1020 55%, #06070D 100%);
+    radial-gradient(circle at 50% 50%, #1B213E 0%, #0D1122 58%, #07080F 100%);
+  border-color: rgba(230, 207, 150, 0.78);
   box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.78),
-    inset 0 0 20px rgba(230, 207, 150, 0.08);
+    0 12px 28px rgba(0, 0, 0, 0.82),
+    0 0 16px rgba(230, 207, 150, 0.22),
+    inset 0 0 18px rgba(230, 207, 150, 0.1);
 }
 
-.arcana-tarot-back-sigil {
-  width: 62px;
-  height: 92px;
-  border: 1px solid rgba(230, 207, 150, 0.35);
-  border-radius: 32px;
+.arcana-tarot-back-art {
+  position: relative;
+  z-index: 3;
+  width: 94px;
+  height: 150px;
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
+  pointer-events: none;
 }
 
-.arcana-tarot-back-sigil::before {
-  content: "";
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--arcana-gold);
-  transform: rotate(45deg);
-  box-shadow: 0 0 12px rgba(230, 207, 150, 0.28);
+.arcana-tarot-back-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 6px rgba(230, 207, 150, 0.28));
 }
 
-/* Tarot Front */
+.arcana-tarot-back-label {
+  position: absolute;
+  bottom: 10px;
+  z-index: 4;
+  font-family: 'Cinzel', serif;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: rgba(230, 207, 150, 0.82);
+}
+
+/* Tarot Front — Pitch Black + Arcane Magic Circle Watermark + Gold Frame + Theme Glow */
 .arcana-tarot-front {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(1px);
+  -webkit-transform: rotateY(180deg) translateZ(1px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 8px 11px;
+  padding: 12px 9px 12px;
   border-color: var(--arcana-gold);
   background:
-    radial-gradient(circle at 50% 38%, var(--arcana-accent-soft) 0%, #0D0F1B 58%, #06070C 100%);
+    radial-gradient(circle at 50% 42%, var(--arcana-accent-soft) 0%, #101426 52%, #07080F 100%);
   box-shadow:
-    0 14px 30px rgba(0, 0, 0, 0.85),
+    0 14px 30px rgba(0, 0, 0, 0.88),
     0 0 22px var(--arcana-accent-glow),
-    inset 0 0 18px var(--arcana-accent-soft);
+    inset 0 0 20px var(--arcana-accent-soft);
+}
+
+/* Front Arcane Circle & Starburst Geometric Frame Backdrop */
+.arcana-tarot-front-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.48;
+}
+
+.arcana-tarot-front-bg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 /* Diagonal Foil-Stamping Shimmer */
@@ -533,13 +576,13 @@
     125deg,
     transparent 34%,
     rgba(255, 241, 201, 0.08) 44%,
-    rgba(255, 246, 218, 0.56) 50%,
+    rgba(255, 246, 218, 0.58) 50%,
     rgba(230, 207, 150, 0.14) 56%,
     transparent 66%
   );
   transform: translateX(-65%) translateY(-15%);
   pointer-events: none;
-  z-index: 4;
+  z-index: 5;
 }
 
 .arcana-tarot-card.is-flipped .arcana-tarot-shimmer {
@@ -550,9 +593,9 @@
 .arcana-theme-world .arcana-tarot-front {
   border-color: #F8FAFC;
   box-shadow:
-    0 14px 32px rgba(0, 0, 0, 0.86),
-    0 0 26px rgba(226, 232, 240, 0.52),
-    inset 0 0 22px rgba(168, 85, 247, 0.22);
+    0 14px 32px rgba(0, 0, 0, 0.88),
+    0 0 26px rgba(226, 232, 240, 0.56),
+    inset 0 0 22px rgba(168, 85, 247, 0.24);
 }
 
 .arcana-theme-world .arcana-tarot-shimmer {
@@ -560,7 +603,7 @@
     125deg,
     transparent 26%,
     rgba(56, 189, 248, 0.28) 40%,
-    rgba(255, 255, 255, 0.72) 50%,
+    rgba(255, 255, 255, 0.75) 50%,
     rgba(255, 77, 166, 0.3) 58%,
     rgba(245, 197, 66, 0.25) 66%,
     transparent 78%
@@ -580,28 +623,41 @@
   font-family: 'Cinzel', serif;
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.22em;
-  color: var(--arcana-gold);
+  letter-spacing: 0.24em;
+  color: var(--arcana-gold-bright);
+  text-shadow: 0 0 8px rgba(230, 207, 150, 0.5);
 }
 
 .arcana-tarot-emblem {
   position: relative;
   z-index: 3;
-  width: 56px;
-  height: 56px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
-  border: 1px solid var(--arcana-accent);
-  background: radial-gradient(circle at 50% 50%, var(--arcana-accent-soft), rgba(7, 8, 15, 0.92) 72%);
+  border: 1px solid var(--arcana-gold-hairline);
+  background: radial-gradient(circle at 50% 50%, var(--arcana-accent-soft), rgba(7, 8, 15, 0.94) 72%);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--arcana-accent);
-  box-shadow: 0 0 16px var(--arcana-accent-glow);
+  box-shadow:
+    0 0 18px var(--arcana-accent-glow),
+    inset 0 0 12px var(--arcana-accent-soft);
+}
+
+.arcana-tarot-emblem::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 0.8px dashed rgba(230, 207, 150, 0.45);
+  pointer-events: none;
 }
 
 .arcana-tarot-emblem svg {
   width: 30px;
   height: 30px;
+  filter: drop-shadow(0 0 6px var(--arcana-accent-glow));
 }
 
 .arcana-tarot-titles {
@@ -624,11 +680,11 @@
 .arcana-tarot-sub {
   margin-top: 3px;
   font-family: 'Inter', 'Noto Sans JP', sans-serif;
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--arcana-gold);
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 /* ==========================================================================
@@ -781,7 +837,6 @@
    4. RESOLUTION FLOATING MODIFIER LABELS, WORLD PRISM FRAME & WHEEL 45° SPIN
    ========================================================================== */
 
-/* --- Floating Modifier Labels (e.g., "愚者 +2", "NO DRAIN", "正義 +2") --- */
 .arcana-mod-label {
   position: absolute;
   left: 50%;
@@ -927,7 +982,6 @@
   transform: rotate(45deg);
 }
 
-/* One-shot 45-degree incremental click-spin animation class */
 .arcana-wheel-rotator.is-wheel-turning {
   animation: arcanaWheelRotate45 0.52s cubic-bezier(0.34, 1.45, 0.64, 1) forwards;
 }
