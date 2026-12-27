@@ -14,7 +14,6 @@
 
   function enqueueFullscreenVfx(taskFn) {
     const run = fullscreenQueue.then(() => taskFn());
-    // Keep the queue alive even if an individual effect rejects
     fullscreenQueue = run.catch(() => {});
     return run;
   }
@@ -61,11 +60,11 @@
       osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
     }
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(Math.max(0.0002, gainVal), t0 + Math.min(0.015, dur * 0.2));
+    g.gain.linearRampToValueAtTime(Math.max(0.0002, gainVal), t0 + Math.min(0.018, dur * 0.2));
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g).connect(dest);
     osc.start(t0);
-    osc.stop(t0 + dur + 0.03);
+    osc.stop(t0 + dur + 0.04);
   }
 
   function noise(ctx, dest, dur, filterType, f1, f2, q, gainVal, delay = 0) {
@@ -93,7 +92,7 @@
 
     src.connect(flt).connect(g).connect(dest);
     src.start(t0);
-    src.stop(t0 + dur + 0.03);
+    src.stop(t0 + dur + 0.04);
   }
 
   function playSfx(actionType, options = {}) {
@@ -203,14 +202,35 @@
       }
 
       case "ragnarok": {
-        tone(ctx, ctx.destination, "sine", 65.41, 32.7, 1.4, 0.46 * v, 0);
-        tone(ctx, ctx.destination, "sawtooth", 98.0, 196.0, 0.65, 0.22 * v, 0.04);
-        [293.66, 440.0, 587.33, 880.0, 1318.51].forEach((f, i) => {
-          tone(ctx, ctx.destination, i < 2 ? "triangle" : "sine", f, f * 0.996, 1.05, (0.16 - i * 0.02) * v, 0.36 + i * 0.015);
+        // Phase 1 (0.0s - 0.85s): Rising 4-element convergence sweep + singularity thump
+        tone(ctx, ctx.destination, "sawtooth", 82, 440, 0.82, 0.2 * v, 0.0);
+        tone(ctx, ctx.destination, "triangle", 164, 880, 0.82, 0.15 * v, 0.03);
+        tone(ctx, ctx.destination, "sine", 246, 1320, 0.78, 0.12 * v, 0.06);
+        noise(ctx, ctx.destination, 0.82, "bandpass", 320, 2800, 2.2, 0.18 * v, 0.0);
+        tone(ctx, ctx.destination, "sine", 145, 36, 0.35, 0.44 * v, 0.78);
+
+        // Phase 2 (0.90s): Monumental Cathedral Bell & Fifth Resonance
+        [146.83, 293.66, 440.0, 587.33, 880.0, 1318.51].forEach((f, i) => {
+          const typeOsc = i < 2 ? "triangle" : "sine";
+          tone(ctx, ctx.destination, typeOsc, f, f * 0.996, 1.35 - i * 0.08, (0.19 - i * 0.022) * v, 0.9 + i * 0.012);
         });
-        noise(ctx, ctx.destination, 0.72, "bandpass", 1800, 240, 0.9, 0.42 * v, 0.72);
-        noise(ctx, ctx.destination, 0.38, "highpass", 2600, 900, 1.2, 0.26 * v, 0.74);
-        tone(ctx, ctx.destination, "sine", 120, 28, 0.76, 0.48 * v, 0.72);
+        tone(ctx, ctx.destination, "sine", 55.0, 48.99, 1.15, 0.36 * v, 0.9);
+
+        // Phase 3 (1.50s / 1.74s / 1.98s): Triple Lightning Strikes & Sub-Bass Impacts
+        [1.50, 1.74, 1.98].forEach((tStrike, idx) => {
+          const boost = 1 + idx * 0.12;
+          // Sharp electric crack
+          noise(ctx, ctx.destination, 0.16, "highpass", 3200, 1100, 1.4, Math.min(0.45, 0.3 * boost) * v, tStrike);
+          // Roaring thunder body
+          noise(ctx, ctx.destination, 0.46 + idx * 0.14, "bandpass", 1500 - idx * 180, 190, 0.85, Math.min(0.5, 0.38 * boost) * v, tStrike + 0.01);
+          // Sub-bass earth-shatter impact
+          tone(ctx, ctx.destination, "sine", 132 - idx * 10, 26, 0.48 + idx * 0.14, Math.min(0.55, 0.44 * boost) * v, tStrike);
+          tone(ctx, ctx.destination, "sawtooth", 110 - idx * 8, 34, 0.36, 0.2 * v, tStrike + 0.01);
+        });
+
+        // Phase 4 (2.22s - 2.8s): Ember shimmer tail
+        tone(ctx, ctx.destination, "sine", 880, 587.33, 0.56, 0.07 * v, 2.22);
+        tone(ctx, ctx.destination, "sine", 1318.51, 880, 0.52, 0.05 * v, 2.26);
         break;
       }
 
@@ -378,7 +398,9 @@
   }
 
   function triggerShake(level = "light") {
-    const target = document.getElementById("battle-arena") || document.getElementById("app");
+    const target = level === "ragnarok"
+      ? (document.getElementById("app") || document.getElementById("battle-arena"))
+      : (document.getElementById("battle-arena") || document.getElementById("app"));
     if (!target) return;
     const cls = level === "ragnarok"
       ? "vfx-shake-ragnarok"
@@ -388,7 +410,7 @@
     target.classList.remove("vfx-shake-light", "vfx-shake-mid", "vfx-shake-ragnarok");
     void target.offsetWidth;
     target.classList.add(cls);
-    const ms = level === "ragnarok" ? 820 : level === "mid" ? 480 : 320;
+    const ms = level === "ragnarok" ? 440 : level === "mid" ? 480 : 320;
     setTimeout(() => target.classList.remove(cls), ms);
   }
 
@@ -402,7 +424,128 @@
     };
   }
 
-  // ==================== 3. BATTLE ACTION VFX ENGINE ====================
+  // ==================== 3. RAGNAROK 4-PHASE BUILDER ====================
+  function buildRagnarokHtml(targetAnchor) {
+    const isTopTarget = targetAnchor === "top";
+    const impactY = isTopTarget ? "24%" : "74%";
+    const impactSvgY = isTopTarget ? 195 : 535;
+
+    // 3 distinct jagged lightning bolts with branching arcs striking from top down to target
+    const bolt1Main = isTopTarget
+      ? "M138 0 L114 48 L156 84 L132 132 L176 195"
+      : "M136 0 L108 118 L164 198 L118 326 L178 418 L158 535";
+    const bolt1BranchA = isTopTarget
+      ? "M114 48 L72 96 L90 128"
+      : "M164 198 L228 268 L206 318";
+    const bolt1BranchB = isTopTarget
+      ? "M156 84 L208 118"
+      : "M118 326 L64 388 L82 430";
+
+    const bolt2Main = isTopTarget
+      ? "M248 0 L268 46 L220 92 L244 140 L194 195"
+      : "M242 0 L272 112 L212 204 L256 320 L196 422 L214 535";
+    const bolt2BranchA = isTopTarget
+      ? "M268 46 L312 88"
+      : "M212 204 L148 274 L166 322";
+    const bolt2BranchB = isTopTarget
+      ? "M220 92 L176 132"
+      : "M256 320 L314 386";
+
+    const bolt3Main = isTopTarget
+      ? "M186 0 L152 44 L214 86 L160 138 L184 195"
+      : "M184 0 L146 116 L222 212 L144 338 L216 436 L182 535";
+    const bolt3BranchA = isTopTarget
+      ? "M152 44 L100 84 L118 118"
+      : "M146 116 L84 188 L108 236";
+    const bolt3BranchB = isTopTarget
+      ? "M214 86 L274 128 L254 162"
+      : "M222 212 L292 288 L268 342";
+
+    const buildBoltSvg = (mainD, brA, brB, delaySec) => `
+      <svg class="vfx-rag-bolt-svg" style="--bolt-delay:${delaySec}s;" viewBox="0 0 360 640" preserveAspectRatio="none">
+        <path class="is-glow" d="${mainD}"/>
+        <path class="is-crimson" d="${mainD}"/>
+        <path class="is-platinum" d="${mainD}"/>
+        <path class="is-branch" d="${brA}"/>
+        <path class="is-branch-core" d="${brA}"/>
+        <path class="is-branch" d="${brB}"/>
+        <path class="is-branch-core" d="${brB}"/>
+        <circle cx="182" cy="${impactSvgY}" r="22" fill="#FFFFFF" opacity="0.88"/>
+      </svg>`;
+
+    // Phase 4: 22 Crimson & Gold spark embers bursting outward
+    let embersHtml = "";
+    for (let i = 0; i < 22; i++) {
+      const angle = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.25;
+      const dist = 70 + Math.round(Math.random() * 145);
+      const dx = Math.round(Math.cos(angle) * dist);
+      const dy = Math.round(Math.sin(angle) * dist);
+      const size = 4 + (i % 4) * 2;
+      const color = i % 2 === 0 ? "#F5C542" : "#FF2A54";
+      const delay = (1.56 + (i % 7) * 0.09).toFixed(2);
+      embersHtml += `<span class="vfx-rag-ember" style="--ember-origin-y:${impactY};--ember-dx:${dx}px;--ember-dy:${dy}px;--ember-size:${size}px;--ember-color:${color};--ember-delay:${delay}s;"></span>`;
+    }
+
+    return `
+      <div class="vfx-ragnarok-scene">
+        <div class="vfx-ragnarok-blackout"></div>
+
+        <!-- Phase 1: 4-Element Convergence Orbs + Light Streaks -->
+        <div class="vfx-rag-orb-track vfx-rag-orb-tl">
+          <div class="vfx-rag-comet"><span class="vfx-rag-comet-head"></span><span class="vfx-rag-comet-tail"></span></div>
+        </div>
+        <div class="vfx-rag-orb-track vfx-rag-orb-tr">
+          <div class="vfx-rag-comet"><span class="vfx-rag-comet-head"></span><span class="vfx-rag-comet-tail"></span></div>
+        </div>
+        <div class="vfx-rag-orb-track vfx-rag-orb-bl">
+          <div class="vfx-rag-comet"><span class="vfx-rag-comet-head"></span><span class="vfx-rag-comet-tail"></span></div>
+        </div>
+        <div class="vfx-rag-orb-track vfx-rag-orb-br">
+          <div class="vfx-rag-comet"><span class="vfx-rag-comet-head"></span><span class="vfx-rag-comet-tail"></span></div>
+        </div>
+        <div class="vfx-rag-singularity"></div>
+        <div class="vfx-anchor-center vfx-rag-converge-ring"></div>
+
+        <!-- Phase 2: Giant Dual Rotating Apocalypse Circle + Title -->
+        <div class="vfx-ragnarok-ring-outer">
+          <svg viewBox="0 0 320 320" fill="none">
+            <circle cx="160" cy="160" r="150" stroke="currentColor" stroke-width="1.6" stroke-dasharray="10 6"/>
+            <circle cx="160" cy="160" r="134" stroke="currentColor" stroke-width="0.9" opacity="0.8"/>
+            <circle cx="160" cy="160" r="106" stroke="currentColor" stroke-width="0.8" stroke-dasharray="4 4" opacity="0.65"/>
+            <polygon points="160,12 288,234 32,234" stroke="currentColor" stroke-width="1.35"/>
+            <polygon points="160,308 288,86 32,86" stroke="currentColor" stroke-width="0.9" opacity="0.72"/>
+          </svg>
+        </div>
+        <div class="vfx-ragnarok-ring-inner">
+          <svg viewBox="0 0 240 240" fill="none">
+            <circle cx="120" cy="120" r="110" stroke="currentColor" stroke-width="2" stroke-dasharray="7 4"/>
+            <circle cx="120" cy="120" r="82" stroke="#FFF3CF" stroke-width="0.9" opacity="0.75"/>
+            <polygon points="120,12 214,174 26,174" stroke="currentColor" stroke-width="1.6"/>
+            <polygon points="120,228 214,66 26,66" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div class="vfx-rag-title-band"></div>
+        <div class="vfx-ragnarok-title">RAGNAROK</div>
+
+        <!-- Phase 3: Triple Staggered Lightning Strikes + Impact Shockwaves + Whiteouts -->
+        ${buildBoltSvg(bolt1Main, bolt1BranchA, bolt1BranchB, 1.50)}
+        ${buildBoltSvg(bolt2Main, bolt2BranchA, bolt2BranchB, 1.74)}
+        ${buildBoltSvg(bolt3Main, bolt3BranchA, bolt3BranchB, 1.98)}
+
+        <div class="vfx-anchor-${targetAnchor} vfx-rag-impact-ring" style="--ring-delay:1.51s;--ring-color:#FFF3CF;"></div>
+        <div class="vfx-anchor-${targetAnchor} vfx-rag-impact-ring" style="--ring-delay:1.75s;--ring-color:#FF2A54;"></div>
+        <div class="vfx-anchor-${targetAnchor} vfx-rag-impact-ring" style="--ring-delay:1.99s;--ring-color:#F5C542;"></div>
+
+        <div class="vfx-ragnarok-whiteout" style="--flash-delay:1.50s;"></div>
+        <div class="vfx-ragnarok-whiteout" style="--flash-delay:1.74s;"></div>
+        <div class="vfx-ragnarok-whiteout" style="--flash-delay:1.98s;"></div>
+
+        <!-- Phase 4: Crimson & Gold Spark Embers -->
+        ${embersHtml}
+      </div>`;
+  }
+
+  // ==================== 4. BATTLE ACTION VFX ENGINE ====================
   function runSingleActionVfx(type, fromSide, options) {
     const stage = getOrCreateStage();
     const sides = resolveSides(fromSide);
@@ -608,33 +751,13 @@
       }
 
       case "ragnarok": {
-        durationMs = 1520;
-        node.innerHTML = `
-          <div class="vfx-ragnarok-scene">
-            <div class="vfx-ragnarok-blackout"></div>
-            <div class="vfx-ragnarok-ring-outer">
-              <svg viewBox="0 0 280 280" fill="none">
-                <circle cx="140" cy="140" r="130" stroke="currentColor" stroke-width="1.8" stroke-dasharray="10 5"/>
-                <circle cx="140" cy="140" r="106" stroke="currentColor" stroke-width="1" opacity="0.75"/>
-                <polygon points="140,12 250,204 30,204" stroke="currentColor" stroke-width="1.4"/>
-              </svg>
-            </div>
-            <div class="vfx-ragnarok-ring-inner">
-              <svg viewBox="0 0 220 220" fill="none">
-                <circle cx="110" cy="110" r="98" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
-                <polygon points="110,206 196,58 24,58" stroke="currentColor" stroke-width="1.6"/>
-              </svg>
-            </div>
-            <div class="vfx-ragnarok-title">RAGNAROK</div>
-            <svg class="vfx-ragnarok-bolt" viewBox="0 0 360 640" preserveAspectRatio="none">
-              <path class="is-crimson" d="M188 0 L156 135 L208 220 L142 365 L196 455 L168 640"/>
-              <path class="is-platinum" d="M188 0 L156 135 L208 220 L142 365 L196 455 L168 640"/>
-              <path class="is-crimson" d="M98 0 L126 165 L86 275 L154 410" opacity="0.72"/>
-              <path class="is-platinum" d="M98 0 L126 165 L86 275 L154 410" opacity="0.82"/>
-            </svg>
-            <div class="vfx-ragnarok-whiteout"></div>
-          </div>`;
-        setTimeout(() => triggerShake("ragnarok"), 700);
+        durationMs = 2820;
+        node.innerHTML = buildRagnarokHtml(sides.targetAnchor);
+        // Multi-stage impact shakes synced to convergence & 3 lightning strikes
+        setTimeout(() => triggerShake("mid"), 780);
+        setTimeout(() => triggerShake("ragnarok"), 1500);
+        setTimeout(() => triggerShake("ragnarok"), 1740);
+        setTimeout(() => triggerShake("ragnarok"), 1980);
         break;
       }
 
@@ -662,7 +785,7 @@
       return enqueueFullscreenVfx(() => runSingleActionVfx(type, fromSide, options));
     }
 
-    // Play regular combat & fusion effects immediately (allows crisp simultaneous clashes)
+    // Play regular combat & fusion effects immediately
     return runSingleActionVfx(type, fromSide, options);
   }
 
