@@ -143,6 +143,7 @@
       height: 124px;
       position: relative;
       transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
       transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -164,10 +165,11 @@
     }
 
     .tcg-face-back {
+      transform: rotateY(0deg) translateZ(1px);
       background:
-        radial-gradient(circle at 50% 50%, #1E2547 0%, #0E1226 65%, #080A14 100%);
-      border: 2px solid rgba(245, 196, 81, 0.78);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75), 0 0 14px rgba(245, 196, 81, 0.25), inset 0 0 14px rgba(56, 189, 248, 0.16);
+        radial-gradient(circle at 50% 50%, #1B213E 0%, #0D1122 60%, #07080F 100%);
+      border: 1.5px solid rgba(230, 207, 150, 0.8);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.8), 0 0 14px rgba(230, 207, 150, 0.24), inset 0 0 14px rgba(230, 207, 150, 0.12);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -175,7 +177,7 @@
     }
 
     .tcg-face-front {
-      transform: rotateY(180deg);
+      transform: rotateY(180deg) translateZ(1px);
       border-width: 2px;
       border-style: solid;
       display: flex;
@@ -195,8 +197,8 @@
       animation: setCardGlow 1.9s ease-in-out infinite;
     }
     @keyframes setCardGlow {
-      0%, 100% { box-shadow: 0 8px 20px rgba(0,0,0,0.75), 0 0 10px rgba(245,196,81,0.22); }
-      50% { box-shadow: 0 8px 24px rgba(0,0,0,0.8), 0 0 20px rgba(245,196,81,0.55); }
+      0%, 100% { box-shadow: 0 8px 20px rgba(0,0,0,0.78), 0 0 10px rgba(230,207,150,0.22); }
+      50% { box-shadow: 0 8px 24px rgba(0,0,0,0.82), 0 0 20px rgba(230,207,150,0.52); }
     }
 
     /* Screen & element shakes */
@@ -372,7 +374,7 @@
       100% { opacity: 0; transform: scaleY(0.2) translateX(40px); }
     }
   </style>
-  <link rel="stylesheet" href="arcana.css?v=1" />
+  <link rel="stylesheet" href="arcana.css?v=2" />
 </head>
 <body>
   <div id="app">
@@ -770,9 +772,33 @@
               <li>初期HP <b>15</b>（上限15）、初期手札 <b>4枚</b>（上限6枚）。毎ターン開始時に1枚ドロー。</li>
               <li>両者が同時にカード（1枚、2枚融合、または4枚融合）を伏せて決定し、一斉オープンで解決します。</li>
               <li><b>連続ガード制限なし</b>（SHIELD / AEGISの連続使用OK）。</li>
-              <li><b>サドンデス：</b>8〜11ターン終了時に両者HP-1、12ターン以降は両者HP-2（防御・反射不可）。</li>
+              <li><b>サドンデス：</b>8〜11ターン終了時に両者HP-1、12ターン以降は両者HP-2（防御・反射・軽減不可）。</li>
               <li>同時HP0時は「当ターン与ダメ最大 → 累計与ダメ最大 → DRAW」で判定。</li>
             </ul>
+          </div>
+
+          <div>
+            <div class="font-bold text-amber-300 mb-1">■ 契約アルカナ（全5種・常時パッシブ）</div>
+            <p class="text-[11px] text-slate-300 mb-1.5">
+              毎試合、両プレイヤーに<b>ランダム・重複なしで1枚</b>付与される常時発動パッシブです（HPバー横のエンブレムをタップして詳細確認可能）。被ダメ軽減効果は反射ダメージにも適用されます（最小0）。
+            </p>
+            <div class="space-y-1 text-[11px]">
+              <div class="px-2 py-1.5 rounded-lg bg-slate-900/90 border border-rose-500/40">
+                <b class="text-rose-400">0. 愚者</b>：ターン開始時（ドロー後）の手札が2枚以下で攻撃値+2
+              </div>
+              <div class="px-2 py-1.5 rounded-lg bg-slate-900/90 border border-pink-500/40">
+                <b class="text-pink-400">VI. 恋人</b>：COREなし同種2枚融合で攻撃+1（SHIELD×2のAEGISはHP+1）
+              </div>
+              <div class="px-2 py-1.5 rounded-lg bg-slate-900/90 border border-amber-400/40">
+                <b class="text-amber-300">X. 運命の輪</b>：奇数ターン攻撃+1 ／ 偶数ターン被ダメ-1（最小0）
+              </div>
+              <div class="px-2 py-1.5 rounded-lg bg-slate-900/90 border border-yellow-400/40">
+                <b class="text-yellow-300">XI. 正義</b>：ターン開始時HP劣勢（自分＜相手）なら攻撃+1＆被ダメ-1
+              </div>
+              <div class="px-2 py-1.5 rounded-lg bg-slate-900/90 border border-slate-300/45">
+                <b class="text-slate-100">XXI. 世界</b>：SACRIFICE / ECLIPSE / ORACLE発動の次ターン、攻撃+2＆回復+2＆被ダメ-1
+              </div>
+            </div>
           </div>
 
           <div>
@@ -780,11 +806,11 @@
             <div class="space-y-1.5 text-[11px]">
               <div class="p-2 rounded-lg bg-rose-950/40 border border-rose-500/35">
                 <b class="text-rose-300">OVERKILL</b>（STRIKE×2 または STRIKE+CORE）<br/>
-                相手に<b>6ダメージ</b>。SHIELDには3貫通、AEGISには<b>自分へ6反射</b>。
+                相手に<b>6ダメージ</b>。SHIELDには半減貫通（切り上げ）、AEGISには<b>自分へ全反射</b>。
               </div>
               <div class="p-2 rounded-lg bg-purple-950/40 border border-purple-500/35">
                 <b class="text-purple-300">CATASTROPHE</b>（PIERCE×2 または PIERCE+CORE）<br/>
-                相手に<b>4ダメージ</b>。SHIELDを4貫通、AEGISには2貫通（反射なし）。
+                相手に<b>4ダメージ</b>。SHIELDを完全貫通、AEGISには半減貫通（切り上げ・反射なし）。
               </div>
               <div class="p-2 rounded-lg bg-blue-950/40 border border-blue-500/35">
                 <b class="text-blue-300">AEGIS</b>（SHIELD×2 または SHIELD+CORE）<br/>
@@ -806,7 +832,7 @@
           <div>
             <div class="font-bold text-amber-300 mb-1">■ 厳密な処理順（7フェーズ）</div>
             <p class="text-[11px] text-slate-300">
-              1.オープン＆SACRIFICE自傷(-3)＆防御付与 → 2.ダメージ＆反射一括適用 → 3.一次KO判定 → 4.回復(HEAL/RAGNAROK/DRAIN) → 5.ECLIPSE/ORACLE付与 → 6.ドロー(SACRIFICE+2/CORE+1) → 7.サドンデス＆二次KO判定
+              1.オープン＆SACRIFICE自傷(-3)＆防御付与 → 2.契約アルカナ補正＆ダメージ・反射一括適用（被ダメ軽減は反射にも適用） → 3.一次KO判定 → 4.回復（HEAL/RAGNAROK/恋人AEGIS/DRAIN※最終与ダメ0で回復不発） → 5.ECLIPSE/ORACLE付与 → 6.ドロー（SACRIFICE+2/CORE+1） → 7.サドンデス＆二次KO判定
             </p>
           </div>
         </div>
@@ -871,7 +897,7 @@
     <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-full bg-slate-900/95 border border-amber-400/60 text-amber-100 text-xs font-bold shadow-xl whitespace-nowrap"></div>
   </div>
 
-  <script src="arcana.js?v=1"></script>
+  <script src="arcana.js?v=2"></script>
   <script>
   (() => {
     "use strict";
@@ -904,15 +930,15 @@
       shield:    { id: "shield",    name: "SHIELD",    cat: "防御",     count: 7, color: "#2563EB", bg: "linear-gradient(160deg,#172554,#0B1124)", short: "物理防御", desc: "物理攻撃を完全無効。OVERKILLは半減。PIERCE系は貫通。" },
       core:      { id: "core",      name: "CORE",      cat: "万能触媒", count: 5, color: "#F5C451", bg: "linear-gradient(160deg,#451A03,#1A1208)", short: "1ドロー/融合", desc: "単体:1ドロー。基本カードと2枚融合、4種揃えてRAGNAROK。" },
       heal:      { id: "heal",      name: "HEAL",      cat: "回復",     count: 3, color: "#10B981", bg: "linear-gradient(160deg,#064E3B,#071A15)", short: "+4回復", desc: "自分のHPを4回復（最大15）。" },
-      drain:     { id: "drain",     name: "DRAIN",     cat: "吸収",     count: 3, color: "#BE123C", bg: "linear-gradient(160deg,#500724,#1B0712)", short: "2吸+2回", desc: "相手に2ダメージ＋ダメージを与えたら自分HP2回復（SHIELDで0、AEGISで2反射）。" },
+      drain:     { id: "drain",     name: "DRAIN",     cat: "吸収",     count: 3, color: "#BE123C", bg: "linear-gradient(160deg,#500724,#1B0712)", short: "2吸+2回", desc: "相手に2ダメージ＋ダメージを与えたら自分HP2回復（SHIELDで0、AEGISで2反射）。防御や軽減で最終与ダメージが0になった場合は回復も不発。" },
       sacrifice: { id: "sacrifice", name: "SACRIFICE", cat: "禁術",     count: 2, color: "#DC2626", bg: "linear-gradient(160deg,#450A0A,#180608)", short: "-3HP/2引", desc: "自HPを3消費して2枚ドロー（自滅あり・警告なし）。" },
       eclipse:   { id: "eclipse",   name: "ECLIPSE",   cat: "闇魔法",   count: 2, color: "#7E22CE", bg: "linear-gradient(160deg,#2E1065,#0D0717)", short: "暗黒妨害", desc: "次ターン相手の手札をシャッフル＆ブラックアウト（融合不可・貫通）。" },
       oracle:    { id: "oracle",    name: "ORACLE",    cat: "光魔法",   count: 2, color: "#FDE047", bg: "linear-gradient(160deg,#422006,#191408)", short: "手札透視", desc: "次ターン相手の手札を公開（ECLIPSEの闇も貫通して透視）。" }
     };
 
     const FUSION_DEFS = {
-      overkill:    { id: "overkill",    name: "OVERKILL",    color: "#E11D48", bg: "linear-gradient(155deg,#7F1D1D,#F59E0B 140%)", short: "6ダメ", desc: "6ダメージ（SHIELDに3貫通 / AEGISに6反射）" },
-      catastrophe: { id: "catastrophe", name: "CATASTROPHE", color: "#9333EA", bg: "linear-gradient(155deg,#4C1D95,#F59E0B 140%)", short: "4貫通", desc: "4ダメージ（SHIELDに4貫通 / AEGISに2貫通）" },
+      overkill:    { id: "overkill",    name: "OVERKILL",    color: "#E11D48", bg: "linear-gradient(155deg,#7F1D1D,#F59E0B 140%)", short: "6ダメ", desc: "6ダメージ（SHIELDに半減貫通 / AEGISに全反射）" },
+      catastrophe: { id: "catastrophe", name: "CATASTROPHE", color: "#9333EA", bg: "linear-gradient(155deg,#4C1D95,#F59E0B 140%)", short: "4貫通", desc: "4ダメージ（SHIELDに完全貫通 / AEGISに半減貫通）" },
       aegis:       { id: "aegis",       name: "AEGIS",       color: "#2563EB", bg: "linear-gradient(155deg,#1E3A8A,#38BDF8 140%)", short: "全反射", desc: "物理全反射 / PIERCE無効 / CATASTROPHE半減" },
       ragnarok:    { id: "ragnarok",    name: "RAGNAROK",    color: "#F5C451", bg: "linear-gradient(145deg,#7F1D1D,#4C1D95 45%,#F5C451 115%)", short: "8貫通+4回", desc: "8ダメージ（完全貫通・反射不可）＋自分HP4回復" }
     };
@@ -953,16 +979,23 @@
 
     function getCardBackInnerHtml() {
       return `
-        <div class="absolute inset-1.5 rounded-lg border border-amber-400/40 pointer-events-none"></div>
-        <svg viewBox="0 0 80 110" class="w-16 h-24 opacity-90">
-          <circle cx="40" cy="55" r="28" fill="none" stroke="#F5C451" stroke-width="1.2" stroke-dasharray="3 2.5"/>
-          <path d="M40 24 L61 32 V52 C61 66 51 76 40 81 C29 76 19 66 19 52 V32 Z" fill="rgba(37,99,235,0.16)" stroke="#38BDF8" stroke-width="1.4"/>
-          <polygon points="40,32 56,62 24,62" fill="none" stroke="#E11D48" stroke-width="1.3" opacity="0.9"/>
-          <polygon points="40,73 56,43 24,43" fill="none" stroke="#9333EA" stroke-width="1.3" opacity="0.9"/>
-          <circle cx="40" cy="52.5" r="5.5" fill="#F5C451"/>
-          <circle cx="40" cy="52.5" r="2.3" fill="#0B0C14"/>
+        <div class="absolute inset-[3.5px] rounded-[8px] border border-[#E6CF96]/40 pointer-events-none"></div>
+        <div class="absolute inset-[6.5px] rounded-[5px] border border-[#E6CF96]/18 pointer-events-none"></div>
+        <svg viewBox="0 0 80 116" fill="none" class="w-[70px] h-[102px] opacity-95 drop-shadow-[0_0_6px_rgba(230,207,150,0.3)]" aria-hidden="true">
+          <line x1="40" y1="6" x2="40" y2="108" stroke="#E6CF96" stroke-width="0.55" opacity="0.34"/>
+          <line x1="8" y1="54" x2="72" y2="54" stroke="#E6CF96" stroke-width="0.55" opacity="0.34"/>
+          <polygon points="40,9 42.6,13.5 40,18 37.4,13.5" fill="#E6CF96" opacity="0.78"/>
+          <polygon points="40,90 42.6,94.5 40,99 37.4,94.5" fill="#E6CF96" opacity="0.58"/>
+          <circle cx="40" cy="54" r="28" stroke="#E6CF96" stroke-width="1.05" stroke-dasharray="3.5 2.5" opacity="0.92"/>
+          <circle cx="40" cy="54" r="22.5" stroke="#E6CF96" stroke-width="0.65" opacity="0.58"/>
+          <circle cx="40" cy="54" r="14.5" stroke="#E6CF96" stroke-width="0.7" stroke-dasharray="2 2" opacity="0.72"/>
+          <polygon points="40,26 64,68 16,68" stroke="#E6CF96" stroke-width="0.95" opacity="0.88"/>
+          <polygon points="40,82 64,40 16,40" stroke="#E6CF96" stroke-width="0.95" opacity="0.88"/>
+          <polygon points="40,34 44.3,49.7 60,54 44.3,58.3 40,74 35.7,58.3 20,54 35.7,49.7" fill="rgba(230,207,150,0.13)" stroke="#FFF1C9" stroke-width="0.85"/>
+          <circle cx="40" cy="54" r="4.2" fill="#E6CF96"/>
+          <circle cx="40" cy="54" r="1.8" fill="#07080F"/>
         </svg>
-        <div class="absolute bottom-2 font-arcane text-[8px] font-black tracking-[0.22em] text-amber-300/90">SET</div>`;
+        <div class="absolute bottom-1.5 font-arcane text-[7.5px] font-black tracking-[0.26em] text-[#E6CF96]/90">SET</div>`;
     }
 
     // ==================== WEB AUDIO API SOUND ENGINE ====================
