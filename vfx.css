@@ -982,10 +982,11 @@
   filter: blur(1.5px);
 }
 
-.vfx-rag-orb-tl { --rag-angle: -130deg; --rag-color: #FF2A54; }
-.vfx-rag-orb-tr { --rag-angle: -50deg;  --rag-color: #38BDF8; }
-.vfx-rag-orb-bl { --rag-angle: 130deg;  --rag-color: #3B82F6; }
-.vfx-rag-orb-br { --rag-angle: 50deg;   --rag-color: #F5C542; }
+/* Matched exactly to CARD_DEFS theme colors: STRIKE / PIERCE / SHIELD / CORE */
+.vfx-rag-orb-tl { --rag-angle: -130deg; --rag-color: #E11D48; }
+.vfx-rag-orb-tr { --rag-angle: -50deg;  --rag-color: #9333EA; }
+.vfx-rag-orb-bl { --rag-angle: 130deg;  --rag-color: #2563EB; }
+.vfx-rag-orb-br { --rag-angle: 50deg;   --rag-color: #F5C451; }
 
 /* Phase 1 Collision Singularity & Flash Ring (~0.78s - 1.18s) */
 .vfx-rag-singularity {
