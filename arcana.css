@@ -1,0 +1,948 @@
+/* ==========================================================================
+   ARCANA FUSION — Contract Arcana ("契約アルカナ") Dedicated Stylesheet
+   File: arcana.css
+   Design: Pitch Black + Ultra-Thin Champagne Gold + Theme Glow (No Emoji)
+   ========================================================================== */
+
+:root {
+  --arcana-bg: #07080F;
+  --arcana-bg-elevated: #0E101D;
+  --arcana-gold: #E6CF96;
+  --arcana-gold-bright: #FFF1C9;
+  --arcana-gold-dim: rgba(230, 207, 150, 0.34);
+  --arcana-gold-hairline: rgba(230, 207, 150, 0.58);
+
+  /* Arcana Accent Colors */
+  --arcana-fool: #FF2A54;
+  --arcana-lovers: #FF4DA6;
+  --arcana-wheel-odd: #FFB830;
+  --arcana-wheel-even: #38BDF8;
+  --arcana-justice: #F5C542;
+  --arcana-world: #E2E8F0;
+
+  /* Active Theme Defaults (overridden by theme classes) */
+  --arcana-accent: #E6CF96;
+  --arcana-accent-glow: rgba(230, 207, 150, 0.45);
+  --arcana-accent-soft: rgba(230, 207, 150, 0.14);
+
+  /* World Aurora Gradient */
+  --arcana-aurora: linear-gradient(
+    115deg,
+    #F8FAFC 0%,
+    #38BDF8 18%,
+    #A855F7 36%,
+    #FF4DA6 54%,
+    #F5C542 72%,
+    #34D399 88%,
+    #E2E8F0 100%
+  );
+}
+
+/* ==================== THEME MODIFIER CLASSES ==================== */
+.arcana-theme-fool {
+  --arcana-accent: var(--arcana-fool);
+  --arcana-accent-glow: rgba(255, 42, 84, 0.55);
+  --arcana-accent-soft: rgba(255, 42, 84, 0.18);
+}
+
+.arcana-theme-lovers {
+  --arcana-accent: var(--arcana-lovers);
+  --arcana-accent-glow: rgba(255, 77, 166, 0.55);
+  --arcana-accent-soft: rgba(255, 77, 166, 0.18);
+}
+
+.arcana-theme-wheel-odd {
+  --arcana-accent: var(--arcana-wheel-odd);
+  --arcana-accent-glow: rgba(255, 184, 48, 0.58);
+  --arcana-accent-soft: rgba(255, 184, 48, 0.18);
+}
+
+.arcana-theme-wheel-even {
+  --arcana-accent: var(--arcana-wheel-even);
+  --arcana-accent-glow: rgba(56, 189, 248, 0.58);
+  --arcana-accent-soft: rgba(56, 189, 248, 0.18);
+}
+
+.arcana-theme-justice {
+  --arcana-accent: var(--arcana-justice);
+  --arcana-accent-glow: rgba(245, 197, 66, 0.55);
+  --arcana-accent-soft: rgba(245, 197, 66, 0.18);
+}
+
+.arcana-theme-world {
+  --arcana-accent: var(--arcana-world);
+  --arcana-accent-glow: rgba(226, 232, 240, 0.65);
+  --arcana-accent-soft: rgba(226, 232, 240, 0.18);
+}
+
+/* ==========================================================================
+   1. HP BAR ADJACENT SLIM 1-LINE EMBLEM (Height 24px - 28px, Hex/Diamond Cut)
+   ========================================================================== */
+
+/* Optional non-invasive flex row helper to sit inline with the existing HP bar */
+.arcana-hp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.arcana-hp-row > .arcana-hp-track {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Outer hex/diamond-cut chamfered frame (1px champagne gold border) */
+.arcana-emblem {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  min-height: 24px;
+  max-height: 28px;
+  padding: 1px;
+  flex: 0 0 auto;
+  border: 0;
+  background: linear-gradient(135deg, var(--arcana-gold-bright), var(--arcana-gold-dim) 55%, var(--arcana-gold));
+  clip-path: polygon(
+    7px 0%,
+    calc(100% - 7px) 0%,
+    100% 50%,
+    calc(100% - 7px) 100%,
+    7px 100%,
+    0% 50%
+  );
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 0.24s ease,
+    filter 0.24s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.28s ease;
+  isolation: isolate;
+}
+
+.arcana-emblem:active {
+  transform: scale(0.95);
+}
+
+/* Pitch black chamfered inner core */
+.arcana-emblem-inner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  padding: 0 10px;
+  background: linear-gradient(180deg, #101322 0%, var(--arcana-bg) 100%);
+  clip-path: polygon(
+    6.5px 0%,
+    calc(100% - 6.5px) 0%,
+    100% 50%,
+    calc(100% - 6.5px) 100%,
+    6.5px 100%,
+    0% 50%
+  );
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.arcana-emblem-sigil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: var(--arcana-accent);
+  transition: color 0.25s ease, filter 0.25s ease;
+}
+
+.arcana-emblem-sigil svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.arcana-emblem-name {
+  font-family: 'Cinzel', 'Noto Sans JP', serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: #F1F5F9;
+}
+
+/* Mini glowing modifier tag inside the emblem (e.g., ATK+2, DEF+1, ODD, EVEN) */
+.arcana-emblem-tag {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  height: 15px;
+  padding: 0 4.5px;
+  border-radius: 2px;
+  border: 1px solid var(--arcana-accent);
+  background: var(--arcana-accent-soft);
+  color: #FFFFFF;
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-shadow: 0 0 6px var(--arcana-accent-glow);
+  box-shadow: 0 0 8px var(--arcana-accent-glow), inset 0 0 6px var(--arcana-accent-soft);
+}
+
+/* --- Inactive State: Monotone + opacity 0.6 --- */
+.arcana-emblem.is-inactive {
+  opacity: 0.6;
+  filter: grayscale(1) saturate(0.15) brightness(0.88);
+}
+
+.arcana-emblem.is-inactive .arcana-emblem-tag {
+  display: none;
+}
+
+/* --- Active State: Accent Lit + Glow + Mini Tag Visible --- */
+.arcana-emblem.is-active {
+  opacity: 1;
+  background: linear-gradient(135deg, var(--arcana-gold-bright) 0%, var(--arcana-accent) 50%, var(--arcana-gold) 100%);
+  filter: drop-shadow(0 0 7px var(--arcana-accent-glow));
+}
+
+.arcana-emblem.is-active .arcana-emblem-inner {
+  background:
+    radial-gradient(circle at 18% 50%, var(--arcana-accent-soft), transparent 62%),
+    linear-gradient(180deg, #131628 0%, var(--arcana-bg) 100%);
+}
+
+.arcana-emblem.is-active .arcana-emblem-sigil {
+  filter: drop-shadow(0 0 5px var(--arcana-accent-glow));
+}
+
+.arcana-emblem.is-active .arcana-emblem-tag {
+  display: inline-flex;
+  animation: arcanaTagPulse 1.8s ease-in-out infinite;
+}
+
+/* World Active Aurora Shimmer on Emblem */
+.arcana-emblem.arcana-theme-world.is-active {
+  background: var(--arcana-aurora);
+  background-size: 260% 260%;
+  animation: arcanaAuroraShift 3.2s linear infinite;
+  filter: drop-shadow(0 0 9px rgba(226, 232, 240, 0.72));
+}
+
+.arcana-emblem.arcana-theme-world.is-active .arcana-emblem-tag {
+  border-color: #F8FAFC;
+  background: linear-gradient(120deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.28), rgba(245, 197, 66, 0.28));
+  color: #FFFFFF;
+}
+
+/* Burst Flash Effect when Arcana Triggers */
+.arcana-emblem.is-flashing {
+  animation: arcanaEmblemBurst 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.arcana-emblem.is-flashing .arcana-emblem-inner::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  background: radial-gradient(circle at 50% 50%, #FFFFFF 0%, var(--arcana-accent) 45%, transparent 78%);
+  opacity: 0;
+  pointer-events: none;
+  animation: arcanaFlashFlare 0.62s ease-out forwards;
+}
+
+@keyframes arcanaTagPulse {
+  0%, 100% {
+    box-shadow: 0 0 6px var(--arcana-accent-glow), inset 0 0 4px var(--arcana-accent-soft);
+  }
+  50% {
+    box-shadow: 0 0 12px var(--arcana-accent-glow), inset 0 0 8px var(--arcana-accent-soft);
+  }
+}
+
+@keyframes arcanaEmblemBurst {
+  0% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 transparent) brightness(1);
+  }
+  26% {
+    transform: scale(1.13);
+    filter: drop-shadow(0 0 16px var(--arcana-accent-glow)) brightness(1.55);
+  }
+  55% {
+    transform: scale(0.98);
+    filter: drop-shadow(0 0 11px var(--arcana-accent-glow)) brightness(1.18);
+  }
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 7px var(--arcana-accent-glow)) brightness(1);
+  }
+}
+
+@keyframes arcanaFlashFlare {
+  0% { opacity: 0.95; transform: scale(0.45); }
+  45% { opacity: 0.72; transform: scale(1.35); }
+  100% { opacity: 0; transform: scale(1.85); }
+}
+
+/* ==========================================================================
+   2. MATCH-START REVEAL CUT-IN OVERLAY (2 Vertical Tarot Cards, 3D Flip)
+   ========================================================================== */
+
+.arcana-reveal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 16px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(230, 207, 150, 0.08) 0%, rgba(7, 8, 15, 0.92) 64%, rgba(4, 5, 10, 0.97) 100%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+  overflow: hidden;
+}
+
+.arcana-reveal-overlay.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.arcana-reveal-overlay.is-closing {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s ease;
+}
+
+.arcana-reveal-header {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  color: var(--arcana-gold);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  text-shadow: 0 0 14px rgba(230, 207, 150, 0.45);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.arcana-reveal-overlay.is-visible .arcana-reveal-header {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.arcana-reveal-stage {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.arcana-reveal-divider {
+  width: 170px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--arcana-gold-hairline), transparent);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.arcana-reveal-divider::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--arcana-bg);
+  border: 1px solid var(--arcana-gold);
+  box-shadow: 0 0 10px rgba(230, 207, 150, 0.55);
+}
+
+.arcana-reveal-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  perspective: 1200px;
+  --converge-x: 0px;
+  --converge-y: 0px;
+}
+
+.arcana-reveal-slot--top {
+  --converge-x: -92px;
+  --converge-y: -148px;
+}
+
+.arcana-reveal-slot--bottom {
+  --converge-x: -92px;
+  --converge-y: 148px;
+}
+
+.arcana-reveal-owner {
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(241, 245, 249, 0.72);
+  transition: opacity 0.25s ease;
+}
+
+/* Vertical Tarot Card (3D Flip Container) */
+.arcana-tarot-card {
+  position: relative;
+  width: 112px;
+  height: 178px;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg) scale(0.92);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.arcana-reveal-overlay.is-visible .arcana-tarot-card {
+  transform: rotateY(0deg) scale(1);
+}
+
+.arcana-tarot-card.is-flipped {
+  transform: rotateY(180deg) scale(1.03);
+}
+
+/* Converge into HP-Bar Emblem Position */
+.arcana-reveal-slot.is-converging .arcana-reveal-owner {
+  opacity: 0;
+}
+
+.arcana-reveal-slot.is-converging .arcana-tarot-card {
+  animation: arcanaCardConverge 0.58s cubic-bezier(0.55, 0.05, 0.25, 1) forwards;
+}
+
+@keyframes arcanaCardConverge {
+  0% {
+    transform: translate3d(0, 0, 0) rotateY(180deg) scale(1.03);
+    opacity: 1;
+    filter: brightness(1.1);
+  }
+  38% {
+    transform: translate3d(calc(var(--converge-x) * 0.22), calc(var(--converge-y) * 0.22), 0) rotateY(180deg) scale(0.76);
+    opacity: 1;
+    filter: brightness(1.55) drop-shadow(0 0 18px var(--arcana-accent-glow));
+  }
+  100% {
+    transform: translate3d(var(--converge-x), var(--converge-y), 0) rotateY(180deg) scale(0.14);
+    opacity: 0;
+    filter: brightness(2) drop-shadow(0 0 24px var(--arcana-accent-glow));
+  }
+}
+
+/* Shared Tarot Faces */
+.arcana-tarot-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  border: 1px solid var(--arcana-gold-hairline);
+  background: var(--arcana-bg);
+}
+
+/* Inner hairline frame on both faces */
+.arcana-tarot-face::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 6px;
+  border: 1px solid rgba(230, 207, 150, 0.28);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Tarot Back */
+.arcana-tarot-back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(230, 207, 150, 0.14) 0%, #0D1020 55%, #06070D 100%);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.78),
+    inset 0 0 20px rgba(230, 207, 150, 0.08);
+}
+
+.arcana-tarot-back-sigil {
+  width: 62px;
+  height: 92px;
+  border: 1px solid rgba(230, 207, 150, 0.35);
+  border-radius: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.arcana-tarot-back-sigil::before {
+  content: "";
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--arcana-gold);
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px rgba(230, 207, 150, 0.28);
+}
+
+/* Tarot Front */
+.arcana-tarot-front {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 8px 11px;
+  border-color: var(--arcana-gold);
+  background:
+    radial-gradient(circle at 50% 38%, var(--arcana-accent-soft) 0%, #0D0F1B 58%, #06070C 100%);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.85),
+    0 0 22px var(--arcana-accent-glow),
+    inset 0 0 18px var(--arcana-accent-soft);
+}
+
+/* Diagonal Foil-Stamping Shimmer */
+.arcana-tarot-shimmer {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    125deg,
+    transparent 34%,
+    rgba(255, 241, 201, 0.08) 44%,
+    rgba(255, 246, 218, 0.56) 50%,
+    rgba(230, 207, 150, 0.14) 56%,
+    transparent 66%
+  );
+  transform: translateX(-65%) translateY(-15%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.arcana-tarot-card.is-flipped .arcana-tarot-shimmer {
+  animation: arcanaFoilSweep 1.25s cubic-bezier(0.25, 0.8, 0.25, 1) 0.22s forwards;
+}
+
+/* World Tarot Front Aurora Foil */
+.arcana-theme-world .arcana-tarot-front {
+  border-color: #F8FAFC;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.86),
+    0 0 26px rgba(226, 232, 240, 0.52),
+    inset 0 0 22px rgba(168, 85, 247, 0.22);
+}
+
+.arcana-theme-world .arcana-tarot-shimmer {
+  background: linear-gradient(
+    125deg,
+    transparent 26%,
+    rgba(56, 189, 248, 0.28) 40%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(255, 77, 166, 0.3) 58%,
+    rgba(245, 197, 66, 0.25) 66%,
+    transparent 78%
+  );
+}
+
+@keyframes arcanaFoilSweep {
+  0% { transform: translateX(-70%) translateY(-18%); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 0.95; }
+  100% { transform: translateX(72%) translateY(18%); opacity: 0; }
+}
+
+.arcana-tarot-numeral {
+  position: relative;
+  z-index: 3;
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--arcana-gold);
+}
+
+.arcana-tarot-emblem {
+  position: relative;
+  z-index: 3;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid var(--arcana-accent);
+  background: radial-gradient(circle at 50% 50%, var(--arcana-accent-soft), rgba(7, 8, 15, 0.92) 72%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--arcana-accent);
+  box-shadow: 0 0 16px var(--arcana-accent-glow);
+}
+
+.arcana-tarot-emblem svg {
+  width: 30px;
+  height: 30px;
+}
+
+.arcana-tarot-titles {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  width: 100%;
+}
+
+.arcana-tarot-title {
+  font-family: 'Cinzel', 'Noto Sans JP', serif;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #FFFFFF;
+  text-shadow: 0 0 10px var(--arcana-accent-glow);
+  line-height: 1.15;
+}
+
+.arcana-tarot-sub {
+  margin-top: 3px;
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--arcana-gold);
+  line-height: 1.2;
+}
+
+/* ==========================================================================
+   3. BADGE TAP DETAIL MINI POPUP
+   ========================================================================== */
+
+.arcana-popup-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 78;
+  background: rgba(4, 5, 10, 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.arcana-popup-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.arcana-detail-popup {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  z-index: 80;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--arcana-gold-hairline);
+  background:
+    radial-gradient(circle at 12% 0%, var(--arcana-accent-soft), transparent 55%),
+    linear-gradient(180deg, rgba(16, 19, 34, 0.98) 0%, rgba(7, 8, 15, 0.98) 100%);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.84),
+    0 0 18px var(--arcana-accent-glow),
+    inset 0 1px 0 rgba(255, 241, 201, 0.14);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px) scale(0.96);
+  transition:
+    opacity 0.18s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arcana-detail-popup.is-top {
+  top: 86px;
+  transform-origin: top center;
+}
+
+.arcana-detail-popup.is-bottom {
+  bottom: 146px;
+  transform-origin: bottom center;
+}
+
+.arcana-detail-popup.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.arcana-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 7px;
+  margin-bottom: 7px;
+  border-bottom: 1px solid rgba(230, 207, 150, 0.2);
+}
+
+.arcana-popup-identity {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.arcana-popup-sigil {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--arcana-accent);
+  background: var(--arcana-accent-soft);
+  color: var(--arcana-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px var(--arcana-accent-glow);
+}
+
+.arcana-popup-title {
+  font-family: 'Cinzel', 'Noto Sans JP', serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #FFFFFF;
+  line-height: 1.1;
+}
+
+.arcana-popup-en {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--arcana-gold);
+  margin-top: 2px;
+}
+
+.arcana-popup-state {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.8);
+  color: #94A3B8;
+}
+
+.arcana-detail-popup.is-active .arcana-popup-state {
+  border-color: var(--arcana-accent);
+  background: var(--arcana-accent-soft);
+  color: #FFFFFF;
+  box-shadow: 0 0 10px var(--arcana-accent-glow);
+}
+
+.arcana-popup-body {
+  font-size: 11px;
+  line-height: 1.55;
+  color: #E2E8F0;
+}
+
+.arcana-popup-rule {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border-left: 2px solid var(--arcana-accent);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 10px;
+  color: #CBD5E1;
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   4. RESOLUTION FLOATING MODIFIER LABELS, WORLD PRISM FRAME & WHEEL 45° SPIN
+   ========================================================================== */
+
+/* --- Floating Modifier Labels (e.g., "愚者 +2", "NO DRAIN", "正義 +2") --- */
+.arcana-mod-label {
+  position: absolute;
+  left: 50%;
+  z-index: 62;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 3px;
+  border: 1px solid var(--arcana-gold-hairline);
+  background:
+    linear-gradient(90deg, var(--arcana-accent-soft), rgba(7, 8, 15, 0.94) 55%, var(--arcana-accent-soft));
+  color: #FFFFFF;
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 8px var(--arcana-accent-glow), 0 1px 4px rgba(0, 0, 0, 0.95);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.78),
+    0 0 14px var(--arcana-accent-glow);
+  animation: arcanaModFloat 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.arcana-mod-label::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--arcana-accent);
+  box-shadow: 0 0 8px var(--arcana-accent-glow);
+  flex-shrink: 0;
+}
+
+.arcana-mod-label--top {
+  top: 22%;
+}
+
+.arcana-mod-label--bottom {
+  bottom: 22%;
+}
+
+.arcana-mod-label.is-negate {
+  border-color: rgba(255, 77, 166, 0.75);
+  color: #FFD1E8;
+}
+
+.arcana-mod-label.arcana-theme-world {
+  border-color: #F8FAFC;
+  background:
+    linear-gradient(115deg, rgba(56, 189, 248, 0.32), rgba(168, 85, 247, 0.34), rgba(245, 197, 66, 0.32)),
+    rgba(7, 8, 15, 0.92);
+}
+
+@keyframes arcanaModFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.82);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -2px) scale(1.06);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(-50%, -18px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -32px) scale(0.95);
+  }
+}
+
+/* --- 《世界》 Liberated Turn: Arena Border Prism Glow (Zero Layout Shift) --- */
+#battle-arena.arcana-world-active,
+.arcana-world-active {
+  border-color: rgba(248, 250, 252, 0.72) !important;
+  box-shadow:
+    inset 0 0 28px rgba(168, 85, 247, 0.24),
+    inset 0 0 46px rgba(56, 189, 248, 0.16),
+    0 0 18px rgba(226, 232, 240, 0.34),
+    0 0 32px rgba(168, 85, 247, 0.24);
+  animation: arcanaWorldPulse 2.8s ease-in-out infinite;
+}
+
+#battle-arena.arcana-world-active::before,
+.arcana-world-active::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: var(--arcana-aurora);
+  background-size: 300% 300%;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 15;
+  animation: arcanaAuroraShift 3.6s linear infinite;
+}
+
+@keyframes arcanaAuroraShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes arcanaWorldPulse {
+  0%, 100% {
+    box-shadow:
+      inset 0 0 24px rgba(168, 85, 247, 0.22),
+      inset 0 0 42px rgba(56, 189, 248, 0.14),
+      0 0 14px rgba(226, 232, 240, 0.3);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 34px rgba(255, 77, 166, 0.26),
+      inset 0 0 54px rgba(56, 189, 248, 0.24),
+      0 0 24px rgba(248, 250, 252, 0.52);
+  }
+}
+
+/* --- 《運命の輪》 45-Degree Rotation Animation --- */
+.arcana-wheel-rotator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  transition: transform 0.48s cubic-bezier(0.34, 1.45, 0.64, 1);
+  will-change: transform;
+}
+
+.arcana-wheel-rotator.is-wheel-odd {
+  transform: rotate(0deg);
+}
+
+.arcana-wheel-rotator.is-wheel-even {
+  transform: rotate(45deg);
+}
+
+/* One-shot 45-degree incremental click-spin animation class */
+.arcana-wheel-rotator.is-wheel-turning {
+  animation: arcanaWheelRotate45 0.52s cubic-bezier(0.34, 1.45, 0.64, 1) forwards;
+}
+
+@keyframes arcanaWheelRotate45 {
+  0% {
+    transform: rotate(var(--wheel-from, 0deg)) scale(1);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  45% {
+    transform: rotate(calc(var(--wheel-from, 0deg) + 52deg)) scale(1.18);
+    filter: drop-shadow(0 0 10px var(--arcana-accent-glow));
+  }
+  100% {
+    transform: rotate(calc(var(--wheel-from, 0deg) + 45deg)) scale(1);
+    filter: drop-shadow(0 0 5px var(--arcana-accent-glow));
+  }
+}
