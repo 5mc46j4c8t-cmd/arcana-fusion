@@ -375,7 +375,7 @@
     }
   </style>
   <link rel="stylesheet" href="arcana.css?v=3" />
-  <link rel="stylesheet" href="vfx.css?v=1" />
+  <link rel="stylesheet" href="vfx.css?v=2" />
 </head>
 <body>
   <div id="app">
@@ -899,7 +899,7 @@
   </div>
 
   <script src="arcana.js?v=3"></script>
-  <script src="vfx.js?v=1"></script>
+  <script src="vfx.js?v=2"></script>
   <script>
   (() => {
     "use strict";
@@ -3223,7 +3223,7 @@
       layer.classList.add("hidden");
     }
 
-    async function playFusionCutin(kind) {
+    async function playFusionCutin(kind, skipImpactSfx = false) {
       const def = FUSION_DEFS[kind];
       const layer = $("vfx-layer");
       layer.classList.remove("hidden");
@@ -3242,16 +3242,18 @@
         </div>`;
 
       await sleep(320);
-      if (kind === "overkill") {
-        sound.play("overkill");
-        triggerShake("shake-heavy");
-      } else if (kind === "catastrophe") {
-        sound.play("catastrophe");
-        triggerShake("shake-heavy");
-      } else if (kind === "aegis") {
-        sound.play("shield");
+      if (!skipImpactSfx) {
+        if (kind === "overkill") {
+          sound.play("overkill");
+          triggerShake("shake-heavy");
+        } else if (kind === "catastrophe") {
+          sound.play("catastrophe");
+          triggerShake("shake-heavy");
+        } else if (kind === "aegis") {
+          sound.play("shield");
+        }
       }
-      await sleep(740);
+      await sleep(skipImpactSfx ? 660 : 740);
       layer.innerHTML = "";
       layer.classList.add("hidden");
     }
@@ -3354,7 +3356,14 @@
       const botNoDrain = isP1Bottom ? res.p1NoDrain : res.p2NoDrain;
 
       if (VFX) {
-        // 1) RAGNAROK Apocalypse VFX (1.5s)
+        // 1) 2-Card Fusion Cut-in Banners (OVERKILL / CATASTROPHE / AEGIS) before action VFX
+        for (const k of ["overkill", "catastrophe", "aegis"]) {
+          if (acts.includes(k)) {
+            await playFusionCutin(k, true);
+          }
+        }
+
+        // 2) RAGNAROK Apocalypse VFX (1.5s)
         if (acts.includes("ragnarok")) {
           sound.duckBgm(1650, 0.04);
           const ragTasks = [];
@@ -3363,7 +3372,7 @@
           await Promise.all(ragTasks);
         }
 
-        // 2) Simultaneous Battle Action VFX (STRIKE / PIERCE / SHIELD / OVERKILL / PENETRATE / AEGIS / DRAIN / HEAL / SACRIFICE)
+        // 3) Simultaneous Battle Action VFX (STRIKE / PIERCE / SHIELD / OVERKILL / PENETRATE / AEGIS / DRAIN / HEAL / SACRIFICE)
         const combatKinds = new Set(["strike", "pierce", "shield", "overkill", "catastrophe", "aegis", "drain", "heal", "sacrifice"]);
         const actionTasks = [];
 
@@ -3439,7 +3448,7 @@
           await sleep(420);
         }
 
-        // 3) Status Spell VFX (ECLIPSE / ORACLE — 0.9s each)
+        // 4) Status Spell VFX (ECLIPSE / ORACLE — sequentially queued in vfx.js)
         if (!res.ko) {
           const spellTasks = [];
           if (res.p1EclipseHit) {
