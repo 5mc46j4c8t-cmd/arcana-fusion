@@ -1,12 +1,23 @@
 /**
  * ARCANA FUSION — Enhanced Card SVG Sigils, Battle VFX & Web Audio SFX
  * File: vfx.js
- * Exposes all icons, battle effects, and sound effects on window.ArcanaVFX
+ * Exposes all icons, battle effects, fullscreen VFX queue, and SFX on window.ArcanaVFX
  */
 (() => {
   "use strict";
 
   const SOUND_PREF_KEY = "af_sound_v32";
+  const FULLSCREEN_QUEUED_TYPES = new Set(["eclipse", "oracle", "sacrifice", "ragnarok"]);
+
+  // ==================== FULLSCREEN SPECIAL VFX SEQUENTIAL QUEUE ====================
+  let fullscreenQueue = Promise.resolve();
+
+  function enqueueFullscreenVfx(taskFn) {
+    const run = fullscreenQueue.then(() => taskFn());
+    // Keep the queue alive even if an individual effect rejects
+    fullscreenQueue = run.catch(() => {});
+    return run;
+  }
 
   // ==================== AUDIO ENGINE (RESPECTS EXISTING PREFS) ====================
   let audioCtx = null;
@@ -97,7 +108,6 @@
 
     switch (type) {
       case "strike": {
-        // Sharp blade slash noise + metallic edge
         noise(ctx, ctx.destination, 0.18, "bandpass", 3200, 720, 1.6, 0.34 * v, 0);
         tone(ctx, ctx.destination, "sawtooth", 540, 110, 0.16, 0.2 * v, 0.01);
         tone(ctx, ctx.destination, "triangle", 1980, 960, 0.09, 0.1 * v, 0.02);
@@ -105,7 +115,6 @@
       }
 
       case "overkill": {
-        // Triple intersecting crimson slashes + heavy impact
         [0, 0.11, 0.22].forEach((d, idx) => {
           noise(ctx, ctx.destination, 0.22, "bandpass", 3600 - idx * 450, 520, 1.4, (0.34 + idx * 0.04) * v, d);
           tone(ctx, ctx.destination, "sawtooth", 420 - idx * 55, 62, 0.24, 0.24 * v, d);
@@ -115,7 +124,6 @@
       }
 
       case "pierce": {
-        // High-velocity metallic piercing lance
         tone(ctx, ctx.destination, "sawtooth", 2400, 420, 0.22, 0.2 * v, 0);
         tone(ctx, ctx.destination, "sine", 3520, 1760, 0.2, 0.15 * v, 0.02);
         noise(ctx, ctx.destination, 0.14, "highpass", 4200, 1800, 2.2, 0.2 * v, 0.03);
@@ -124,7 +132,6 @@
 
       case "penetrate":
       case "catastrophe": {
-        // Heavy piercing railgun + crystalline resonance
         tone(ctx, ctx.destination, "sawtooth", 2800, 190, 0.36, 0.26 * v, 0);
         tone(ctx, ctx.destination, "square", 1320, 165, 0.3, 0.14 * v, 0.04);
         tone(ctx, ctx.destination, "sine", 3951, 1975, 0.34, 0.14 * v, 0.06);
@@ -133,14 +140,12 @@
       }
 
       case "shield": {
-        // Hexagonal arcane barrier deploy
         tone(ctx, ctx.destination, "triangle", 440, 660, 0.22, 0.2 * v, 0);
         tone(ctx, ctx.destination, "sine", 880, 1320, 0.28, 0.14 * v, 0.03);
         break;
       }
 
       case "aegis": {
-        // Mirror barrier + resonant reflection bell if reflected
         tone(ctx, ctx.destination, "triangle", 523.25, 783.99, 0.26, 0.2 * v, 0);
         if (options.isReflected) {
           [1174.66, 1760.0, 2349.32, 3520.0].forEach((f, i) => {
@@ -155,11 +160,9 @@
 
       case "drain": {
         if (options.isDrainFailed) {
-          // Fizzled drain synth (cuts off and dissipates)
           tone(ctx, ctx.destination, "sawtooth", 290, 150, 0.28, 0.14 * v, 0);
           noise(ctx, ctx.destination, 0.24, "bandpass", 1100, 380, 2.0, 0.14 * v, 0.12);
         } else {
-          // Siphon synth sweeping upward into recovery chime
           tone(ctx, ctx.destination, "sawtooth", 196, 587.33, 0.42, 0.18 * v, 0);
           tone(ctx, ctx.destination, "triangle", 293.66, 880, 0.44, 0.14 * v, 0.05);
           tone(ctx, ctx.destination, "sine", 1046.5, 1318.51, 0.28, 0.12 * v, 0.32);
@@ -168,7 +171,6 @@
       }
 
       case "heal": {
-        // Emerald-platinum ascending crystalline bells
         [587.33, 739.99, 880.0, 1174.66, 1479.98].forEach((f, i) => {
           tone(ctx, ctx.destination, "sine", f, f * 1.004, 0.42, (0.14 - i * 0.014) * v, i * 0.06);
         });
@@ -176,7 +178,6 @@
       }
 
       case "eclipse": {
-        // Deep bass drone + haunting high shimmer reverb tail (~0.9s)
         tone(ctx, ctx.destination, "sine", 73.42, 65.41, 0.9, 0.34 * v, 0);
         tone(ctx, ctx.destination, "triangle", 110.0, 98.0, 0.85, 0.2 * v, 0.02);
         tone(ctx, ctx.destination, "sine", 1760.0, 1661.22, 0.62, 0.09 * v, 0.26);
@@ -186,7 +187,6 @@
       }
 
       case "oracle": {
-        // Pure ascending celestial arpeggio (~0.9s)
         [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0].forEach((f, i) => {
           tone(ctx, ctx.destination, "sine", f, f * 1.003, 0.48, (0.13 - i * 0.008) * v, i * 0.075);
           tone(ctx, ctx.destination, "triangle", f * 0.5, f * 0.5, 0.36, 0.05 * v, i * 0.075);
@@ -195,7 +195,6 @@
       }
 
       case "sacrifice": {
-        // Sub-bass double heartbeat + crimson pulse (~0.7s)
         tone(ctx, ctx.destination, "sine", 118, 42, 0.2, 0.36 * v, 0);
         tone(ctx, ctx.destination, "sine", 136, 38, 0.26, 0.42 * v, 0.18);
         tone(ctx, ctx.destination, "sawtooth", 165, 58, 0.36, 0.2 * v, 0.24);
@@ -204,14 +203,11 @@
       }
 
       case "ragnarok": {
-        // Sub-bass swell + apocalyptic cathedral bell + twin thunderstrike (~1.5s)
         tone(ctx, ctx.destination, "sine", 65.41, 32.7, 1.4, 0.46 * v, 0);
         tone(ctx, ctx.destination, "sawtooth", 98.0, 196.0, 0.65, 0.22 * v, 0.04);
-        // Cathedral bell chord at 0.36s
         [293.66, 440.0, 587.33, 880.0, 1318.51].forEach((f, i) => {
           tone(ctx, ctx.destination, i < 2 ? "triangle" : "sine", f, f * 0.996, 1.05, (0.16 - i * 0.02) * v, 0.36 + i * 0.015);
         });
-        // Thunderclap at 0.72s
         noise(ctx, ctx.destination, 0.72, "bandpass", 1800, 240, 0.9, 0.42 * v, 0.72);
         noise(ctx, ctx.destination, 0.38, "highpass", 2600, 900, 1.2, 0.26 * v, 0.74);
         tone(ctx, ctx.destination, "sine", 120, 28, 0.76, 0.48 * v, 0.72);
@@ -242,7 +238,6 @@
 
     switch (t) {
       case "strike":
-        // Crossed twin blades
         return `<svg ${attr}>
           <path d="M5 19L19 5"/>
           <path d="M15.5 4.5L19.5 4.5L19.5 8.5"/>
@@ -254,7 +249,6 @@
         </svg>`;
 
       case "pierce":
-        // Sharp piercing lance
         return `<svg ${attr}>
           <path d="M4 20L19.5 4.5"/>
           <polygon points="20.5,3.5 13.8,5.8 18.2,10.2" fill="currentColor" fill-opacity="0.28"/>
@@ -264,7 +258,6 @@
         </svg>`;
 
       case "shield":
-        // Hexagonal arcane shield
         return `<svg ${attr}>
           <polygon points="12,2.2 20.2,6.8 20.2,17.2 12,21.8 3.8,17.2 3.8,6.8" fill="currentColor" fill-opacity="0.12"/>
           <polygon points="12,5.8 17.2,8.8 17.2,15.2 12,18.2 6.8,15.2 6.8,8.8" stroke-opacity="0.72"/>
@@ -273,7 +266,6 @@
         </svg>`;
 
       case "core":
-        // Geometric octahedral crystal
         return `<svg ${attr}>
           <polygon points="12,2 20,12 12,22 4,12" fill="currentColor" fill-opacity="0.16"/>
           <polygon points="12,2 16,12 12,22 8,12" stroke-opacity="0.85"/>
@@ -282,7 +274,6 @@
         </svg>`;
 
       case "overkill":
-        // Triple-slash crimson crest
         return `<svg ${attr}>
           <path d="M3.5 18.5L18.5 3.5"/>
           <path d="M5.5 20.5L20.5 5.5"/>
@@ -292,7 +283,6 @@
         </svg>`;
 
       case "penetrate":
-        // Rail-lance beam + 4-point impact star
         return `<svg ${attr}>
           <line x1="3" y1="21" x2="16.5" y2="7.5"/>
           <polygon points="21,3 14.2,5.6 18.4,9.8" fill="currentColor" fill-opacity="0.34"/>
@@ -301,7 +291,6 @@
         </svg>`;
 
       case "aegis":
-        // Layered mirror hex-aegis with rebounding prism core
         return `<svg ${attr}>
           <polygon points="12,1.8 20.8,6.8 20.8,17.2 12,22.2 3.2,17.2 3.2,6.8" fill="currentColor" fill-opacity="0.16"/>
           <polygon points="12,5 17.8,8.4 17.8,15.6 12,19 6.2,15.6 6.2,8.4"/>
@@ -311,7 +300,6 @@
         </svg>`;
 
       case "drain":
-        // Crimson droplet with upward siphon chevron
         return `<svg ${attr}>
           <path d="M12 2.6L17.4 9.2A7.2 7.2 0 1 1 6.6 9.2L12 2.6Z" fill="currentColor" fill-opacity="0.18"/>
           <path d="M9 14.5L12 11.2L15 14.5"/>
@@ -319,7 +307,6 @@
         </svg>`;
 
       case "heal":
-        // Platinum four-point cross star inside subtle ring
         return `<svg ${attr}>
           <circle cx="12" cy="12" r="8.8" stroke-dasharray="3 2.5" stroke-opacity="0.55"/>
           <path d="M12 4.2L13.7 10.3L19.8 12L13.7 13.7L12 19.8L10.3 13.7L4.2 12L10.3 10.3Z" fill="currentColor" fill-opacity="0.26"/>
@@ -327,7 +314,6 @@
         </svg>`;
 
       case "eclipse":
-        // Solar eclipse ring + diamond flare
         return `<svg ${attr}>
           <circle cx="11.2" cy="12.2" r="7.5" stroke-opacity="0.85"/>
           <circle cx="13.2" cy="11.2" r="6.4" fill="#07080F" stroke="currentColor" stroke-width="1.2"/>
@@ -335,7 +321,6 @@
         </svg>`;
 
       case "oracle":
-        // Fine-line geometric eye of providence
         return `<svg ${attr}>
           <path d="M2.2 12C4.8 7.5 8.2 5.4 12 5.4C15.8 5.4 19.2 7.5 21.8 12C19.2 16.5 15.8 18.6 12 18.6C8.2 18.6 4.8 16.5 2.2 12Z" fill="currentColor" fill-opacity="0.12"/>
           <circle cx="12" cy="12" r="3.6"/>
@@ -345,7 +330,6 @@
         </svg>`;
 
       case "sacrifice":
-        // Inverted crimson sigil chalice / blood star
         return `<svg ${attr}>
           <polygon points="12,21 4.2,7.2 19.8,7.2" fill="currentColor" fill-opacity="0.16"/>
           <polygon points="12,3 14.4,9.6 21,12 14.4,14.4 12,21 9.6,14.4 3,12 9.6,9.6" stroke-opacity="0.85"/>
@@ -353,7 +337,6 @@
         </svg>`;
 
       case "ragnarok":
-        // Dual apocalyptic hexagram magic circle
         return `<svg ${attr}>
           <circle cx="12" cy="12" r="9.6" stroke-dasharray="3.5 2"/>
           <polygon points="12,3.2 19.6,16.4 4.4,16.4" fill="currentColor" fill-opacity="0.14"/>
@@ -420,12 +403,13 @@
   }
 
   // ==================== 3. BATTLE ACTION VFX ENGINE ====================
-  function playActionVfx(actionType, fromSide = "me", options = {}) {
+  function runSingleActionVfx(type, fromSide, options) {
     const stage = getOrCreateStage();
-    const type = normalizeType(actionType, options);
     const sides = resolveSides(fromSide);
     const node = document.createElement("div");
     node.className = "vfx-node";
+    node.dataset.vfxType = type;
+    node.dataset.vfxSide = fromSide;
 
     let durationMs = 520;
 
@@ -551,7 +535,7 @@
       }
 
       case "eclipse": {
-        durationMs = 900;
+        durationMs = 920;
         node.innerHTML = `
           <div class="vfx-eclipse-scene">
             <div class="vfx-eclipse-veil"></div>
@@ -571,7 +555,7 @@
       }
 
       case "oracle": {
-        durationMs = 900;
+        durationMs = 920;
         node.innerHTML = `
           <div class="vfx-oracle-scene">
             <div class="vfx-oracle-veil"></div>
@@ -597,7 +581,7 @@
       }
 
       case "sacrifice": {
-        durationMs = 700;
+        durationMs = 720;
         const startY = sides.sourceAnchor === "bottom" ? 155 : -155;
         let orbs = "";
         for (let i = 0; i < 8; i++) {
@@ -624,7 +608,7 @@
       }
 
       case "ragnarok": {
-        durationMs = 1500;
+        durationMs = 1520;
         node.innerHTML = `
           <div class="vfx-ragnarok-scene">
             <div class="vfx-ragnarok-blackout"></div>
@@ -663,10 +647,23 @@
 
     return new Promise((resolve) => {
       setTimeout(() => {
-        node.remove();
+        if (node.parentNode) node.parentNode.removeChild(node);
         resolve();
       }, durationMs);
     });
+  }
+
+  function playActionVfx(actionType, fromSide = "me", options = {}) {
+    const type = normalizeType(actionType, options);
+    if (!type) return Promise.resolve();
+
+    // Queue fullscreen special effects (ECLIPSE / ORACLE / SACRIFICE / RAGNAROK) sequentially
+    if (FULLSCREEN_QUEUED_TYPES.has(type)) {
+      return enqueueFullscreenVfx(() => runSingleActionVfx(type, fromSide, options));
+    }
+
+    // Play regular combat & fusion effects immediately (allows crisp simultaneous clashes)
+    return runSingleActionVfx(type, fromSide, options);
   }
 
   // ==================== PUBLIC API ====================
