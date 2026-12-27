@@ -1,0 +1,1032 @@
+/* ==========================================================================
+   ARCANA FUSION — Card Front Enhancement & Battle VFX Stylesheet
+   File: vfx.css
+   Theme: Pitch Black + Ultra-Thin Champagne Gold + Arcane Glow (No Emoji)
+   ========================================================================== */
+
+:root {
+  --vfx-black: #07080F;
+  --vfx-gold: #E6CF96;
+  --vfx-gold-bright: #FFF3CF;
+  --vfx-gold-hairline: rgba(230, 207, 150, 0.62);
+  --vfx-crimson: #E11D48;
+  --vfx-crimson-bright: #FF3B6B;
+  --vfx-violet: #9333EA;
+  --vfx-azure: #38BDF8;
+  --vfx-emerald: #10B981;
+  --vfx-platinum: #F8FAFC;
+}
+
+/* ==========================================================================
+   1. CARD FRONT DESIGN ENHANCEMENT (Preserves Existing Card Sizes & Layout)
+   ========================================================================== */
+
+/* Shared subtle gold corner hairline for enhanced cards */
+.vfx-card-base,
+.vfx-card-fusion2,
+.vfx-card-ragnarok {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* --- 1A. Base 4 Cards (STRIKE / PIERCE / SHIELD / CORE) Inline SVG Sigils --- */
+.vfx-sigil-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.vfx-sigil-svg {
+  display: block;
+  overflow: visible;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+}
+
+.vfx-sigil-strike {
+  color: #FF3B6B;
+  filter: drop-shadow(0 0 6px rgba(225, 29, 72, 0.72));
+}
+
+.vfx-sigil-pierce {
+  color: #C084FC;
+  filter: drop-shadow(0 0 6px rgba(147, 51, 234, 0.75));
+}
+
+.vfx-sigil-shield {
+  color: #38BDF8;
+  filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.78));
+}
+
+.vfx-sigil-core {
+  color: var(--vfx-gold-bright);
+  filter: drop-shadow(0 0 7px rgba(245, 196, 81, 0.82));
+}
+
+.hand-card.selected .vfx-sigil-svg {
+  transform: scale(1.08);
+}
+
+/* Fine inner gold hairline accent on base cards */
+.vfx-card-base::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: inherit;
+  border: 0.75px solid rgba(230, 207, 150, 0.24);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* --- 1B. 2-Card Fusion: Champagne Gold Double Frame + Diagonal Foil Shimmer --- */
+.vfx-card-fusion2 {
+  border-color: var(--vfx-gold) !important;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.82),
+    0 0 18px rgba(230, 207, 150, 0.36),
+    inset 0 0 14px rgba(230, 207, 150, 0.16) !important;
+}
+
+/* Outer inner-hairline */
+.vfx-card-fusion2::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 8px;
+  border: 1px solid rgba(230, 207, 150, 0.76);
+  box-shadow: inset 0 0 0 2px rgba(7, 8, 15, 0.72), inset 0 0 0 3px rgba(230, 207, 150, 0.36);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Diagonal foil-stamping shimmer sweep */
+.vfx-card-fusion2::after {
+  content: "";
+  position: absolute;
+  inset: -55%;
+  background: linear-gradient(
+    122deg,
+    transparent 34%,
+    rgba(255, 243, 207, 0.08) 43%,
+    rgba(255, 248, 224, 0.48) 50%,
+    rgba(230, 207, 150, 0.14) 56%,
+    transparent 65%
+  );
+  transform: translateX(-75%) translateY(-15%);
+  pointer-events: none;
+  z-index: 4;
+  animation: vfxFusionFoilSweep 3.4s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+
+@keyframes vfxFusionFoilSweep {
+  0% { transform: translateX(-75%) translateY(-15%); opacity: 0; }
+  12% { opacity: 1; }
+  42% { transform: translateX(75%) translateY(15%); opacity: 0.95; }
+  48%, 100% { transform: translateX(75%) translateY(15%); opacity: 0; }
+}
+
+/* --- 1C. 4-Card Fusion (RAGNAROK): Pitch Black x Crimson x Gold Holo Frame + Rotating Circle --- */
+.vfx-card-ragnarok {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(225, 29, 72, 0.42) 0%, rgba(24, 10, 22, 0.96) 56%, #07080F 100%) !important;
+  border-color: var(--vfx-gold-bright) !important;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.9),
+    0 0 24px rgba(225, 29, 72, 0.52),
+    0 0 14px rgba(245, 196, 81, 0.45),
+    inset 0 0 18px rgba(225, 29, 72, 0.3) !important;
+}
+
+/* Animated Crimson x Gold Holographic Border Mask */
+.vfx-card-ragnarok::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(
+    130deg,
+    #07080F 0%,
+    #E11D48 22%,
+    #FFF3CF 46%,
+    #F5C451 60%,
+    #9F1239 80%,
+    #07080F 100%
+  );
+  background-size: 280% 280%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 4;
+  animation: vfxHoloShift 2.8s linear infinite;
+}
+
+/* Secondary inner gold hairline + subtle prism sheen */
+.vfx-card-ragnarok::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 7px;
+  border: 0.75px solid rgba(255, 243, 207, 0.5);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Faint rotating magic circle watermark behind RAGNAROK front art */
+.vfx-ragnarok-watermark {
+  position: absolute;
+  inset: -14%;
+  margin: auto;
+  width: 128%;
+  height: 128%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.26;
+  animation: vfxSpinCW 14s linear infinite;
+}
+
+.vfx-ragnarok-watermark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes vfxHoloShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes vfxSpinCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes vfxSpinCCW {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+/* ==========================================================================
+   2. BATTLE VFX OVERLAY LAYER & ZERO-REFLOW SHAKE UTILITIES
+   ========================================================================== */
+
+.vfx-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none !important;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+.vfx-node {
+  position: absolute;
+  inset: 0;
+  pointer-events: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Target vertical anchors inside arena / screen-game */
+.vfx-anchor-top {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.vfx-anchor-bottom {
+  position: absolute;
+  left: 50%;
+  top: 76%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.vfx-anchor-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Arena / App Transform-Only Shakes (Zero Layout Reflow) */
+.vfx-shake-light {
+  animation: vfxShakeLight 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.vfx-shake-mid {
+  animation: vfxShakeMid 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.vfx-shake-ragnarok {
+  animation: vfxShakeRagnarok 0.78s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes vfxShakeLight {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-3px, 2px, 0); }
+  45% { transform: translate3d(3px, -2px, 0); }
+  70% { transform: translate3d(-2px, -1px, 0); }
+  85% { transform: translate3d(2px, 1px, 0); }
+}
+
+@keyframes vfxShakeMid {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  15% { transform: translate3d(-6px, 4px, 0); }
+  32% { transform: translate3d(6px, -5px, 0); }
+  50% { transform: translate3d(-5px, -3px, 0); }
+  68% { transform: translate3d(5px, 3px, 0); }
+  84% { transform: translate3d(-2px, 1px, 0); }
+}
+
+@keyframes vfxShakeRagnarok {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  10% { transform: translate3d(-10px, 7px, 0); }
+  22% { transform: translate3d(10px, -8px, 0); }
+  34% { transform: translate3d(-9px, -6px, 0); }
+  48% { transform: translate3d(9px, 7px, 0); }
+  62% { transform: translate3d(-6px, 4px, 0); }
+  78% { transform: translate3d(4px, -4px, 0); }
+}
+
+/* ==========================================================================
+   3. SLASH EFFECTS (STRIKE / OVERKILL)
+   ========================================================================== */
+
+.vfx-slash-wrap {
+  width: 170px;
+  height: 170px;
+  pointer-events: none;
+}
+
+.vfx-slash-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.vfx-slash-arc {
+  fill: none;
+  stroke: var(--vfx-gold-bright);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  filter: drop-shadow(0 0 8px #FF3B6B) drop-shadow(0 0 16px rgba(225, 29, 72, 0.85));
+  animation: vfxSlashDraw 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.vfx-slash-arc--core {
+  stroke: #FFFFFF;
+  stroke-width: 2;
+  filter: none;
+}
+
+/* OVERKILL: 2 to 3 intersecting crimson slashes with staggered delays */
+.vfx-slash-wrap.is-overkill {
+  width: 210px;
+  height: 210px;
+}
+
+.vfx-slash-wrap.is-overkill .vfx-slash-arc {
+  stroke: #FF2A54;
+  stroke-width: 6;
+  filter: drop-shadow(0 0 10px #E11D48) drop-shadow(0 0 22px rgba(255, 42, 84, 0.95));
+}
+
+.vfx-slash-arc--1 { animation-delay: 0s; }
+.vfx-slash-arc--2 { animation-delay: 0.11s; }
+.vfx-slash-arc--3 { animation-delay: 0.22s; }
+
+.vfx-slash-flash {
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 243, 207, 0.72) 0%, rgba(225, 29, 72, 0.45) 45%, transparent 72%);
+  opacity: 0;
+  animation: vfxImpactFlash 0.36s ease-out 0.08s forwards;
+}
+
+@keyframes vfxSlashDraw {
+  0% { stroke-dashoffset: 260; opacity: 0.2; }
+  25% { opacity: 1; }
+  62% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -260; opacity: 0; }
+}
+
+@keyframes vfxImpactFlash {
+  0% { opacity: 0; transform: scale(0.3); }
+  28% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+/* ==========================================================================
+   4. PIERCE / PENETRATE LASER & STAR SPARK
+   ========================================================================== */
+
+.vfx-laser-beam {
+  position: absolute;
+  left: 50%;
+  width: 8px;
+  height: 56%;
+  transform: translateX(-50%) scaleY(0);
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(248, 250, 252, 0.98) 0%,
+    rgba(186, 230, 253, 0.96) 28%,
+    rgba(230, 207, 150, 0.95) 68%,
+    rgba(255, 243, 207, 1) 100%
+  );
+  box-shadow:
+    0 0 12px rgba(224, 242, 254, 0.95),
+    0 0 24px rgba(230, 207, 150, 0.78),
+    0 0 36px rgba(147, 51, 234, 0.55);
+  pointer-events: none;
+}
+
+.vfx-laser-beam.is-to-top {
+  top: 20%;
+  transform-origin: bottom center;
+  animation: vfxLaserShoot 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.vfx-laser-beam.is-to-bottom {
+  top: 24%;
+  transform-origin: top center;
+  animation: vfxLaserShoot 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.vfx-laser-beam.is-catastrophe {
+  width: 13px;
+  box-shadow:
+    0 0 16px #FFFFFF,
+    0 0 30px rgba(192, 132, 252, 0.95),
+    0 0 46px rgba(230, 207, 150, 0.85);
+}
+
+.vfx-star-spark {
+  width: 88px;
+  height: 88px;
+  opacity: 0;
+  animation: vfxStarSparkPop 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+}
+
+.vfx-star-spark svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 10px #FFF3CF) drop-shadow(0 0 18px #38BDF8);
+}
+
+@keyframes vfxLaserShoot {
+  0% { opacity: 0; transform: translateX(-50%) scaleY(0) scaleX(0.4); }
+  24% { opacity: 1; transform: translateX(-50%) scaleY(1) scaleX(1.35); }
+  62% { opacity: 0.95; transform: translateX(-50%) scaleY(1) scaleX(0.9); }
+  100% { opacity: 0; transform: translateX(-50%) scaleY(1) scaleX(0.15); }
+}
+
+@keyframes vfxStarSparkPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.25) rotate(-20deg); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1.18) rotate(8deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65) rotate(36deg); }
+}
+
+/* ==========================================================================
+   5. DEFENSE & REFLECT (SHIELD / AEGIS HEX BARRIER)
+   ========================================================================== */
+
+.vfx-hex-shield {
+  width: 146px;
+  height: 146px;
+  opacity: 0;
+  animation: vfxHexDeploy 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vfx-hex-shield svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.82)) drop-shadow(0 0 22px rgba(37, 99, 235, 0.55));
+}
+
+.vfx-hex-shield.is-aegis svg {
+  filter: drop-shadow(0 0 14px rgba(255, 243, 207, 0.9)) drop-shadow(0 0 26px rgba(56, 189, 248, 0.95));
+}
+
+/* AEGIS Rebound Flash + Counter Ring */
+.vfx-reflect-flash {
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  border: 2px solid var(--vfx-gold-bright);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(56, 189, 248, 0.58) 38%, transparent 72%);
+  opacity: 0;
+  animation: vfxReflectBounce 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes vfxHexDeploy {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.52); }
+  24% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  74% { opacity: 0.92; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.14); }
+}
+
+@keyframes vfxReflectBounce {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.05); }
+}
+
+/* ==========================================================================
+   6. DRAIN (CRIMSON STREAM PARTICLES & MID-AIR FIZZLE ON NO DRAIN)
+   ========================================================================== */
+
+.vfx-drain-stream {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.vfx-drain-orb {
+  position: absolute;
+  left: calc(50% + var(--vfx-ox, 0px));
+  width: var(--vfx-size, 8px);
+  height: var(--vfx-size, 8px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF1F2 0%, #FF2A54 45%, #881337 100%);
+  box-shadow: 0 0 10px #FF2A54, 0 0 18px rgba(225, 29, 72, 0.85);
+  opacity: 0;
+  animation-delay: var(--vfx-delay, 0s);
+}
+
+/* Opponent (Top) -> Self (Bottom) */
+.vfx-drain-stream.is-to-bottom .vfx-drain-orb {
+  top: 12%;
+  animation: vfxDrainToBottom 0.68s cubic-bezier(0.35, 0.05, 0.25, 1) var(--vfx-delay, 0s) forwards;
+}
+
+/* Self (Bottom) -> Opponent (Top) */
+.vfx-drain-stream.is-to-top .vfx-drain-orb {
+  top: 86%;
+  animation: vfxDrainToTop 0.68s cubic-bezier(0.35, 0.05, 0.25, 1) var(--vfx-delay, 0s) forwards;
+}
+
+/* Fizzle midway when final dealt damage is 0 (NO DRAIN) */
+.vfx-drain-stream.is-fizzle.is-to-bottom .vfx-drain-orb {
+  animation: vfxDrainFizzleDown 0.56s ease-out var(--vfx-delay, 0s) forwards;
+}
+
+.vfx-drain-stream.is-fizzle.is-to-top .vfx-drain-orb {
+  animation: vfxDrainFizzleUp 0.56s ease-out var(--vfx-delay, 0s) forwards;
+}
+
+@keyframes vfxDrainToBottom {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
+  18% { opacity: 1; transform: translate3d(calc(var(--vfx-curve, 14px) * 0.6), 95px, 0) scale(1.15); }
+  80% { opacity: 0.95; transform: translate3d(calc(var(--vfx-curve, 14px) * -0.4), 280px, 0) scale(0.95); }
+  100% { opacity: 0; transform: translate3d(0, 340px, 0) scale(0.35); }
+}
+
+@keyframes vfxDrainToTop {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
+  18% { opacity: 1; transform: translate3d(calc(var(--vfx-curve, -14px) * 0.6), -95px, 0) scale(1.15); }
+  80% { opacity: 0.95; transform: translate3d(calc(var(--vfx-curve, -14px) * -0.4), -280px, 0) scale(0.95); }
+  100% { opacity: 0; transform: translate3d(0, -340px, 0) scale(0.35); }
+}
+
+@keyframes vfxDrainFizzleDown {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.5); }
+  35% { opacity: 0.9; transform: translate3d(var(--vfx-curve, 12px), 110px, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(calc(var(--vfx-curve, 12px) * 2.4), 165px, 0) scale(1.8); filter: blur(4px); }
+}
+
+@keyframes vfxDrainFizzleUp {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.5); }
+  35% { opacity: 0.9; transform: translate3d(var(--vfx-curve, -12px), -110px, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(calc(var(--vfx-curve, -12px) * 2.4), -165px, 0) scale(1.8); filter: blur(4px); }
+}
+
+/* ==========================================================================
+   7. HEAL (EMERALD TO PLATINUM RISING PARTICLES & CROSS STARS)
+   ========================================================================== */
+
+.vfx-heal-field {
+  position: absolute;
+  left: 50%;
+  width: 240px;
+  height: 110px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.vfx-heal-field.is-top { top: 4%; }
+.vfx-heal-field.is-bottom { bottom: 16%; }
+
+.vfx-heal-mote {
+  position: absolute;
+  bottom: 8px;
+  left: var(--vfx-x, 50%);
+  width: var(--vfx-size, 6px);
+  height: var(--vfx-size, 6px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 0%, #6EE7B7 52%, #10B981 100%);
+  box-shadow: 0 0 10px rgba(110, 231, 183, 0.92), 0 0 16px rgba(248, 250, 252, 0.65);
+  opacity: 0;
+  animation: vfxHealRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--vfx-delay, 0s) forwards;
+}
+
+.vfx-heal-star {
+  position: absolute;
+  bottom: 12px;
+  left: var(--vfx-x, 50%);
+  width: var(--vfx-size, 14px);
+  height: var(--vfx-size, 14px);
+  color: #ECFDF5;
+  filter: drop-shadow(0 0 6px #34D399) drop-shadow(0 0 12px #F8FAFC);
+  opacity: 0;
+  animation: vfxHealStarRise 0.92s cubic-bezier(0.22, 1, 0.36, 1) var(--vfx-delay, 0s) forwards;
+}
+
+@keyframes vfxHealRise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
+  25% { opacity: 1; transform: translate3d(var(--vfx-drift, 0px), -26px, 0) scale(1.1); }
+  100% { opacity: 0; transform: translate3d(calc(var(--vfx-drift, 0px) * 1.4), -82px, 0) scale(0.45); }
+}
+
+@keyframes vfxHealStarRise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.3) rotate(0deg); }
+  28% { opacity: 1; transform: translate3d(var(--vfx-drift, 0px), -30px, 0) scale(1.15) rotate(20deg); }
+  100% { opacity: 0; transform: translate3d(calc(var(--vfx-drift, 0px) * 1.3), -92px, 0) scale(0.6) rotate(45deg); }
+}
+
+/* ==========================================================================
+   8. ECLIPSE (~0.9s): DEEP INDIGO BLACKOUT + DIAMOND RING + DARK RIPPLES
+   ========================================================================== */
+
+.vfx-eclipse-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.vfx-eclipse-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(46, 16, 101, 0.62) 0%, rgba(12, 6, 28, 0.92) 70%, rgba(5, 3, 12, 0.96) 100%);
+  opacity: 0;
+  animation: vfxSceneFade900 0.9s ease-in-out forwards;
+}
+
+.vfx-eclipse-core {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vfx-eclipse-corona {
+  position: absolute;
+  width: 106px;
+  height: 106px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 243, 207, 0.96) 44%, rgba(230, 207, 150, 0.85) 56%, rgba(147, 51, 234, 0.32) 76%, transparent 100%);
+  box-shadow: 0 0 34px rgba(230, 207, 150, 0.85), 0 0 60px rgba(126, 34, 206, 0.55);
+  animation: vfxEclipseCorona900 0.9s ease-in-out forwards;
+}
+
+.vfx-eclipse-moon {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #05030A;
+  border: 1px solid rgba(230, 207, 150, 0.72);
+  box-shadow: inset 0 0 18px rgba(126, 34, 206, 0.45);
+  animation: vfxEclipseMoon900 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vfx-eclipse-diamond {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  color: #FFFDF5;
+  opacity: 0;
+  filter: drop-shadow(0 0 10px #FFFFFF) drop-shadow(0 0 20px var(--vfx-gold));
+  animation: vfxDiamondFlash 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.32s forwards;
+}
+
+.vfx-eclipse-ripple {
+  position: absolute;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(168, 85, 247, 0.75);
+  box-shadow: 0 0 16px rgba(126, 34, 206, 0.65);
+  opacity: 0;
+  animation: vfxDarkRipple 0.72s ease-out var(--vfx-delay, 0.25s) forwards;
+}
+
+@keyframes vfxSceneFade900 {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes vfxEclipseCorona900 {
+  0% { opacity: 0; transform: scale(0.7); }
+  35% { opacity: 1; transform: scale(1.06); }
+  76% { opacity: 0.95; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+
+@keyframes vfxEclipseMoon900 {
+  0% { opacity: 0.2; transform: translateX(36px) scale(0.95); }
+  38% { opacity: 1; transform: translateX(0) scale(1); }
+  80% { opacity: 1; transform: translateX(0) scale(1); }
+  100% { opacity: 0; transform: translateX(0) scale(1.08); }
+}
+
+@keyframes vfxDiamondFlash {
+  0% { opacity: 0; transform: scale(0.2) rotate(-15deg); }
+  28% { opacity: 1; transform: scale(1.35) rotate(8deg); }
+  100% { opacity: 0; transform: scale(0.75) rotate(24deg); }
+}
+
+@keyframes vfxDarkRipple {
+  0% { opacity: 0.9; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(2.8); }
+}
+
+/* ==========================================================================
+   9. ORACLE (~0.9s): MAGIC CIRCLE + FINE-LINE EYE + SCAN BEAM
+   ========================================================================== */
+
+.vfx-oracle-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.vfx-oracle-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(230, 207, 150, 0.2) 0%, rgba(7, 8, 15, 0.78) 72%);
+  opacity: 0;
+  animation: vfxSceneFade900 0.9s ease-in-out forwards;
+}
+
+.vfx-oracle-circle {
+  position: absolute;
+  width: 196px;
+  height: 196px;
+  color: var(--vfx-gold);
+  opacity: 0;
+  filter: drop-shadow(0 0 12px rgba(230, 207, 150, 0.65));
+  animation: vfxOracleCircleSpin 0.9s ease-out forwards;
+}
+
+.vfx-oracle-eye {
+  position: relative;
+  width: 144px;
+  height: 78px;
+  color: var(--vfx-gold-bright);
+  filter: drop-shadow(0 0 12px rgba(255, 243, 207, 0.9)) drop-shadow(0 0 22px rgba(245, 196, 81, 0.65));
+  animation: vfxOracleEye900 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vfx-oracle-scan-beam {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--vfx-gold-bright), #FFFFFF, var(--vfx-gold-bright), transparent);
+  box-shadow: 0 0 14px var(--vfx-gold-bright), 0 0 28px rgba(245, 196, 81, 0.8);
+  opacity: 0;
+}
+
+.vfx-oracle-scan-beam.is-to-top {
+  top: 46%;
+  animation: vfxOracleScanUp 0.65s ease-in-out 0.2s forwards;
+}
+
+.vfx-oracle-scan-beam.is-to-bottom {
+  top: 54%;
+  animation: vfxOracleScanDown 0.65s ease-in-out 0.2s forwards;
+}
+
+@keyframes vfxOracleCircleSpin {
+  0% { opacity: 0; transform: scale(0.65) rotate(0deg); }
+  22% { opacity: 0.9; transform: scale(1) rotate(32deg); }
+  78% { opacity: 0.85; transform: scale(1.04) rotate(88deg); }
+  100% { opacity: 0; transform: scale(1.12) rotate(110deg); }
+}
+
+@keyframes vfxOracleEye900 {
+  0% { opacity: 0; transform: scaleY(0.06) scaleX(0.75); }
+  28% { opacity: 1; transform: scaleY(1.08) scaleX(1.03); }
+  76% { opacity: 1; transform: scaleY(1) scaleX(1); }
+  100% { opacity: 0; transform: scaleY(0.1) scaleX(1.15); }
+}
+
+@keyframes vfxOracleScanUp {
+  0% { opacity: 0; transform: translateY(0); }
+  20% { opacity: 1; }
+  82% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(-210px); }
+}
+
+@keyframes vfxOracleScanDown {
+  0% { opacity: 0; transform: translateY(0); }
+  20% { opacity: 1; }
+  82% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(210px); }
+}
+
+/* ==========================================================================
+   10. SACRIFICE (~0.7s): CRIMSON CONVERGENCE -> CIRCLE -> SHOCKWAVE
+   ========================================================================== */
+
+.vfx-sacrifice-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.vfx-sacrifice-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(136, 19, 55, 0.34) 0%, rgba(7, 8, 15, 0.78) 72%);
+  opacity: 0;
+  animation: vfxSceneFade700 0.7s ease-in-out forwards;
+}
+
+.vfx-sacrifice-orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FF2A54;
+  box-shadow: 0 0 12px #E11D48, 0 0 20px rgba(255, 42, 84, 0.9);
+  opacity: 0;
+  animation: vfxSacConverge 0.34s cubic-bezier(0.4, 0, 0.2, 1) var(--vfx-delay, 0s) forwards;
+}
+
+.vfx-sacrifice-circle {
+  position: absolute;
+  width: 158px;
+  height: 158px;
+  color: #FF2A54;
+  opacity: 0;
+  filter: drop-shadow(0 0 12px #E11D48) drop-shadow(0 0 24px rgba(225, 29, 72, 0.78));
+  animation: vfxSacCircle 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
+}
+
+.vfx-sacrifice-wave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 2.5px solid #FF3B6B;
+  box-shadow: 0 0 18px rgba(225, 29, 72, 0.9), inset 0 0 14px rgba(230, 207, 150, 0.35);
+  opacity: 0;
+}
+
+.vfx-sacrifice-wave.is-to-top {
+  animation: vfxSacWaveUp 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
+}
+
+.vfx-sacrifice-wave.is-to-bottom {
+  animation: vfxSacWaveDown 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
+}
+
+@keyframes vfxSceneFade700 {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes vfxSacConverge {
+  0% { opacity: 0; transform: translate3d(var(--vfx-sx, 0px), var(--vfx-sy, 140px), 0) scale(1.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.35); }
+}
+
+@keyframes vfxSacCircle {
+  0% { opacity: 0; transform: scale(0.45) rotate(0deg); }
+  30% { opacity: 1; transform: scale(1.06) rotate(28deg); }
+  100% { opacity: 0; transform: scale(1.22) rotate(56deg); }
+}
+
+@keyframes vfxSacWaveUp {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.5); }
+  100% { opacity: 0; transform: translate(-50%, -180px) scale(2.4); }
+}
+
+@keyframes vfxSacWaveDown {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.5); }
+  100% { opacity: 0; transform: translate(-50%, 110px) scale(2.4); }
+}
+
+/* ==========================================================================
+   11. RAGNAROK (~1.5s): BLACKOUT -> DUAL APOCALYPSE CIRCLE -> TITLE -> LIGHTNING
+   ========================================================================== */
+
+.vfx-ragnarok-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.vfx-ragnarok-blackout {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(76, 5, 25, 0.72) 0%, rgba(7, 8, 15, 0.96) 72%);
+  opacity: 0;
+  animation: vfxRagBlackout 1.5s ease-in-out forwards;
+}
+
+.vfx-ragnarok-ring-outer {
+  position: absolute;
+  width: 288px;
+  height: 288px;
+  color: var(--vfx-gold);
+  opacity: 0;
+  filter: drop-shadow(0 0 14px rgba(230, 207, 150, 0.85));
+  animation: vfxRagOuterSpin 1.45s ease-out forwards;
+}
+
+.vfx-ragnarok-ring-inner {
+  position: absolute;
+  width: 214px;
+  height: 214px;
+  color: var(--vfx-crimson-bright);
+  opacity: 0;
+  filter: drop-shadow(0 0 14px rgba(225, 29, 72, 0.92));
+  animation: vfxRagInnerSpin 1.45s ease-out forwards;
+}
+
+.vfx-ragnarok-title {
+  position: relative;
+  z-index: 4;
+  font-family: 'Cinzel', serif;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF3CF 38%, #E6CF96 72%, #FF2A54 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 18px rgba(230, 207, 150, 0.95)) drop-shadow(0 0 32px rgba(225, 29, 72, 0.85));
+  opacity: 0;
+  animation: vfxRagTitleFlash 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.36s forwards;
+}
+
+.vfx-ragnarok-bolt {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  animation: vfxRagLightning 0.56s ease-out 0.72s forwards;
+}
+
+.vfx-ragnarok-bolt path.is-crimson {
+  fill: none;
+  stroke: #FF2A54;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 16px #E11D48) drop-shadow(0 0 30px #FF2A54);
+}
+
+.vfx-ragnarok-bolt path.is-platinum {
+  fill: none;
+  stroke: #F8FAFC;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 10px #FFFFFF);
+}
+
+.vfx-ragnarok-whiteout {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(circle, #FFFFFF 0%, rgba(255, 243, 207, 0.86) 45%, rgba(225, 29, 72, 0.35) 100%);
+  opacity: 0;
+  animation: vfxRagFlash 0.62s ease-out 0.74s forwards;
+}
+
+@keyframes vfxRagBlackout {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  84% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes vfxRagOuterSpin {
+  0% { opacity: 0; transform: scale(0.55) rotate(0deg); }
+  18% { opacity: 0.95; transform: scale(1) rotate(45deg); }
+  82% { opacity: 0.9; transform: scale(1.05) rotate(195deg); }
+  100% { opacity: 0; transform: scale(1.18) rotate(235deg); }
+}
+
+@keyframes vfxRagInnerSpin {
+  0% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+  18% { opacity: 0.95; transform: scale(1) rotate(-55deg); }
+  82% { opacity: 0.9; transform: scale(1.06) rotate(-245deg); }
+  100% { opacity: 0; transform: scale(1.2) rotate(-290deg); }
+}
+
+@keyframes vfxRagTitleFlash {
+  0% { opacity: 0; transform: scale(1.42); letter-spacing: 0.55em; }
+  20% { opacity: 1; transform: scale(1); letter-spacing: 0.28em; }
+  78% { opacity: 1; transform: scale(1.03); letter-spacing: 0.32em; }
+  100% { opacity: 0; transform: scale(1.1); letter-spacing: 0.4em; }
+}
+
+@keyframes vfxRagLightning {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  24% { opacity: 0.25; }
+  38% { opacity: 1; }
+  62% { opacity: 0.75; }
+  100% { opacity: 0; }
+}
+
+@keyframes vfxRagFlash {
+  0% { opacity: 0; }
+  14% { opacity: 0.92; }
+  45% { opacity: 0.42; }
+  100% { opacity: 0; }
+}
