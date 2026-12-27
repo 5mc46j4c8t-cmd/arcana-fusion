@@ -47,7 +47,7 @@
       shortRule: "奇数:攻+1 / 偶数:被ダメ-1",
       effectDesc: "奇数ターンは自身の攻撃カードのダメージが+1され、偶数ターンは受けるダメージ（反射含む）を-1軽減する（最小0）。",
       conditionDesc: "発動条件: 常時発動（ターン数の奇偶で効果切替）",
-      accentColor: "#FFB830",
+      accentColor: "#A855F7",
       accentColorEven: "#38BDF8"
     },
     justice: {
