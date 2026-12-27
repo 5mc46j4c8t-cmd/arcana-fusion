@@ -375,7 +375,7 @@
     }
   </style>
   <link rel="stylesheet" href="arcana.css?v=3" />
-  <link rel="stylesheet" href="vfx.css?v=2" />
+  <link rel="stylesheet" href="vfx.css?v=3" />
 </head>
 <body>
   <div id="app">
@@ -899,7 +899,7 @@
   </div>
 
   <script src="arcana.js?v=3"></script>
-  <script src="vfx.js?v=2"></script>
+  <script src="vfx.js?v=3"></script>
   <script>
   (() => {
     "use strict";
@@ -3223,8 +3223,9 @@
       layer.classList.add("hidden");
     }
 
-    async function playFusionCutin(kind, skipImpactSfx = false) {
+    async function playFusionCutin(kind, skipImpactSfx = false, actorLabel = "") {
       const def = FUSION_DEFS[kind];
+      if (!def) return;
       const layer = $("vfx-layer");
       layer.classList.remove("hidden");
       sound.play("fusionCharge");
@@ -3233,10 +3234,15 @@
         : kind === "catastrophe" ? "4 PIERCE — THUNDER JUDGEMENT"
         : "ABSOLUTE MIRROR BARRIER";
 
+      const actorHtml = actorLabel
+        ? `<div class="text-[10px] font-extrabold tracking-[0.18em] text-amber-200/95 bg-black/55 px-2.5 py-0.5 rounded-full border border-amber-300/45 mb-1">${escapeHtml(actorLabel)}</div>`
+        : "";
+
       layer.innerHTML = `
         <div class="absolute inset-0 bg-black/70"></div>
-        <div class="w-full py-5 border-y-2 flex flex-col items-center justify-center relative"
+        <div class="w-full py-4 border-y-2 flex flex-col items-center justify-center relative"
           style="background:${def.bg}; border-color:${def.color}; animation: cutinSlide 1.05s ease-out forwards;">
+          ${actorHtml}
           <div class="font-arcane text-3xl font-black tracking-[0.22em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">${def.name}</div>
           <div class="text-[10px] font-bold tracking-[0.22em] text-amber-100 mt-0.5">${subText}</div>
         </div>`;
@@ -3253,7 +3259,7 @@
           sound.play("shield");
         }
       }
-      await sleep(skipImpactSfx ? 660 : 740);
+      await sleep(skipImpactSfx ? 680 : 740);
       layer.innerHTML = "";
       layer.classList.add("hidden");
     }
@@ -3339,6 +3345,10 @@
       const botSub = isP1Bottom ? res.p1Sub : res.p2Sub;
       const VFX = window.ArcanaVFX && typeof window.ArcanaVFX.playActionVfx === "function" ? window.ArcanaVFX : null;
 
+      const botActorLabel = persp.isSpectator ? `${persp.bottomPlayer.name} (P1)` : `${persp.bottomPlayer.name} (あなた)`;
+      const topActorLabel = persp.isSpectator ? `${persp.topPlayer.name} (P2)` : persp.topPlayer.name;
+      const fusion2Kinds = new Set(["overkill", "catastrophe", "aegis"]);
+
       $("phase-banner").textContent = `TURN ${res.turn} — OPEN!`;
       if (state.slotState.top !== "set") renderIdleSlot("top", true, null);
       if (state.slotState.bottom !== "set") renderIdleSlot("bottom", true, null);
@@ -3356,20 +3366,27 @@
       const botNoDrain = isP1Bottom ? res.p1NoDrain : res.p2NoDrain;
 
       if (VFX) {
-        // 1) 2-Card Fusion Cut-in Banners (OVERKILL / CATASTROPHE / AEGIS) before action VFX
-        for (const k of ["overkill", "catastrophe", "aegis"]) {
-          if (acts.includes(k)) {
-            await playFusionCutin(k, true);
-          }
+        // 1) 2-Card Fusion Cut-in Banners — play sequentially for BOTH players if both triggered
+        const fusionQueue = [];
+        if (botSub && fusion2Kinds.has(botSub.kind)) {
+          fusionQueue.push({ kind: botSub.kind, actorLabel: botActorLabel });
+        }
+        if (topSub && fusion2Kinds.has(topSub.kind)) {
+          fusionQueue.push({ kind: topSub.kind, actorLabel: topActorLabel });
+        }
+        for (let i = 0; i < fusionQueue.length; i++) {
+          await playFusionCutin(fusionQueue[i].kind, true, fusionQueue[i].actorLabel);
+          if (i < fusionQueue.length - 1) await sleep(100);
         }
 
-        // 2) RAGNAROK Apocalypse VFX (1.5s)
-        if (acts.includes("ragnarok")) {
-          sound.duckBgm(1650, 0.04);
-          const ragTasks = [];
-          if (botSub.kind === "ragnarok") ragTasks.push(VFX.playActionVfx("ragnarok", "me", { isRagnarok: true }));
-          if (topSub.kind === "ragnarok") ragTasks.push(VFX.playActionVfx("ragnarok", "opp", { isRagnarok: true }));
-          await Promise.all(ragTasks);
+        // 2) RAGNAROK Apocalypse VFX (~2.82s each) — await full completion before damage/heal
+        if (botSub.kind === "ragnarok") {
+          sound.duckBgm(2950, 0.03);
+          await VFX.playActionVfx("ragnarok", "me", { isRagnarok: true });
+        }
+        if (topSub.kind === "ragnarok") {
+          sound.duckBgm(2950, 0.03);
+          await VFX.playActionVfx("ragnarok", "opp", { isRagnarok: true });
         }
 
         // 3) Simultaneous Battle Action VFX (STRIKE / PIERCE / SHIELD / OVERKILL / PENETRATE / AEGIS / DRAIN / HEAL / SACRIFICE)
@@ -3486,10 +3503,11 @@
         }
       } else {
         // Fallback path if ArcanaVFX is not loaded
-        for (const k of ["overkill", "catastrophe", "aegis"]) {
-          if (acts.includes(k)) {
-            await playFusionCutin(k);
-          }
+        if (botSub && fusion2Kinds.has(botSub.kind)) {
+          await playFusionCutin(botSub.kind, false, botActorLabel);
+        }
+        if (topSub && fusion2Kinds.has(topSub.kind)) {
+          await playFusionCutin(topSub.kind, false, topActorLabel);
         }
         if (acts.includes("ragnarok")) {
           await playRagnarokVfx();
