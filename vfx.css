@@ -291,7 +291,7 @@
 }
 
 .vfx-shake-ragnarok {
-  animation: vfxShakeRagnarok 0.78s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  animation: vfxShakeRagnarok 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
 @keyframes vfxShakeLight {
@@ -313,12 +313,12 @@
 
 @keyframes vfxShakeRagnarok {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  10% { transform: translate3d(-10px, 7px, 0); }
-  22% { transform: translate3d(10px, -8px, 0); }
-  34% { transform: translate3d(-9px, -6px, 0); }
-  48% { transform: translate3d(9px, 7px, 0); }
-  62% { transform: translate3d(-6px, 4px, 0); }
-  78% { transform: translate3d(4px, -4px, 0); }
+  12% { transform: translate3d(-13px, 8px, 0); }
+  26% { transform: translate3d(13px, -10px, 0); }
+  42% { transform: translate3d(-11px, -7px, 0); }
+  58% { transform: translate3d(10px, 8px, 0); }
+  74% { transform: translate3d(-7px, 4px, 0); }
+  88% { transform: translate3d(5px, -4px, 0); }
 }
 
 /* ==========================================================================
@@ -354,7 +354,6 @@
   filter: none;
 }
 
-/* OVERKILL: 2 to 3 intersecting crimson slashes with staggered delays */
 .vfx-slash-wrap.is-overkill {
   width: 210px;
   height: 210px;
@@ -484,7 +483,6 @@
   filter: drop-shadow(0 0 14px rgba(255, 243, 207, 0.9)) drop-shadow(0 0 26px rgba(56, 189, 248, 0.95));
 }
 
-/* AEGIS Rebound Flash + Counter Ring */
 .vfx-reflect-flash {
   width: 176px;
   height: 176px;
@@ -530,19 +528,16 @@
   animation-delay: var(--vfx-delay, 0s);
 }
 
-/* Opponent (Top) -> Self (Bottom) */
 .vfx-drain-stream.is-to-bottom .vfx-drain-orb {
   top: 12%;
   animation: vfxDrainToBottom 0.68s cubic-bezier(0.35, 0.05, 0.25, 1) var(--vfx-delay, 0s) forwards;
 }
 
-/* Self (Bottom) -> Opponent (Top) */
 .vfx-drain-stream.is-to-top .vfx-drain-orb {
   top: 86%;
   animation: vfxDrainToTop 0.68s cubic-bezier(0.35, 0.05, 0.25, 1) var(--vfx-delay, 0s) forwards;
 }
 
-/* Fizzle midway when final dealt damage is 0 (NO DRAIN) */
 .vfx-drain-stream.is-fizzle.is-to-bottom .vfx-drain-orb {
   animation: vfxDrainFizzleDown 0.56s ease-out var(--vfx-delay, 0s) forwards;
 }
@@ -918,7 +913,8 @@
 }
 
 /* ==========================================================================
-   11. RAGNAROK (~1.5s): BLACKOUT -> DUAL APOCALYPSE CIRCLE -> TITLE -> LIGHTNING
+   11. RAGNAROK (~2.8s): 4-ELEMENT CONVERGE -> APOCALYPSE CIRCLE & TITLE
+       -> TRIPLE LIGHTNING & WHITEOUT -> CRIMSON/GOLD EMBER AFTERMATH
    ========================================================================== */
 
 .vfx-ragnarok-scene {
@@ -928,129 +924,342 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  overflow: hidden;
 }
 
+/* Deep Pitch-Black Vignette Blackout (0.0s -> 2.8s) */
 .vfx-ragnarok-blackout {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(76, 5, 25, 0.72) 0%, rgba(7, 8, 15, 0.96) 72%);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(76, 5, 25, 0.56) 0%, rgba(7, 8, 15, 0.96) 58%, #020206 100%);
   opacity: 0;
-  animation: vfxRagBlackout 1.5s ease-in-out forwards;
+  animation: vfxRagBlackout2800 2.8s ease-in-out forwards;
 }
 
+/* --- Phase 1 (0.0s - 0.9s): 4-Element Orbs + Trailing Light Streaks --- */
+.vfx-rag-orb-track {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  transform: rotate(var(--rag-angle, 0deg));
+}
+
+.vfx-rag-comet {
+  position: absolute;
+  top: -11px;
+  left: 0;
+  width: 118px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transform: translate3d(210px, 0, 0) scale(1.25);
+  animation: vfxRagCometIn 0.82s cubic-bezier(0.55, 0.04, 0.2, 1) forwards;
+}
+
+.vfx-rag-comet-head {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: radial-gradient(circle, #FFFFFF 0%, var(--rag-color) 48%, transparent 100%);
+  box-shadow:
+    0 0 14px #FFFFFF,
+    0 0 28px var(--rag-color),
+    0 0 46px var(--rag-color);
+}
+
+.vfx-rag-comet-tail {
+  width: 96px;
+  height: 8px;
+  margin-left: -8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--rag-color) 0%, rgba(255, 255, 255, 0.45) 18%, transparent 100%);
+  filter: blur(1.5px);
+}
+
+.vfx-rag-orb-tl { --rag-angle: -130deg; --rag-color: #FF2A54; }
+.vfx-rag-orb-tr { --rag-angle: -50deg;  --rag-color: #38BDF8; }
+.vfx-rag-orb-bl { --rag-angle: 130deg;  --rag-color: #3B82F6; }
+.vfx-rag-orb-br { --rag-angle: 50deg;   --rag-color: #F5C542; }
+
+/* Phase 1 Collision Singularity & Flash Ring (~0.78s - 1.18s) */
+.vfx-rag-singularity {
+  position: absolute;
+  z-index: 4;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 0%, #FFF3CF 45%, #FF2A54 85%, transparent 100%);
+  box-shadow: 0 0 36px 14px rgba(255, 243, 207, 0.95), 0 0 65px 22px rgba(255, 42, 84, 0.72);
+  opacity: 0;
+  animation: vfxRagSingularity 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.74s forwards;
+}
+
+.vfx-rag-converge-ring {
+  position: absolute;
+  z-index: 4;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid #FFF3CF;
+  box-shadow: 0 0 24px #F5C542, inset 0 0 18px #FF2A54;
+  opacity: 0;
+  animation: vfxRagShockExpand 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.8s forwards;
+}
+
+/* --- Phase 2 (0.9s - 1.5s+): Giant Dual Apocalypse Magic Circle + Title --- */
 .vfx-ragnarok-ring-outer {
   position: absolute;
-  width: 288px;
-  height: 288px;
+  z-index: 4;
+  width: 320px;
+  height: 320px;
   color: var(--vfx-gold);
   opacity: 0;
-  filter: drop-shadow(0 0 14px rgba(230, 207, 150, 0.85));
-  animation: vfxRagOuterSpin 1.45s ease-out forwards;
+  filter: drop-shadow(0 0 14px rgba(230, 207, 150, 0.92)) drop-shadow(0 0 28px rgba(245, 196, 81, 0.48));
+  animation: vfxRagOuterSpin2800 1.75s cubic-bezier(0.16, 1, 0.3, 1) 0.86s forwards;
 }
 
 .vfx-ragnarok-ring-inner {
   position: absolute;
-  width: 214px;
-  height: 214px;
-  color: var(--vfx-crimson-bright);
+  z-index: 4;
+  width: 238px;
+  height: 238px;
+  color: #FF2A54;
   opacity: 0;
-  filter: drop-shadow(0 0 14px rgba(225, 29, 72, 0.92));
-  animation: vfxRagInnerSpin 1.45s ease-out forwards;
+  filter: drop-shadow(0 0 14px rgba(255, 42, 84, 0.95)) drop-shadow(0 0 30px rgba(225, 29, 72, 0.65));
+  animation: vfxRagInnerSpin2800 1.75s cubic-bezier(0.16, 1, 0.3, 1) 0.86s forwards;
+}
+
+/* Horizontal Light Band behind Title */
+.vfx-rag-title-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 78px;
+  z-index: 5;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(225, 29, 72, 0.32) 15%,
+    rgba(255, 243, 207, 0.42) 50%,
+    rgba(225, 29, 72, 0.32) 85%,
+    transparent 100%
+  );
+  border-top: 1px solid rgba(255, 243, 207, 0.85);
+  border-bottom: 1px solid rgba(255, 42, 84, 0.85);
+  box-shadow: 0 0 30px rgba(225, 29, 72, 0.55), inset 0 0 22px rgba(255, 243, 207, 0.45);
+  opacity: 0;
+  transform: scaleY(0.05);
+  animation: vfxRagTitleBand 0.86s cubic-bezier(0.16, 1, 0.3, 1) 0.92s forwards;
 }
 
 .vfx-ragnarok-title {
   position: relative;
-  z-index: 4;
+  z-index: 6;
   font-family: 'Cinzel', serif;
-  font-size: 32px;
+  font-size: 36px;
   font-weight: 900;
   letter-spacing: 0.28em;
   text-indent: 0.28em;
-  background: linear-gradient(180deg, #FFFFFF 0%, #FFF3CF 38%, #E6CF96 72%, #FF2A54 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF3CF 36%, #F5C542 70%, #FF2A54 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 18px rgba(230, 207, 150, 0.95)) drop-shadow(0 0 32px rgba(225, 29, 72, 0.85));
+  filter: drop-shadow(0 0 20px rgba(255, 243, 207, 0.98)) drop-shadow(0 0 38px rgba(255, 42, 84, 0.92));
   opacity: 0;
-  animation: vfxRagTitleFlash 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.36s forwards;
+  animation: vfxRagTitleFlash2800 0.88s cubic-bezier(0.16, 1, 0.3, 1) 0.92s forwards;
 }
 
-.vfx-ragnarok-bolt {
+/* --- Phase 3 (1.5s - 2.4s): Triple Staggered Lightning Strikes & Screen Collapse --- */
+.vfx-rag-bolt-svg {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 7;
   width: 100%;
   height: 100%;
   opacity: 0;
-  animation: vfxRagLightning 0.56s ease-out 0.72s forwards;
+  animation: vfxRagBoltStrike 0.42s ease-out var(--bolt-delay, 1.5s) forwards;
 }
 
-.vfx-ragnarok-bolt path.is-crimson {
+.vfx-rag-bolt-svg path.is-glow {
+  fill: none;
+  stroke: #E11D48;
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.65;
+  filter: blur(4px);
+}
+
+.vfx-rag-bolt-svg path.is-crimson {
   fill: none;
   stroke: #FF2A54;
-  stroke-width: 7;
+  stroke-width: 6.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 16px #E11D48) drop-shadow(0 0 30px #FF2A54);
+  filter: drop-shadow(0 0 14px #E11D48) drop-shadow(0 0 26px #FF2A54);
 }
 
-.vfx-ragnarok-bolt path.is-platinum {
+.vfx-rag-bolt-svg path.is-platinum {
   fill: none;
-  stroke: #F8FAFC;
-  stroke-width: 2.8;
+  stroke: #FFFFFF;
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 10px #FFFFFF);
+  filter: drop-shadow(0 0 8px #FFFFFF);
 }
 
+.vfx-rag-bolt-svg path.is-branch {
+  fill: none;
+  stroke: #FF5578;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 10px #FF2A54);
+}
+
+.vfx-rag-bolt-svg path.is-branch-core {
+  fill: none;
+  stroke: #FFF3CF;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Target Impact Shockwave Rings (3 staggered rings) */
+.vfx-rag-impact-ring {
+  position: absolute;
+  z-index: 8;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 3px solid var(--ring-color, #FFF3CF);
+  box-shadow: 0 0 22px var(--ring-color, #FF2A54), inset 0 0 16px rgba(255, 42, 84, 0.55);
+  opacity: 0;
+  animation: vfxRagShockExpand 0.58s cubic-bezier(0.16, 1, 0.3, 1) var(--ring-delay, 1.52s) forwards;
+}
+
+/* Fullscreen Whiteout Flashes on Each Strike */
 .vfx-ragnarok-whiteout {
   position: absolute;
   inset: 0;
-  z-index: 6;
-  background: radial-gradient(circle, #FFFFFF 0%, rgba(255, 243, 207, 0.86) 45%, rgba(225, 29, 72, 0.35) 100%);
+  z-index: 9;
+  background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, rgba(255, 243, 207, 0.92) 45%, rgba(255, 42, 84, 0.5) 100%);
   opacity: 0;
-  animation: vfxRagFlash 0.62s ease-out 0.74s forwards;
+  animation: vfxRagFlashPulse 0.32s ease-out var(--flash-delay, 1.5s) forwards;
 }
 
-@keyframes vfxRagBlackout {
+/* --- Phase 4 (1.55s - 2.8s): Crimson & Gold Spark Embers --- */
+.vfx-rag-ember {
+  position: absolute;
+  left: 50%;
+  top: var(--ember-origin-y, 50%);
+  z-index: 8;
+  width: var(--ember-size, 5px);
+  height: var(--ember-size, 5px);
+  border-radius: 50%;
+  background: var(--ember-color, #F5C542);
+  box-shadow: 0 0 10px var(--ember-color, #F5C542), 0 0 18px rgba(255, 42, 84, 0.8);
+  opacity: 0;
+  animation: vfxRagEmberBurst 1.05s cubic-bezier(0.16, 1, 0.3, 1) var(--ember-delay, 1.6s) forwards;
+}
+
+@keyframes vfxRagBlackout2800 {
   0% { opacity: 0; }
-  12% { opacity: 1; }
-  84% { opacity: 1; }
+  8% { opacity: 1; }
+  86% { opacity: 1; }
   100% { opacity: 0; }
 }
 
-@keyframes vfxRagOuterSpin {
-  0% { opacity: 0; transform: scale(0.55) rotate(0deg); }
-  18% { opacity: 0.95; transform: scale(1) rotate(45deg); }
-  82% { opacity: 0.9; transform: scale(1.05) rotate(195deg); }
-  100% { opacity: 0; transform: scale(1.18) rotate(235deg); }
+@keyframes vfxRagCometIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(230px, 0, 0) scale(1.3);
+  }
+  16% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+    transform: translate3d(4px, 0, 0) scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-12px, 0, 0) scale(0.2);
+  }
 }
 
-@keyframes vfxRagInnerSpin {
-  0% { opacity: 0; transform: scale(0.5) rotate(0deg); }
-  18% { opacity: 0.95; transform: scale(1) rotate(-55deg); }
-  82% { opacity: 0.9; transform: scale(1.06) rotate(-245deg); }
-  100% { opacity: 0; transform: scale(1.2) rotate(-290deg); }
+@keyframes vfxRagSingularity {
+  0% { opacity: 0; transform: scale(0.2); }
+  30% { opacity: 1; transform: scale(2.1); }
+  70% { opacity: 0.95; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(3.4); }
 }
 
-@keyframes vfxRagTitleFlash {
-  0% { opacity: 0; transform: scale(1.42); letter-spacing: 0.55em; }
-  20% { opacity: 1; transform: scale(1); letter-spacing: 0.28em; }
-  78% { opacity: 1; transform: scale(1.03); letter-spacing: 0.32em; }
-  100% { opacity: 0; transform: scale(1.1); letter-spacing: 0.4em; }
+@keyframes vfxRagShockExpand {
+  0% { opacity: 0.98; transform: translate(-50%, -50%) scale(0.25); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(4.1); }
 }
 
-@keyframes vfxRagLightning {
+@keyframes vfxRagOuterSpin2800 {
+  0% { opacity: 0; transform: scale(0.32) rotate(0deg); }
+  14% { opacity: 0.98; transform: scale(1) rotate(52deg); }
+  78% { opacity: 0.92; transform: scale(1.06) rotate(230deg); }
+  100% { opacity: 0; transform: scale(1.22) rotate(280deg); }
+}
+
+@keyframes vfxRagInnerSpin2800 {
+  0% { opacity: 0; transform: scale(0.28) rotate(0deg); }
+  14% { opacity: 0.98; transform: scale(1) rotate(-68deg); }
+  78% { opacity: 0.92; transform: scale(1.08) rotate(-290deg); }
+  100% { opacity: 0; transform: scale(1.25) rotate(-350deg); }
+}
+
+@keyframes vfxRagTitleBand {
+  0% { opacity: 0; transform: scaleY(0.05); }
+  18% { opacity: 1; transform: scaleY(1.06); }
+  76% { opacity: 0.96; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(0.15); }
+}
+
+@keyframes vfxRagTitleFlash2800 {
+  0% { opacity: 0; transform: scale(1.55); letter-spacing: 0.62em; }
+  18% { opacity: 1; transform: scale(1); letter-spacing: 0.28em; }
+  76% { opacity: 1; transform: scale(1.04); letter-spacing: 0.34em; }
+  100% { opacity: 0; transform: scale(1.16); letter-spacing: 0.46em; }
+}
+
+@keyframes vfxRagBoltStrike {
   0% { opacity: 0; }
-  10% { opacity: 1; }
-  24% { opacity: 0.25; }
-  38% { opacity: 1; }
-  62% { opacity: 0.75; }
+  8% { opacity: 1; }
+  22% { opacity: 0.35; }
+  36% { opacity: 1; }
+  65% { opacity: 0.85; }
   100% { opacity: 0; }
 }
 
-@keyframes vfxRagFlash {
+@keyframes vfxRagFlashPulse {
   0% { opacity: 0; }
-  14% { opacity: 0.92; }
-  45% { opacity: 0.42; }
+  14% { opacity: 0.94; }
+  48% { opacity: 0.42; }
   100% { opacity: 0; }
+}
+
+@keyframes vfxRagEmberBurst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(calc(var(--ember-dx, 40px) * 0.35), calc(var(--ember-dy, -40px) * 0.35), 0) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ember-dx, 80px), var(--ember-dy, -80px), 0) scale(0.2);
+  }
 }
