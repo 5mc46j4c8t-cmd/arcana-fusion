@@ -372,6 +372,7 @@
       100% { opacity: 0; transform: scaleY(0.2) translateX(40px); }
     }
   </style>
+  <link rel="stylesheet" href="arcana.css?v=1" />
 </head>
 <body>
   <div id="app">
@@ -612,8 +613,11 @@
             <span id="top-hp-text" class="font-mono font-black text-rose-300">15/15</span>
           </div>
         </div>
-        <div class="w-full h-2.5 rounded-full bg-slate-800/95 overflow-hidden border border-slate-700/80">
-          <div id="top-hp-bar" class="h-full bg-gradient-to-r from-rose-600 to-rose-400 transition-all duration-300" style="width:100%"></div>
+        <div class="arcana-hp-row">
+          <div class="arcana-hp-track h-2.5 rounded-full bg-slate-800/95 overflow-hidden border border-slate-700/80">
+            <div id="top-hp-bar" class="h-full bg-gradient-to-r from-rose-600 to-rose-400 transition-all duration-300" style="width:100%"></div>
+          </div>
+          <div id="top-arcana-badge" class="shrink-0"></div>
         </div>
         <!-- Revealed Hand Strip (ORACLE or Spectator God View) -->
         <div id="top-revealed-hand" class="hidden mt-1.5 flex items-center gap-1 overflow-x-auto pb-0.5 relative"></div>
@@ -677,8 +681,11 @@
             <span id="bottom-hp-text" class="font-mono font-black text-emerald-300">15/15</span>
           </div>
         </div>
-        <div class="w-full h-2.5 rounded-full bg-slate-800/95 overflow-hidden border border-slate-700/80 mb-1.5">
-          <div id="bottom-hp-bar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-300" style="width:100%"></div>
+        <div class="arcana-hp-row mb-1.5">
+          <div class="arcana-hp-track h-2.5 rounded-full bg-slate-800/95 overflow-hidden border border-slate-700/80">
+            <div id="bottom-hp-bar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-300" style="width:100%"></div>
+          </div>
+          <div id="bottom-arcana-badge" class="shrink-0"></div>
         </div>
 
         <!-- Action Bar (Hidden for Spectators) -->
@@ -864,6 +871,7 @@
     <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-full bg-slate-900/95 border border-amber-400/60 text-amber-100 text-xs font-bold shadow-xl whitespace-nowrap"></div>
   </div>
 
+  <script src="arcana.js?v=1"></script>
   <script>
   (() => {
     "use strict";
@@ -1313,6 +1321,7 @@
       timerInterval: null,
       reviewingBoard: false,
       resultShownForSeq: -1,
+      lastRevealedMatchId: null,
       slotState: { top: "empty", bottom: "empty" }
     };
 
@@ -1345,6 +1354,7 @@
 
     function closeAllModals() {
       ["modal-log", "modal-settings", "modal-rules", "modal-menu", "modal-result"].forEach(closeModal);
+      if (window.ArcanaSystem) window.ArcanaSystem.closeDetailModal();
     }
 
     function resetArenaSlots() {
@@ -1353,6 +1363,19 @@
       if (topSlot) topSlot.innerHTML = "";
       if (botSlot) botSlot.innerHTML = "";
       state.slotState = { top: "empty", bottom: "empty" };
+    }
+
+    function resetMatchVisuals() {
+      resetArenaSlots();
+      const topRev = $("top-revealed-hand");
+      if (topRev) {
+        topRev.innerHTML = "";
+        topRev.classList.add("hidden");
+      }
+      if (window.ArcanaSystem) {
+        window.ArcanaSystem.setWorldArenaGlow(false);
+        window.ArcanaSystem.closeDetailModal();
+      }
     }
 
     function setScreen(scr) {
@@ -1367,6 +1390,10 @@
       } else {
         sound.stopBgm();
         stopTurnTimer();
+        if (window.ArcanaSystem) {
+          window.ArcanaSystem.setWorldArenaGlow(false);
+          window.ArcanaSystem.closeDetailModal();
+        }
       }
       syncSoundButtons();
     }
@@ -1455,7 +1482,9 @@
     }
 
     function createInitialGame(p1Info, p2Info, timeLimit) {
+      const [a1, a2] = window.ArcanaSystem ? window.ArcanaSystem.drawPair() : [null, null];
       const game = {
+        matchId: `m_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         turn: 1,
         deck: createDeck(),
         discard: [],
@@ -1466,7 +1495,11 @@
           hand: [],
           eclipsed: false,
           oracleActive: false,
-          totalDamage: 0
+          totalDamage: 0,
+          arcanaId: a1,
+          worldReady: false,
+          turnStartHp: MAX_HP,
+          turnStartHandCount: INIT_HAND
         },
         p2: {
           uid: p2Info.uid,
@@ -1475,7 +1508,11 @@
           hand: [],
           eclipsed: false,
           oracleActive: false,
-          totalDamage: 0
+          totalDamage: 0,
+          arcanaId: a2,
+          worldReady: false,
+          turnStartHp: MAX_HP,
+          turnStartHandCount: INIT_HAND
         },
         submissions: {},
         lastResolution: null,
@@ -1485,6 +1522,8 @@
       };
       drawCards(game, game.p1, INIT_HAND);
       drawCards(game, game.p2, INIT_HAND);
+      game.p1.turnStartHandCount = game.p1.hand.length;
+      game.p2.turnStartHandCount = game.p2.hand.length;
       return game;
     }
 
@@ -1556,7 +1595,7 @@
       };
     }
 
-    // Strict 7-Phase Resolution
+    // Strict 7-Phase Resolution (with Contract Arcana Modifiers)
     function resolveTurn(game, timeLimit) {
       const p1 = game.p1;
       const p2 = game.p2;
@@ -1614,7 +1653,7 @@
       let p2OracleHit = false;
       let suddenDeathDmg = 0;
 
-      // Phase 1: Cost payment & Defense stances
+      // Phase 1: Cost payment & Contract Arcana modifier evaluation
       if (act1 === "sacrifice") {
         p1.hp -= 3;
         p1SelfCost = 3;
@@ -1626,47 +1665,40 @@
         events.push(`${p2.name} SACRIFICE (-3HP)`);
       }
 
-      const def1 = act1 === "aegis" ? "aegis" : act1 === "shield" ? "shield" : "none";
-      const def2 = act2 === "aegis" ? "aegis" : act2 === "shield" ? "shield" : "none";
+      const AS = window.ArcanaSystem;
+      const mod1 = AS ? AS.getModifiers({
+        arcanaId: p1.arcanaId,
+        turn: game.turn,
+        handCount: typeof p1.turnStartHandCount === "number" ? p1.turnStartHandCount : (p1.hand.length + played1.length),
+        myHp: typeof p1.turnStartHp === "number" ? p1.turnStartHp : (p1.hp + p1SelfCost),
+        oppHp: typeof p2.turnStartHp === "number" ? p2.turnStartHp : (p2.hp + p2SelfCost),
+        selectedCardTypes: sub1.cardTypes || [],
+        selectedKind: act1,
+        worldReady: !!p1.worldReady
+      }) : {};
+      const mod2 = AS ? AS.getModifiers({
+        arcanaId: p2.arcanaId,
+        turn: game.turn,
+        handCount: typeof p2.turnStartHandCount === "number" ? p2.turnStartHandCount : (p2.hand.length + played2.length),
+        myHp: typeof p2.turnStartHp === "number" ? p2.turnStartHp : (p2.hp + p2SelfCost),
+        oppHp: typeof p1.turnStartHp === "number" ? p1.turnStartHp : (p1.hp + p1SelfCost),
+        selectedCardTypes: sub2.cardTypes || [],
+        selectedKind: act2,
+        worldReady: !!p2.worldReady
+      }) : {};
 
-      // Phase 2: Simultaneous Damage & Reflection Calculation
-      function calcAttack(atkKind, targetDef) {
-        switch (atkKind) {
-          case "strike":
-            if (targetDef === "shield") return { dmgToTarget: 0, dmgToSelf: 0, reflected: false, shieldPierced: false };
-            if (targetDef === "aegis")  return { dmgToTarget: 0, dmgToSelf: 3, reflected: true, shieldPierced: false };
-            return { dmgToTarget: 3, dmgToSelf: 0, reflected: false, shieldPierced: false };
-          case "overkill":
-            if (targetDef === "shield") return { dmgToTarget: 3, dmgToSelf: 0, reflected: false, shieldPierced: true };
-            if (targetDef === "aegis")  return { dmgToTarget: 0, dmgToSelf: 6, reflected: true, shieldPierced: false };
-            return { dmgToTarget: 6, dmgToSelf: 0, reflected: false, shieldPierced: false };
-          case "pierce":
-            if (targetDef === "shield") return { dmgToTarget: 2, dmgToSelf: 0, reflected: false, shieldPierced: true };
-            if (targetDef === "aegis")  return { dmgToTarget: 0, dmgToSelf: 0, reflected: false, shieldPierced: false };
-            return { dmgToTarget: 2, dmgToSelf: 0, reflected: false, shieldPierced: false };
-          case "catastrophe":
-            if (targetDef === "shield") return { dmgToTarget: 4, dmgToSelf: 0, reflected: false, shieldPierced: true };
-            if (targetDef === "aegis")  return { dmgToTarget: 2, dmgToSelf: 0, reflected: false, shieldPierced: true };
-            return { dmgToTarget: 4, dmgToSelf: 0, reflected: false, shieldPierced: false };
-          case "drain":
-            if (targetDef === "shield") return { dmgToTarget: 0, dmgToSelf: 0, reflected: false, shieldPierced: false };
-            if (targetDef === "aegis")  return { dmgToTarget: 0, dmgToSelf: 2, reflected: true, shieldPierced: false };
-            return { dmgToTarget: 2, dmgToSelf: 0, reflected: false, shieldPierced: false };
-          case "ragnarok":
-            return { dmgToTarget: 8, dmgToSelf: 0, reflected: false, shieldPierced: targetDef !== "none" };
-          default:
-            return { dmgToTarget: 0, dmgToSelf: 0, reflected: false, shieldPierced: false };
-        }
-      }
+      // Phase 2: Unified Simultaneous Damage & Reflection Calculation
+      const calc = AS.calcDamageAndHeal({
+        p1: { kind: act1, mod: mod1 },
+        p2: { kind: act2, mod: mod2 }
+      });
+      const r1 = calc.p1;
+      const r2 = calc.p2;
 
-      const r1 = calcAttack(act1, def2);
-      const r2 = calcAttack(act2, def1);
-
-      p1DmgDealt = r1.dmgToTarget + (r2.reflected ? r2.dmgToSelf : 0);
-      p2DmgDealt = r2.dmgToTarget + (r1.reflected ? r1.dmgToSelf : 0);
-
-      p2DmgTaken = r1.dmgToTarget + r2.dmgToSelf;
-      p1DmgTaken = r2.dmgToTarget + r1.dmgToSelf;
+      p1DmgDealt = calc.p1DmgDealt;
+      p2DmgDealt = calc.p2DmgDealt;
+      p1DmgTaken = calc.p1DmgTaken;
+      p2DmgTaken = calc.p2DmgTaken;
 
       p1.hp -= p1DmgTaken;
       p2.hp -= p2DmgTaken;
@@ -1713,29 +1745,23 @@
       let nextP2Oracle = false;
 
       if (!ko) {
-        // Phase 4: Heal Resolution
-        if (act1 === "heal" || act1 === "ragnarok") {
+        // Phase 4: Heal Resolution (with Arcana Bonus & NO DRAIN)
+        if (calc.p1HealAmount > 0) {
           const before = p1.hp;
-          p1.hp = Math.min(MAX_HP, p1.hp + 4);
+          p1.hp = Math.min(MAX_HP, p1.hp + calc.p1HealAmount);
           p1Healed = p1.hp - before;
           if (p1Healed > 0) events.push(`${p1.name} HP+${p1Healed}`);
-        } else if (act1 === "drain" && r1.dmgToTarget > 0) {
-          const before = p1.hp;
-          p1.hp = Math.min(MAX_HP, p1.hp + 2);
-          p1Healed = p1.hp - before;
-          if (p1Healed > 0) events.push(`${p1.name} 吸収+${p1Healed}`);
+        } else if (calc.p1NoDrain) {
+          events.push(`${p1.name} NO DRAIN`);
         }
 
-        if (act2 === "heal" || act2 === "ragnarok") {
+        if (calc.p2HealAmount > 0) {
           const before = p2.hp;
-          p2.hp = Math.min(MAX_HP, p2.hp + 4);
+          p2.hp = Math.min(MAX_HP, p2.hp + calc.p2HealAmount);
           p2Healed = p2.hp - before;
           if (p2Healed > 0) events.push(`${p2.name} HP+${p2Healed}`);
-        } else if (act2 === "drain" && r2.dmgToTarget > 0) {
-          const before = p2.hp;
-          p2.hp = Math.min(MAX_HP, p2.hp + 2);
-          p2Healed = p2.hp - before;
-          if (p2Healed > 0) events.push(`${p2.name} 吸収+${p2Healed}`);
+        } else if (calc.p2NoDrain) {
+          events.push(`${p2.name} NO DRAIN`);
         }
 
         // Phase 5: Status Effects
@@ -1822,7 +1848,17 @@
         p2OracleHit,
         suddenDeathDmg,
         summary: events.length > 0 ? events.join(" / ") : "膠着（ダメージなし）",
-        ko: !!ko
+        ko: !!ko,
+        p1Arcana: p1.arcanaId || null,
+        p2Arcana: p2.arcanaId || null,
+        p1AtkBonus: r1.atkBonusApplied || 0,
+        p2AtkBonus: r2.atkBonusApplied || 0,
+        p1Reduced: (r2.targetReducedBy || 0) + (r1.selfReducedBy || 0),
+        p2Reduced: (r1.targetReducedBy || 0) + (r2.selfReducedBy || 0),
+        p1HealBonus: (calc.p1HealAmount > 0) ? ((mod1.healBonus || 0) + (act1 === "aegis" ? (mod1.aegisHealBonus || 0) : 0)) : 0,
+        p2HealBonus: (calc.p2HealAmount > 0) ? ((mod2.healBonus || 0) + (act2 === "aegis" ? (mod2.aegisHealBonus || 0) : 0)) : 0,
+        p1NoDrain: !!calc.p1NoDrain,
+        p2NoDrain: !!calc.p2NoDrain
       };
 
       game.lastResolution = resolution;
@@ -1837,9 +1873,16 @@
         p2.eclipsed = nextP2Eclipse;
         p1.oracleActive = nextP1Oracle;
         p2.oracleActive = nextP2Oracle;
+        p1.worldReady = AS ? AS.isWorldTrigger(act1) : false;
+        p2.worldReady = AS ? AS.isWorldTrigger(act2) : false;
 
         drawCards(game, p1, 1);
         drawCards(game, p2, 1);
+
+        p1.turnStartHandCount = p1.hand.length;
+        p2.turnStartHandCount = p2.hand.length;
+        p1.turnStartHp = p1.hp;
+        p2.turnStartHp = p2.hp;
 
         if (p1.eclipsed) p1.hand = shuffle(p1.hand);
         if (p2.eclipsed) p2.hand = shuffle(p2.hand);
@@ -1912,31 +1955,46 @@
       if (cpu.hp <= 9 && drainIdx !== -1 && Math.random() < 0.65) return makeSub([drainIdx]);
 
       const eclipseIdx = hand.findIndex((c) => c.type === "eclipse");
-      if (eclipseIdx !== -1 && opp.hand.length >= 4 && Math.random() < 0.65) return makeSub([eclipseIdx]);
       const oracleIdx = hand.findIndex((c) => c.type === "oracle");
-      if (oracleIdx !== -1 && !cpu.oracleActive && Math.random() < 0.5) return makeSub([oracleIdx]);
-
-      if (overkillIdx && Math.random() < 0.68) return makeSub(overkillIdx);
-      if (catIdx && Math.random() < 0.68) return makeSub(catIdx);
-      if (aegisIdx && Math.random() < 0.45) return makeSub(aegisIdx);
-
       const sacIdx = hand.findIndex((c) => c.type === "sacrifice");
-      if (sacIdx !== -1 && cpu.hp >= 6 && hand.length <= 4 && Math.random() < 0.6) return makeSub([sacIdx]);
-
       const strikeIdx = hand.findIndex((c) => c.type === "strike");
       const pierceIdx = hand.findIndex((c) => c.type === "pierce");
       const coreIdx = hand.findIndex((c) => c.type === "core");
 
-      const pool = [];
-      if (strikeIdx !== -1) pool.push([strikeIdx], [strikeIdx]);
-      if (pierceIdx !== -1) pool.push([pierceIdx], [pierceIdx]);
-      if (drainIdx !== -1) pool.push([drainIdx]);
-      if (shieldIdx !== -1) pool.push([shieldIdx]);
-      if (healIdx !== -1 && cpu.hp <= 11) pool.push([healIdx]);
-      if (coreIdx !== -1 && hand.length <= 4) pool.push([coreIdx]);
+      // Candidate scoring with Contract Arcana bonus
+      const candidates = [];
+      const pushCand = (indices, baseScore) => {
+        if (!indices) return;
+        const sub = makeSub(indices);
+        const arcBonus = window.ArcanaSystem ? window.ArcanaSystem.scoreCpuBonus(cpu.arcanaId, {
+          kind: sub.kind,
+          cardTypes: sub.cardTypes,
+          isFusion: sub.isFusion,
+          turn: game.turn,
+          handCount: typeof cpu.turnStartHandCount === "number" ? cpu.turnStartHandCount : hand.length,
+          myHp: cpu.hp,
+          oppHp: opp.hp,
+          worldReady: !!cpu.worldReady
+        }) : 0;
+        candidates.push({ sub, score: baseScore + arcBonus + Math.random() * 1.1 });
+      };
 
-      if (pool.length > 0) {
-        return makeSub(pool[Math.floor(Math.random() * pool.length)]);
+      if (overkillIdx) pushCand(overkillIdx, 4.2);
+      if (catIdx) pushCand(catIdx, 4.0);
+      if (aegisIdx) pushCand(aegisIdx, 3.2);
+      if (strikeIdx !== -1) pushCand([strikeIdx], 3.0);
+      if (pierceIdx !== -1) pushCand([pierceIdx], 2.9);
+      if (drainIdx !== -1) pushCand([drainIdx], 2.8);
+      if (shieldIdx !== -1) pushCand([shieldIdx], 2.3);
+      if (healIdx !== -1 && cpu.hp <= 12) pushCand([healIdx], 2.7);
+      if (eclipseIdx !== -1) pushCand([eclipseIdx], 2.5);
+      if (oracleIdx !== -1 && !cpu.oracleActive) pushCand([oracleIdx], 2.4);
+      if (sacIdx !== -1 && cpu.hp >= 6) pushCand([sacIdx], 2.2);
+      if (coreIdx !== -1 && hand.length <= 4) pushCand([coreIdx], 2.0);
+
+      if (candidates.length > 0) {
+        candidates.sort((a, b) => b.score - a.score);
+        return candidates[0].sub;
       }
       return pickTimeoutSubmission(cpu);
     }
@@ -2121,10 +2179,11 @@
       state.roomDocId = ROOM_PREFIX + code;
       state.lastAnimatedSeq = -1;
       state.resultShownForSeq = -1;
+      state.lastRevealedMatchId = null;
       state.reviewingBoard = false;
       state.selectedIndices = [];
       state.isSubmitting = false;
-      resetArenaSlots();
+      resetMatchVisuals();
       saveRejoinInfo(code);
 
       const { db, doc, onSnapshot } = state.fb;
@@ -2172,7 +2231,8 @@
         state.reviewingBoard = false;
         state.selectedIndices = [];
         state.isSubmitting = false;
-        resetArenaSlots();
+        state.lastRevealedMatchId = null;
+        resetMatchVisuals();
         if (state.screen !== "lobby") setScreen("lobby");
         renderLobby();
         return;
@@ -2191,7 +2251,35 @@
         if (data.phase === "PLAYING" && g && !g.lastResolution) {
           closeModal("modal-result");
           state.reviewingBoard = false;
-          resetArenaSlots();
+          resetMatchVisuals();
+        }
+      }
+
+      if (data.phase === "PLAYING" && g && g.matchId && g.matchId !== state.lastRevealedMatchId && !g.lastResolution) {
+        state.lastRevealedMatchId = g.matchId;
+        const persp = getMyPerspective(g);
+        if (window.ArcanaSystem && persp.bottomPlayer.arcanaId && persp.topPlayer.arcanaId) {
+          state.isAnimating = true;
+          renderGame();
+          window.ArcanaSystem.playRevealCutin(
+            persp.bottomPlayer.arcanaId,
+            persp.topPlayer.arcanaId,
+            () => {
+              state.isAnimating = false;
+              if (state.pendingSnapshot) {
+                const queued = state.pendingSnapshot;
+                state.pendingSnapshot = null;
+                applyRoomSnapshot(queued);
+              } else {
+                renderGame();
+              }
+            },
+            {
+              myLabel: persp.isSpectator ? `${persp.bottomPlayer.name} (P1)` : "YOUR CONTRACT ARCANA",
+              oppLabel: persp.isSpectator ? `${persp.topPlayer.name} (P2)` : `${persp.topPlayer.name} ARCANA`
+            }
+          );
+          return;
         }
       }
 
@@ -2243,6 +2331,7 @@
       state.roomData = null;
       state.roomCode = null;
       state.roomDocId = null;
+      state.lastRevealedMatchId = null;
       setScreen("title");
       showToast("退室しました");
     }
@@ -2430,10 +2519,22 @@
       state.isSubmitting = false;
       state.reviewingBoard = false;
       state.resultShownForSeq = -1;
-      resetArenaSlots();
+      state.lastRevealedMatchId = state.localGame.matchId;
+      resetMatchVisuals();
       closeAllModals();
       setScreen("game");
       renderGame();
+      if (window.ArcanaSystem && state.localGame.p1.arcanaId && state.localGame.p2.arcanaId) {
+        state.isAnimating = true;
+        window.ArcanaSystem.playRevealCutin(
+          state.localGame.p1.arcanaId,
+          state.localGame.p2.arcanaId,
+          () => {
+            state.isAnimating = false;
+            renderGame();
+          }
+        );
+      }
     }
 
     function submitOfflinePlay(subObj) {
@@ -2696,6 +2797,40 @@
 
       renderPlayerBar("top", topPlayer, isSpectator ? `${topPlayer.name} (P2)` : topPlayer.name);
       renderPlayerBar("bottom", bottomPlayer, isSpectator ? `${bottomPlayer.name} (P1)` : `${bottomPlayer.name} (あなた)`);
+
+      if (window.ArcanaSystem) {
+        const selCards = (!isSpectator && !g.winner)
+          ? state.selectedIndices.map((i) => bottomPlayer.hand[i]).filter(Boolean)
+          : [];
+        const selEval = selCards.length > 0 ? evaluateSelection(selCards, bottomPlayer.eclipsed) : null;
+
+        const topMod = window.ArcanaSystem.getModifiers({
+          arcanaId: topPlayer.arcanaId,
+          turn: g.turn,
+          handCount: typeof topPlayer.turnStartHandCount === "number" ? topPlayer.turnStartHandCount : topPlayer.hand.length,
+          myHp: typeof topPlayer.turnStartHp === "number" ? topPlayer.turnStartHp : topPlayer.hp,
+          oppHp: typeof bottomPlayer.turnStartHp === "number" ? bottomPlayer.turnStartHp : bottomPlayer.hp,
+          worldReady: !!topPlayer.worldReady
+        });
+        const botMod = window.ArcanaSystem.getModifiers({
+          arcanaId: bottomPlayer.arcanaId,
+          turn: g.turn,
+          handCount: typeof bottomPlayer.turnStartHandCount === "number" ? bottomPlayer.turnStartHandCount : bottomPlayer.hand.length,
+          myHp: typeof bottomPlayer.turnStartHp === "number" ? bottomPlayer.turnStartHp : bottomPlayer.hp,
+          oppHp: typeof topPlayer.turnStartHp === "number" ? topPlayer.turnStartHp : topPlayer.hp,
+          selectedCardTypes: selEval && selEval.valid ? selEval.cardTypes : [],
+          selectedKind: selEval && selEval.valid ? selEval.kind : "",
+          worldReady: !!bottomPlayer.worldReady
+        });
+
+        window.ArcanaSystem.renderBadge($("top-arcana-badge"), topPlayer.arcanaId, {
+          side: "top", turn: g.turn, active: topMod.active, activeTag: topMod.activeTag
+        });
+        window.ArcanaSystem.renderBadge($("bottom-arcana-badge"), bottomPlayer.arcanaId, {
+          side: "bottom", turn: g.turn, active: botMod.active, activeTag: botMod.activeTag
+        });
+        window.ArcanaSystem.setWorldArenaGlow(topMod.isWorldLiberated || botMod.isWorldLiberated);
+      }
 
       const showTopHand = (isSpectator && revealSpec) || (!isSpectator && bottomPlayer.oracleActive);
       const topHandEl = $("top-revealed-hand");
@@ -3202,6 +3337,37 @@
       const topHeal = isP1Bottom ? res.p2Healed : res.p1Healed;
       const botHeal = isP1Bottom ? res.p1Healed : res.p2Healed;
 
+      if (window.ArcanaSystem) {
+        const topArc = isP1Bottom ? res.p2Arcana : res.p1Arcana;
+        const botArc = isP1Bottom ? res.p1Arcana : res.p2Arcana;
+        const topAtkB = isP1Bottom ? res.p2AtkBonus : res.p1AtkBonus;
+        const botAtkB = isP1Bottom ? res.p1AtkBonus : res.p2AtkBonus;
+        const topRed = isP1Bottom ? res.p2Reduced : res.p1Reduced;
+        const botRed = isP1Bottom ? res.p1Reduced : res.p2Reduced;
+        const topHealB = isP1Bottom ? res.p2HealBonus : res.p1HealBonus;
+        const botHealB = isP1Bottom ? res.p1HealBonus : res.p2HealBonus;
+        const topNoDrain = isP1Bottom ? res.p2NoDrain : res.p1NoDrain;
+        const botNoDrain = isP1Bottom ? res.p1NoDrain : res.p2NoDrain;
+
+        const fireMod = (side, arcId, atkB, red, healB) => {
+          const def = window.ArcanaSystem.getDef(arcId);
+          if (!def) return;
+          const parts = [];
+          if (atkB > 0) parts.push(`+${atkB}`);
+          if (red > 0) parts.push(`被ダメ-${red}`);
+          if (healB > 0) parts.push(`回復+${healB}`);
+          if (parts.length > 0) {
+            window.ArcanaSystem.flashEffect(side, `${def.nameJa} ${parts.join(" / ")}`, { arcanaId: arcId, turn: res.turn });
+          }
+        };
+
+        fireMod("top", topArc, topAtkB, topRed, topHealB);
+        fireMod("bottom", botArc, botAtkB, botRed, botHealB);
+
+        if (topNoDrain) window.ArcanaSystem.flashEffect("top", "NO DRAIN", { isNegate: true, silent: true, offsetY: 24 });
+        if (botNoDrain) window.ArcanaSystem.flashEffect("bottom", "NO DRAIN", { isNegate: true, silent: true, offsetY: -24 });
+      }
+
       if (topDmg > 0) spawnFloatBadge("top-player-box", `-${topDmg}`, "text-rose-400");
       if (botDmg > 0) spawnFloatBadge("bottom-player-box", `-${botDmg}`, "text-rose-400");
       if (topHeal > 0 || botHeal > 0) {
@@ -3536,6 +3702,7 @@
         sound.play("tap");
         closeAllModals();
         stopRoomListener();
+        state.lastRevealedMatchId = null;
         setScreen("title");
         checkRejoinBanner();
       });
@@ -3575,6 +3742,7 @@
         closeAllModals();
         stopRoomListener();
         state.reviewingBoard = false;
+        state.lastRevealedMatchId = null;
         setScreen("title");
         checkRejoinBanner();
       });
