@@ -79,7 +79,6 @@
     const attr = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
     switch (arcanaId) {
       case "fool":
-        // Shattered Ring & Inverted Star
         return `<svg ${attr}>
           <path d="M5.2 5.8A9.2 9.2 0 0 1 16.5 3.9"/>
           <path d="M19.8 7.2A9.2 9.2 0 0 1 18.6 18.4"/>
@@ -91,7 +90,6 @@
         </svg>`;
 
       case "lovers":
-        // Two Intersecting Rhombuses
         return `<svg ${attr}>
           <polygon points="9.2,4 15.2,12 9.2,20 3.2,12"/>
           <polygon points="14.8,4 20.8,12 14.8,20 8.8,12"/>
@@ -99,7 +97,6 @@
         </svg>`;
 
       case "wheel":
-        // 8-Spoke Astronomical Gear
         return `<svg ${attr}>
           <circle cx="12" cy="12" r="7.4"/>
           <circle cx="12" cy="12" r="2.3" fill="currentColor" fill-opacity="0.25"/>
@@ -114,7 +111,6 @@
         </svg>`;
 
       case "justice":
-        // Vertical Sword & Geometric Scales
         return `<svg ${attr}>
           <line x1="12" y1="2.2" x2="12" y2="21.5"/>
           <line x1="9.2" y1="17.8" x2="14.8" y2="17.8"/>
@@ -125,7 +121,6 @@
         </svg>`;
 
       case "world":
-        // Laurel Wreath Ring & Four-Pointed Star
         return `<svg ${attr}>
           <path d="M9.6 20.6A8.8 8.8 0 0 1 7.2 4.6"/>
           <path d="M14.4 20.6A8.8 8.8 0 0 0 16.8 4.6"/>
@@ -141,6 +136,40 @@
       default:
         return `<svg ${attr}><circle cx="12" cy="12" r="8"/></svg>`;
     }
+  }
+
+  // Unified Arcane Circle & Starburst SVG for Tarot Back (matches normal card back & title emblem)
+  function getTarotBackArcaneSvg() {
+    return `<svg viewBox="0 0 100 156" fill="none" aria-hidden="true">
+      <line x1="50" y1="8" x2="50" y2="148" stroke="#E6CF96" stroke-width="0.6" opacity="0.35"/>
+      <line x1="12" y1="78" x2="88" y2="78" stroke="#E6CF96" stroke-width="0.6" opacity="0.35"/>
+      <polygon points="50,12 53,18 50,24 47,18" fill="#E6CF96" opacity="0.72"/>
+      <polygon points="50,132 53,138 50,144 47,138" fill="#E6CF96" opacity="0.72"/>
+      <circle cx="50" cy="78" r="36" stroke="#E6CF96" stroke-width="1.15" stroke-dasharray="4 3" opacity="0.9"/>
+      <circle cx="50" cy="78" r="29" stroke="#E6CF96" stroke-width="0.7" opacity="0.55"/>
+      <circle cx="50" cy="78" r="19" stroke="#E6CF96" stroke-width="0.75" stroke-dasharray="2.5 2.5" opacity="0.7"/>
+      <polygon points="50,42 81,96 19,96" stroke="#E6CF96" stroke-width="1.05" opacity="0.88"/>
+      <polygon points="50,114 81,60 19,60" stroke="#E6CF96" stroke-width="1.05" opacity="0.88"/>
+      <polygon points="50,52 55.5,72.5 76,78 55.5,83.5 50,104 44.5,83.5 24,78 44.5,72.5" fill="rgba(230,207,150,0.12)" stroke="#FFF1C9" stroke-width="0.9"/>
+      <circle cx="50" cy="78" r="5" fill="#E6CF96"/>
+      <circle cx="50" cy="78" r="2.1" fill="#07080F"/>
+    </svg>`;
+  }
+
+  // Unified Arcane Circle & Starburst Watermark SVG for Tarot Front
+  function getTarotFrontArcaneSvg() {
+    return `<svg viewBox="0 0 114 180" fill="none" aria-hidden="true">
+      <circle cx="57" cy="84" r="46" stroke="#E6CF96" stroke-width="0.85" stroke-dasharray="5 3.5" opacity="0.6"/>
+      <circle cx="57" cy="84" r="36" stroke="#E6CF96" stroke-width="0.6" opacity="0.4"/>
+      <polygon points="57,38 96,106 18,106" stroke="#E6CF96" stroke-width="0.65" opacity="0.38"/>
+      <polygon points="57,130 96,62 18,62" stroke="#E6CF96" stroke-width="0.65" opacity="0.38"/>
+      <line x1="57" y1="14" x2="57" y2="166" stroke="#E6CF96" stroke-width="0.5" opacity="0.25"/>
+      <line x1="12" y1="84" x2="102" y2="84" stroke="#E6CF96" stroke-width="0.5" opacity="0.25"/>
+      <polygon points="15,15 17.5,18.5 15,22 12.5,18.5" fill="#E6CF96" opacity="0.6"/>
+      <polygon points="99,15 101.5,18.5 99,22 96.5,18.5" fill="#E6CF96" opacity="0.6"/>
+      <polygon points="15,158 17.5,161.5 15,165 12.5,161.5" fill="#E6CF96" opacity="0.6"/>
+      <polygon points="99,158 101.5,161.5 99,165 96.5,161.5" fill="#E6CF96" opacity="0.6"/>
+    </svg>`;
   }
 
   function getThemeClass(arcanaId, turn = 1) {
@@ -195,7 +224,6 @@
     const now = ctx.currentTime;
     const vol = prefs.seVol;
 
-    // 1) Crisp tarot flip whoosh (bandpass noise sweep)
     const dur = 0.19;
     const len = Math.floor(ctx.sampleRate * dur);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -218,7 +246,6 @@
     src.start(now);
     src.stop(now + dur + 0.02);
 
-    // 2) Resonant Perfect-Fifth Chord (D4 + A4 + D5 + A5)
     const notes = [
       { f: 293.66, type: "triangle", gain: 0.16, delay: 0.06, len: 1.15 },
       { f: 440.00, type: "triangle", gain: 0.15, delay: 0.09, len: 1.18 },
@@ -250,7 +277,6 @@
     const now = ctx.currentTime;
     const vol = prefs.seVol;
 
-    // Harmonic crystal bell partials (fundamental + fifth + high shimmer)
     const partials = [
       { f: 1318.51, gain: 0.16, len: 0.62, delay: 0 },
       { f: 1975.53, gain: 0.10, len: 0.52, delay: 0.015 },
@@ -378,17 +404,6 @@
   }
 
   // ==================== 3. UNIFIED DAMAGE & HEAL CALCULATOR ====================
-  /**
-   * 4-Step Unified Calculation Helper
-   * Step 1: Base damage + Attack Bonus
-   * Step 2: SHIELD physical immunity / half-pierce & AEGIS full reflection
-   * Step 3: If raw damage >= 1, apply dmgReduce (min 0) — applies to reflected damage too
-   * Step 4: Heal calculation (DRAIN is evaluated independently: final dealt == 0 => 0 heal & noDrain: true)
-   *
-   * Accepts either:
-   *  - Dual form: calcDamageAndHeal({ p1: SideInput, p2: SideInput })
-   *  - Single form: calcDamageAndHeal(atkKind, targetDef, atkMod, defMod, extra)
-   */
   function resolveSingleExchange(atkKind, targetDef, atkMod = {}, defMod = {}) {
     const base = ATTACK_BASE_DAMAGE[atkKind] || 0;
     const atkBonus = base > 0 ? (Number(atkMod.atkBonus) || 0) : 0;
@@ -488,7 +503,7 @@
       dmgToSelf = reduced;
     }
 
-    // Step 4: Heal Calculation (DRAIN independent: final dealt 0 => no heal & noDrain flag)
+    // Step 4: Heal Calculation (DRAIN independent: final dealt == 0 => no heal & noDrain flag)
     const healBonus = Number(atkMod.healBonus) || 0;
     const aegisHealBonus = Number(atkMod.aegisHealBonus) || 0;
     let healAmount = 0;
@@ -525,7 +540,6 @@
   }
 
   function calcDamageAndHeal(arg1, arg2, arg3, arg4) {
-    // Dual-player mode: calcDamageAndHeal({ p1: { kind, mod }, p2: { kind, mod } })
     if (arg1 && typeof arg1 === "object" && arg1.p1 && arg1.p2) {
       const p1 = arg1.p1;
       const p2 = arg1.p2;
@@ -549,7 +563,6 @@
       };
     }
 
-    // Single-attack mode: calcDamageAndHeal(atkKind, targetDef, atkMod, defMod)
     return resolveSingleExchange(arg1, arg2 || "none", arg3 || {}, arg4 || {});
   }
 
@@ -578,7 +591,6 @@
           if (isAttack) bonus += 3.2;
           if (kind === "core" || kind === "sacrifice") bonus -= 1.8;
         } else {
-          // Encourage spending multiple cards to drop toward <= 2 cards next turn
           if (cardsUsed >= 2) bonus += 2.2;
           if (handCount - cardsUsed + 1 <= 2) bonus += 1.6;
           if (kind === "core" || kind === "sacrifice") bonus -= 1.4;
@@ -590,7 +602,6 @@
         if (isPurePair(cardTypes)) {
           bonus += kind === "aegis" ? 2.4 : 2.8;
         } else if (ctx.isFusion && cardTypes.includes("core")) {
-          // Slightly prefer saving CORE when a pure pair is possible
           bonus -= 0.3;
         }
         break;
@@ -648,17 +659,21 @@
     return `
       <div class="arcana-reveal-slot arcana-reveal-slot--${position} ${themeClass}" data-reveal-slot="${position}">
         <div class="arcana-reveal-owner">${escapeHtml(ownerLabel)}</div>
-        <div class="arcana-tarot-card" data-reveal-card="${position}">
-          <div class="arcana-tarot-face arcana-tarot-back">
-            <div class="arcana-tarot-back-sigil"></div>
-          </div>
-          <div class="arcana-tarot-face arcana-tarot-front">
-            <div class="arcana-tarot-shimmer"></div>
-            <div class="arcana-tarot-numeral">${def.numeral}</div>
-            <div class="arcana-tarot-emblem">${getSvg(arcanaId, 30)}</div>
-            <div class="arcana-tarot-titles">
-              <div class="arcana-tarot-title">${def.nameJa}</div>
-              <div class="arcana-tarot-sub">${def.shortRule}</div>
+        <div class="arcana-tarot-scene">
+          <div class="arcana-tarot-card" data-reveal-card="${position}">
+            <div class="arcana-tarot-face arcana-tarot-back">
+              <div class="arcana-tarot-back-art">${getTarotBackArcaneSvg()}</div>
+              <div class="arcana-tarot-back-label">ARCANA</div>
+            </div>
+            <div class="arcana-tarot-face arcana-tarot-front">
+              <div class="arcana-tarot-front-bg">${getTarotFrontArcaneSvg()}</div>
+              <div class="arcana-tarot-shimmer"></div>
+              <div class="arcana-tarot-numeral">${def.numeral}</div>
+              <div class="arcana-tarot-emblem">${getSvg(arcanaId, 30)}</div>
+              <div class="arcana-tarot-titles">
+                <div class="arcana-tarot-title">${def.nameJa}</div>
+                <div class="arcana-tarot-sub">${def.shortRule}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -672,7 +687,6 @@
       return;
     }
 
-    // Remove any lingering overlay
     root.querySelectorAll(".arcana-reveal-overlay").forEach((el) => el.remove());
 
     const oppOwner = options.oppLabel || "OPPONENT ARCANA";
@@ -701,34 +715,39 @@
       if (typeof onComplete === "function") onComplete();
     };
 
-    // Tap anywhere to skip immediately
     overlay.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       cleanupAndFinish();
     }, { once: true });
 
-    // Force reflow then fade in
-    void overlay.offsetWidth;
-    overlay.classList.add("is-visible");
+    // Ensure initial back-face layout is painted before starting transitions
+    requestAnimationFrame(() => {
+      if (finished) return;
+      void overlay.offsetWidth;
+      overlay.classList.add("is-visible");
+    });
 
-    // 320ms: 3D Flip + Tarot Flip SFX & Fifth Chord
+    // 400ms: Guaranteed 3D flip to front face + Tarot Flip SFX & Fifth Chord
     timers.push(setTimeout(() => {
       if (finished) return;
       playTarotFlipAndFifthChord();
-      overlay.querySelectorAll(".arcana-tarot-card").forEach((c) => c.classList.add("is-flipped"));
-    }, 320));
+      overlay.querySelectorAll(".arcana-tarot-card").forEach((card) => {
+        void card.offsetWidth;
+        card.classList.add("is-flipped");
+      });
+    }, 400));
 
-    // 1780ms: Converge into HP-bar badge positions
+    // 1860ms: Converge into HP-bar badge positions
     timers.push(setTimeout(() => {
       if (finished) return;
       overlay.querySelectorAll(".arcana-reveal-slot").forEach((s) => s.classList.add("is-converging"));
       overlay.classList.add("is-closing");
-    }, 1780));
+    }, 1860));
 
-    // 2400ms: Complete
+    // 2480ms: Complete
     timers.push(setTimeout(() => {
       cleanupAndFinish();
-    }, 2400));
+    }, 2480));
   }
 
   // ==================== 6. BADGE RENDERING ====================
@@ -745,7 +764,6 @@
     const themeClass = getThemeClass(arcanaId, turn);
     const side = badgeState.side || (containerEl.id && containerEl.id.includes("top") ? "top" : "bottom");
 
-    // Track Wheel of Fortune 45-degree rotation across turns
     const prevTurn = prevTurnMap.get(containerEl);
     const isWheel = arcanaId === "wheel";
     let shouldSpin = false;
@@ -815,7 +833,6 @@
     const root = getMountRoot();
     if (!def || !root) return;
 
-    // Toggle off if the same arcana popup is already open
     const existing = root.querySelector(".arcana-detail-popup");
     if (existing && existing.dataset.arcanaId === arcanaId && existing.dataset.side === (options.side || "bottom")) {
       closeDetailModal();
@@ -870,7 +887,6 @@
     const turn = Number(options.turn) || 1;
     const isNegate = Boolean(options.isNegate) || (typeof labelText === "string" && labelText.includes("NO DRAIN"));
 
-    // 1) Burst-flash the badge element if resolvable
     let badgeEl = null;
     if (target instanceof HTMLElement) {
       badgeEl = target.classList.contains("arcana-emblem")
@@ -887,12 +903,10 @@
       setTimeout(() => badgeEl.classList.remove("is-flashing"), 660);
     }
 
-    // 2) Crystal Bell SFX
     if (options.silent !== true) {
       playCrystalBell();
     }
 
-    // 3) Floating Modifier Label on the Battle Arena
     if (labelText) {
       const arena = document.getElementById("battle-arena") || getMountRoot();
       if (arena) {
@@ -923,11 +937,7 @@
 
   function escapeHtml(str) {
     return String(str || "").replace(/[&<>"']/g, (m) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[m]));
   }
 
